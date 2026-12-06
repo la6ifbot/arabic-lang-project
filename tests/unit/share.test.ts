@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import words from '../../src/data/words.json';
-import { imageDescription, imageFileName, shareMessage, shareText, whatsappUrl, wordUrl } from '../../src/share/text';
+import { imageDescription, imageFileName, pinterestUrl, shareMessage, shareText, whatsappUrl, wordUrl } from '../../src/share/text';
+import { cardStableKey, IMAGE_ORIGIN } from '../../shared/cards';
 import { canonicalOrigin } from '../../shared/site';
 
 const sarab = words.find((w) => w.slug === 'sarab')!;
@@ -47,5 +48,24 @@ describe('share text', () => {
   test('file name and image description', () => {
     expect(imageFileName('sarab')).toBe('durar-sarab.png');
     expect(imageDescription(sarab)).toBe('سَرَاب (sarāb): mirage');
+  });
+});
+
+describe('Save to Pinterest (Phase 0.9, decision 15)', () => {
+  test('a plain link to Pinterest’s pin page, with the word page, the tall card and a description', () => {
+    const href = new URL(pinterestUrl(sarab));
+    expect(href.origin + href.pathname).toBe('https://www.pinterest.com/pin/create/button/');
+    expect([...href.searchParams.keys()]).toEqual(['url', 'media', 'description']);
+    expect(href.searchParams.get('url')).toBe('https://durar.space/word/sarab');
+    expect(href.searchParams.get('description')).toBe(
+      'سَرَاب (sarāb): mirage. An Arabic word from Durar, with its meaning, pronunciation and how to write it.',
+    );
+  });
+
+  test('points at the tall card the cards job uploads, for every word', () => {
+    for (const w of words) {
+      const media = new URL(pinterestUrl(w)).searchParams.get('media');
+      expect(media, w.slug).toBe(`${IMAGE_ORIGIN}/${cardStableKey('pin', w)}`);
+    }
   });
 });
