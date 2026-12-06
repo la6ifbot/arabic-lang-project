@@ -17,6 +17,8 @@ export const CARD_TEMPLATE_VERSION = 5;
 export const CARD_SIZES = {
   og: { width: 1200, height: 630, scale: 1 },
   email: { width: 600, height: 340, scale: 2 },
+  // Pinterest's tall 2:3 format, for “Save to Pinterest” in the Share menu (Phase 0.9, decision 15).
+  pin: { width: 1000, height: 1500, scale: 1 },
 } as const;
 export type CardKind = keyof typeof CARD_SIZES;
 export const CARD_KINDS = Object.keys(CARD_SIZES) as CardKind[];
@@ -45,8 +47,9 @@ const slugOf = (w: CardWord | typeof HOME_CARD) => (w === HOME_CARD ? HOME_CARD 
 export const cardKey = (kind: CardKind, w: CardWord | typeof HOME_CARD) => `cards/${kind}/${slugOf(w)}-${cardHash(w)}.png`;
 
 /**
- * Stable object key holding the latest version, e.g. `cards/og/bahr.png`. Only for links made before the
- * images moved (old emails, cached link previews): durar.space/cards/* redirects here.
+ * Stable object key holding the latest version, e.g. `cards/og/bahr.png`. For links made before the
+ * images moved (old emails, cached link previews: durar.space/cards/* redirects here), and for the
+ * Pinterest link, which the app builds without the hash (src/share/text.ts, pinterestUrl).
  */
 export const cardStableKey = (kind: CardKind, w: CardWord | typeof HOME_CARD) => `cards/${kind}/${slugOf(w)}.png`;
 

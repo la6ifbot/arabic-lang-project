@@ -16,3 +16,6 @@ sheet-export
 .voice
 supabase/.temp/
 ios-simulator
+
+# Lighthouse CI runs (.github/lighthouse): reports hold request headers, never commit them
+.lighthouseci/

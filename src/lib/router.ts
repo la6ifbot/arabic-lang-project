@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { deepEnabled } from './flags';
 import { isTopic, TOPIC_BY_ID } from './topics';
 import { WORD_BY_SLUG } from './words';
+import { wordTitle } from '../../shared/wordTitle';
 
 /**
  * Routes: “/”, “/word/<slug>” and “/sea/<topic>” (the sea), “/library”, “/deep”, “/privacy” and “/credits”. Word routes are also
@@ -109,7 +110,8 @@ export function syncUrl(slug: string, topic: string | null = null) {
   const word = WORD_BY_SLUG.get(slug);
   if (!word) return;
   const t = topic ? TOPIC_BY_ID.get(topic) : undefined;
-  document.title = `${word.ar} (${word.translit}) — ${word.meanings[0]} · ${t ? `${t.name.en} · ` : ''}Durar`;
+  // A word's page has the same title as its prerendered copy (shared/wordTitle.ts).
+  document.title = t ? `${word.ar} (${word.translit}) — ${word.meanings[0]} · ${t.name.en} · Durar` : wordTitle(word);
   if (!canSyncUrl) return;
   const path = t ? `/sea/${t.id}` : `/word/${slug}`;
   if (window.location.pathname === path) return;

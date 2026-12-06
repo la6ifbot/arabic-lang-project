@@ -2778,6 +2778,8 @@ a.acct-item {
 /* A soft light on one thing; everything around it dims. */
 .tour-light {
   position: absolute;
+  left: 0;
+  top: 0;
   border-radius: 22px;
   border: 1.5px solid rgba(190, 240, 240, 0.55);
   box-shadow:
@@ -2785,13 +2787,14 @@ a.acct-item {
     0 0 24px rgba(127, 214, 214, 0.35);
   pointer-events: none;
   transition:
-    left 0.45s var(--ease-water),
-    top 0.45s var(--ease-water),
+    translate 0.45s var(--ease-water),
     width 0.45s var(--ease-water),
     height 0.45s var(--ease-water);
 }
 .tour-bubble {
   position: absolute;
+  left: 0;
+  top: 0;
   box-sizing: border-box;
   padding: 16px 18px 14px;
   border-radius: 20px;

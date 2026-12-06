@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { copyLink, download, isToday } from '../share/share';
-import { whatsappUrl } from '../share/text';
+import { pinterestUrl, whatsappUrl } from '../share/text';
 import type { WordCore } from '../types';
 
 /**
- * The desktop share menu (and the fallback where a phone has no share sheet): WhatsApp, Copy
+ * The desktop share menu (and the fallback where a phone has no share sheet): WhatsApp, Pinterest, Copy
  * link, Download image. A proper menu: arrows, Home/End, Escape returns focus to Share.
  */
 export default function ShareMenu({
@@ -72,6 +72,17 @@ export default function ShareMenu({
         data-testid="share-whatsapp"
       >
         WhatsApp
+      </a>
+      <a
+        role="menuitem"
+        className="acct-item"
+        href={pinterestUrl(word)}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={() => close(true)}
+        data-testid="share-pinterest"
+      >
+        Save to Pinterest
       </a>
       <button
         type="button"

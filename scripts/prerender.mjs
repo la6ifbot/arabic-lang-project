@@ -8,6 +8,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { HOME_CARD, cardAlt, cardUrl } from '../shared/cards.ts';
 import { deepFlag } from '../shared/flags.ts';
+import { wordAudio } from '../shared/audio.ts';
+import { IMAGE_ORIGIN } from '../shared/site.ts';
+import { wordSections } from '../shared/wordPage.ts';
+import { wordTerm, wordTitle } from '../shared/wordTitle.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(root, 'dist');
@@ -68,25 +72,13 @@ function head({ title, description, path, type = 'article', extra = '', noindex 
     .join('\n    ');
 }
 
-function topicLinks(w) {
-  const list = w.topics.map((id) => topicById.get(id)).filter(Boolean);
-  if (!list.length) return '';
-  return `<p>In ${list.map((t) => `<a href="/sea/${t.id}">${esc(t.name.en)} · <span lang="ar">${esc(t.name.ar)}</span></a>`).join(', ')}</p>`;
-}
-
+/** The readable word page (decision 12): what the card shows, plus how to say and write the word. */
 function article(w) {
-  const examples = w.examples
-    .map(
-      (ex) =>
-        `<li><p lang="ar" dir="rtl">${esc(ex.ar)}</p><p>${esc(ex.en)}</p>${ex.source ? `<p>— ${esc(ex.source)}</p>` : ''}</li>`,
-    )
-    .join('');
+  const topicsOf = w.topics.map((id) => topicById.get(id)).filter(Boolean);
+  const audio = `${IMAGE_ORIGIN}/${wordAudio(w).word}`;
   return `<article id="seo-word" style="${HIDDEN}">
-      <p>${esc(w.translit)}</p>
-      <h1 lang="ar" dir="rtl">${esc(w.ar)}</h1>
-      <p>${esc(w.meanings.join('; '))}</p>
-      <ul>${examples}</ul>
-      ${topicLinks(w)}
+      <h1>${esc(wordTerm(w))} in Arabic: <span lang="ar" dir="rtl">${esc(w.ar)}</span> (${esc(w.translit)})</h1>
+      ${wordSections(w, { topics: topicsOf, audio, interactive: true, meaning: true })}
       <p><a href="/">Durar — more Arabic words</a></p>
     </article>`;
 }
@@ -95,20 +87,44 @@ const inject = (html, headHtml, bodyHtml) =>
   html.replace(/<!--seo:start-->[\s\S]*<!--seo:end-->/, headHtml).replace('<!--seo:body-->', bodyHtml);
 
 for (const w of words) {
-  const title = `${w.ar} (${w.translit}) — ${w.meanings[0]} · Durar`;
+  const title = wordTitle(w);
   const ex = w.examples[0];
   const description = `${w.ar} (${w.translit}): ${w.meanings.join('; ')}. Example: ${ex.ar} — “${ex.en}”`;
   const path = `/word/${w.slug}`;
-  const jsonLd = {
-    '@context': 'https://schema.org',
+  const url = site && `${site}${path}`;
+  const term = {
     '@type': 'DefinedTerm',
+    ...(url && { '@id': `${url}#term` }),
     name: w.ar,
     alternateName: w.translit,
     description: w.meanings.join('; '),
     inLanguage: 'ar',
-    ...(site && { url: `${site}${path}` }),
+    ...(url && { url }),
     inDefinedTermSet: { '@type': 'DefinedTermSet', name: 'Durar · درر' },
   };
+  // Decision 14: the term, breadcrumbs (Durar › Flowers & scent › Musk) and the recording. No FAQ.
+  const graph = [term];
+  if (site) {
+    const topic = topicById.get(w.topics[0]);
+    const crumbs = [
+      { name: 'Durar', item: `${site}/` },
+      ...(topic ? [{ name: topic.name.en, item: `${site}/sea/${topic.id}` }] : []),
+      { name: `${wordTerm(w)} · ${w.ar}`, item: url },
+    ];
+    graph.push({
+      '@type': 'BreadcrumbList',
+      itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, ...c })),
+    });
+    graph.push({
+      '@type': 'AudioObject',
+      name: `How to say ${w.ar} (${w.translit})`,
+      contentUrl: `${IMAGE_ORIGIN}/${wordAudio(w).word}`,
+      encodingFormat: 'audio/mpeg',
+      inLanguage: 'ar',
+      about: { '@id': `${url}#term` },
+    });
+  }
+  const jsonLd = { '@context': 'https://schema.org', '@graph': graph };
   const html = inject(
     template,
     head({ title, description, path, image: { src: cardUrl('og', w), alt: cardAlt(w) }, extra: `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>` }),

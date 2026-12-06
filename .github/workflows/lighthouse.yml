@@ -1,0 +1,61 @@
+# The speed half of the performance budget (Phase 0.9, decision 17; the size half is `npm run
+# check:bundle` in ci.yml). Runs Lighthouse CI on every Vercel deploy: previews when they're ready,
+# and durar.space after each production deploy. Fails on a layout shift (CLS over 0.1), accessibility
+# under 100, SEO under 90, performance under 50 or more than 1.2 MB downloaded; the speed numbers go
+# in the job summary. Settings: .github/lighthouse/lighthouserc.cjs.
+#
+# Previews sit behind Vercel's login, so they need the VERCEL_AUTOMATION_BYPASS_SECRET repository
+# secret (Vercel → Settings → Deployment Protection → Protection Bypass for Automation). Without it,
+# preview runs skip with a notice. The reports hold that secret in their request headers, so they're
+# never uploaded: only the summary table is published.
+name: Lighthouse
+
+on:
+  deployment_status:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lighthouse-${{ github.event.deployment.environment }}-${{ github.event.deployment.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lighthouse:
+    if: github.event.deployment_status.state == 'success' && (github.event.deployment.environment == 'Preview' || github.event.deployment.environment == 'Production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Which deploy
+        id: target
+        env:
+          ENVIRONMENT: ${{ github.event.deployment.environment }}
+          DEPLOY_URL: ${{ github.event.deployment_status.environment_url || github.event.deployment_status.target_url }}
+          HAS_BYPASS: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET != '' }}
+        run: |
+          if [ "$ENVIRONMENT" = "Production" ]; then
+            echo "url=https://durar.space" >> "$GITHUB_OUTPUT"
+          elif [ "$HAS_BYPASS" = "true" ]; then
+            echo "url=$DEPLOY_URL" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Skipped: previews need the VERCEL_AUTOMATION_BYPASS_SECRET secret (see the top of .github/workflows/lighthouse.yml)."
+          fi
+      - name: Lighthouse CI (3 phone runs per page)
+        if: steps.target.outputs.url != ''
+        env:
+          BASE_URL: ${{ steps.target.outputs.url }}
+          VERCEL_BYPASS: ${{ github.event.deployment.environment == 'Preview' && secrets.VERCEL_AUTOMATION_BYPASS_SECRET || '' }}
+        run: npx --yes @lhci/cli@0.16.1 autorun --config=.github/lighthouse/lighthouserc.cjs
+      - name: Summary
+        if: always() && steps.target.outputs.url != ''
+        env:
+          BASE_URL: ${{ steps.target.outputs.url }}
+        run: |
+          {
+            echo "### Lighthouse: ${BASE_URL}"
+            node .github/lighthouse/summary.mjs
+          } >> "$GITHUB_STEP_SUMMARY"
