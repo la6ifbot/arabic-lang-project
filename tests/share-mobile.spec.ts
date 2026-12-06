@@ -129,7 +129,7 @@ test('with no share sheet at all, Share opens the menu', async ({ page }) => {
   await page.getByTestId('share-button').tap();
   const menu = page.getByRole('menu', { name: `Share ${word('nur').ar}` });
   await expect(menu).toBeVisible();
-  await expect(menu.getByRole('menuitem')).toHaveText(['WhatsApp', 'Copy link', 'Download image']);
+  await expect(menu.getByRole('menuitem')).toHaveText(['WhatsApp', 'Save to Pinterest', 'Copy link', 'Download image']);
 });
 
 test('text-only view: the same Share on the card', async ({ page }) => {
