@@ -1,4 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+
+const topicIds: string[] = JSON.parse(readFileSync(new URL('./src/data/topics.json', import.meta.url), 'utf8')).map((t: { id: string }) => t.id);
 
 const executablePath = process.env.PW_CHROMIUM_PATH || undefined;
 // Software WebGL so the 3D scene renders on GPU-less CI machines.
@@ -22,7 +25,8 @@ export default defineConfig({
     trace: 'retain-on-failure',
     // Every test starts as a returning visitor, so “How it works” doesn't open over what it checks,
     // and the card's “tap the word” glow and hint don't show in its screenshots (tests/anatomy-3d.spec.ts checks them).
-    // The first-card swipe nudge has been seen too (tests/gestures.spec.ts checks it).
+    // The first-card swipe nudge has been seen too (tests/gestures.spec.ts checks it), and every topic's
+    // introduction (tests/topics.spec.ts checks them).
     storageState: {
       cookies: [],
       origins: [
@@ -32,6 +36,7 @@ export default defineConfig({
             { name: 'durar-help-seen', value: '1' },
             { name: 'durar-word-tap', value: '{"tapped":true,"hinted":true}' },
             { name: 'durar.nudge.v1', value: '1' },
+            { name: 'durar-topic-intros-seen', value: JSON.stringify(topicIds) },
           ],
         },
       ],

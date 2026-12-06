@@ -1,5 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { TOPICS, WHOLE_SEA } from '../lib/topics';
+import { openTopicIntro } from '../state/dialogs';
 import { useDurar } from '../state/store';
 import { chooseTopic } from '../state/topic';
 
@@ -7,7 +8,8 @@ const OPTIONS = [{ id: null as string | null, name: WHOLE_SEA }, ...TOPICS.map((
 
 /**
  * A quiet control under the search: "The whole sea" or one of the topics. A menu button with
- * menuitemradio items: arrows, Home/End, Enter/Space, Escape and Tab work as expected.
+ * menuitemradio items: arrows, Home/End, Enter/Space, Escape and Tab work as expected. With a topic
+ * chosen, a last item opens its introduction (src/ui/TopicIntroModal.tsx).
  */
 export function TopicPicker() {
   const topic = useDurar((s) => s.topic);
@@ -18,11 +20,13 @@ export function TopicPicker() {
   const menuId = useId();
   const current = OPTIONS.find((o) => o.id === topic) ?? OPTIONS[0];
   const selected = OPTIONS.indexOf(current);
+  // The topics, then “About …” when one is chosen.
+  const count = OPTIONS.length + (topic ? 1 : 0);
 
   // Which item takes focus once the menu is on screen (before the next key press arrives).
   const pending = useRef(-1);
   const show = (focus: number) => {
-    pending.current = (focus + OPTIONS.length) % OPTIONS.length;
+    pending.current = (focus + count) % count;
     if (open) items.current[pending.current]?.focus();
     else setOpen(true);
   };
@@ -60,12 +64,12 @@ export function TopicPicker() {
     const at = items.current.indexOf(document.activeElement as HTMLButtonElement);
     const go = (i: number) => {
       e.preventDefault();
-      items.current[(i + OPTIONS.length) % OPTIONS.length]?.focus();
+      items.current[(i + count) % count]?.focus();
     };
     if (e.key === 'ArrowDown') go(at + 1);
     else if (e.key === 'ArrowUp') go(at - 1);
     else if (e.key === 'Home') go(0);
-    else if (e.key === 'End') go(OPTIONS.length - 1);
+    else if (e.key === 'End') go(count - 1);
     else if (e.key === 'Escape') {
       e.preventDefault();
       e.stopPropagation();
@@ -117,6 +121,29 @@ export function TopicPicker() {
               </button>
             </li>
           ))}
+          {topic && (
+            <>
+              <li role="separator" className="topics-sep" />
+              <li role="none">
+                <button
+                  ref={(el) => {
+                    items.current[OPTIONS.length] = el;
+                  }}
+                  type="button"
+                  role="menuitem"
+                  tabIndex={-1}
+                  className="topics-item topics-about"
+                  onClick={() => {
+                    close(false);
+                    openTopicIntro(topic);
+                  }}
+                  data-testid="topic-about"
+                >
+                  About {current.name.en}
+                </button>
+              </li>
+            </>
+          )}
         </ul>
       )}
     </div>

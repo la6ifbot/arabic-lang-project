@@ -201,7 +201,7 @@ export default function PrivacyPage() {
           save it once you’ve signed in. Without an account, it keeps your progress. It also remembers how deep the sea was
           on your last visit, so it doesn’t change suddenly, and whether you’ve seen “How it works” (and, on iPhone, the Home Screen tip), so each only shows by itself
           once. It also remembers how many times the letters’ short teaching animation has played, so it stops after three, and whether you’ve
-          tapped the Arabic word on a card, so its glow and hint stop. All of this is strictly necessary for features you use, so
+          tapped the Arabic word on a card, so its glow and hint stop, and which topics’ introductions you’ve seen, so each only opens by itself once. All of this is strictly necessary for features you use, so
           there’s no cookie banner.
         </p>
 

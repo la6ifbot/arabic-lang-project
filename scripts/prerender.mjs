@@ -21,6 +21,9 @@ const topics = JSON.parse(readFileSync(join(root, 'src/data/topics.json'), 'utf8
   .sort((a, b) => a.order - b.order)
   .filter((t) => words.some((w) => w.topics.includes(t.id)));
 const topicById = new Map(topics.map((t) => [t.id, t]));
+// Topic pages' search-matched titles and introductions (decision 13); the app shows the same text.
+const topicTitles = JSON.parse(readFileSync(join(root, 'src/data/topic-titles.json'), 'utf8'));
+const topicIntros = JSON.parse(readFileSync(join(root, 'src/data/topic-intros.json'), 'utf8'));
 const template = readFileSync(join(dist, 'index.html'), 'utf8');
 const SITE = (process.env.SITE_URL || process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.URL || '').replace(/\/$/, '');
 const site = SITE && !/^https?:\/\//.test(SITE) ? `https://${SITE}` : SITE;
@@ -139,10 +142,11 @@ for (const w of words) {
 for (const t of topics) {
   const list = words.filter((w) => w.topics.includes(t.id));
   const path = `/sea/${t.id}`;
-  const title = `${t.name.en} · ${t.name.ar} — Arabic words · Durar`;
-  const description = `${t.description.en} ${list.length} Arabic words with meanings and examples.`;
-  const jsonLd = {
-    '@context': 'https://schema.org',
+  const heading = topicTitles[t.id] ?? `${t.name.en}: Arabic words`;
+  // The same title as the app's (src/lib/topics.ts, topicTitle).
+  const title = `${heading} | Durar`;
+  const description = `${t.description.en} ${list.length} Arabic words with meanings, pronunciation and examples.`;
+  const set = {
     '@type': 'DefinedTermSet',
     name: `${t.name.en} · ${t.name.ar}`,
     description: t.description.en,
@@ -155,10 +159,25 @@ for (const t of topics) {
       ...(site && { url: `${site}/word/${w.slug}` }),
     })),
   };
+  // Decision 14: breadcrumbs, Durar › Flowers & scent.
+  const graph = [set];
+  if (site) {
+    graph.push({
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Durar', item: `${site}/` },
+        { '@type': 'ListItem', position: 2, name: t.name.en, item: `${site}${path}` },
+      ],
+    });
+  }
+  const jsonLd = { '@context': 'https://schema.org', '@graph': graph };
+  const intro = (topicIntros[t.id] ?? [t.description.en]).map((para) => `<p>${esc(para)}</p>`).join('\n      ');
   const body = `<article id="seo-word" style="${HIDDEN}">
-      <h1>${esc(t.name.en)} · <span lang="ar">${esc(t.name.ar)}</span></h1>
-      <p>${esc(t.description.en)}</p>
+      <h1>${esc(heading)}</h1>
+      <p>${esc(t.name.en)} · <span lang="ar" dir="rtl">${esc(t.name.ar)}</span>: ${list.length} words</p>
+      ${intro}
       <p lang="ar" dir="rtl">${esc(t.description.ar)}</p>
+      <h2>The words</h2>
       <ul>${list.map((w) => `<li><a href="/word/${w.slug}"><span lang="ar">${esc(w.ar)}</span> (${esc(w.translit)})</a> — ${esc(w.meanings[0])}</li>`).join('')}</ul>
       <p><a href="/">The whole sea · <span lang="ar">البحر كله</span></a></p>
     </article>`;

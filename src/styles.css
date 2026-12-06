@@ -470,6 +470,14 @@ body[data-cursor='pointer'] .scene {
 .topics-item[aria-checked='true'] {
   color: var(--ink);
 }
+.topics-sep {
+  height: 1px;
+  margin: 6px 10px;
+  background: var(--glass-edge);
+}
+.topics-about {
+  font-style: italic;
+}
 .topics-item[aria-checked='true'] .topics-en::before {
   content: '';
   display: inline-block;
@@ -1469,6 +1477,10 @@ a.acct-item {
 }
 .modal-switch p {
   margin: 0;
+}
+/* A topic's introduction (src/ui/TopicIntroModal.tsx): a few paragraphs, so a little wider. */
+.topic-intro-modal {
+  width: min(520px, 100%);
 }
 .modal-privacy {
   margin: 16px 0 0;

@@ -1,3 +1,4 @@
+import TITLES from '../data/topic-titles.json';
 import raw from '../data/topics.json';
 import type { Topic } from '../types';
 import { WORDS } from './words';
@@ -23,3 +24,9 @@ export function topicSlugs(topic: string | null): string[] {
 }
 
 export const topicPath = (topic: string | null) => (topic ? `/sea/${topic}` : '/');
+
+/**
+ * A topic page's title, matched to how people search (Phase 0.9, decision 13), e.g. “Arabic star names and
+ * their meanings | Durar”. The topic names in the app stay as they are. The same title as the prerendered page.
+ */
+export const topicTitle = (id: string) => `${(TITLES as Record<string, string>)[id] ?? TOPIC_BY_ID.get(id)?.name.en ?? 'Arabic words'} | Durar`;
