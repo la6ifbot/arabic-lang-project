@@ -28,7 +28,8 @@ import { SearchBar } from './ui/SearchBar';
 import { StatusAnnouncer } from './ui/StatusAnnouncer';
 import { SwipeControls } from './ui/SwipeControls';
 import { DragLabel } from './ui/DragLabel';
-import { SwipeNudge } from './ui/SwipeNudge';import { TextView } from './ui/TextView';
+import { SwipeNudge } from './ui/SwipeNudge';
+import { TextView } from './ui/TextView';
 import { TopicPicker } from './ui/TopicPicker';
 import { useCardZone } from './ui/useCardZone';
 
