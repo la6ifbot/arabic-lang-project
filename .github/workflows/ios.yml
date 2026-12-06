@@ -24,7 +24,7 @@ permissions:
 jobs:
   simulator:
     runs-on: macos-26
-    timeout-minutes: 50
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -49,14 +49,32 @@ jobs:
           echo "$MAESTRO_SHA256  $RUNNER_TEMP/maestro.zip" | shasum -a 256 -c -
           unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
-      # One stage per step, each with its own time limit, so a stuck stage shows by name and the
-      # screenshots and logs so far are still kept.
-      - name: Build the app
-        timeout-minutes: 20
+      # One stage per step, each with its own time limit, so a stuck stage shows by name. What the
+      # stages have saved so far is uploaded twice on the way (ios-simulator-so-far-*), in case the
+      # machine stops answering later on, as it did on the first runs.
+      - name: Build the app (the simulator boots meanwhile)
+        timeout-minutes: 25
         run: bash scripts/ios-simulator.sh build
-      - name: Open it in the iPhone simulator
-        timeout-minutes: 8
+      - name: Wait for the simulator
+        timeout-minutes: 12
+        run: bash scripts/ios-simulator.sh boot
+      - uses: actions/upload-artifact@v7
+        if: always()
+        timeout-minutes: 3
+        with:
+          name: ios-simulator-so-far-1
+          path: ios-simulator
+          retention-days: 3
+      - name: Open the app on the simulated iPhone
+        timeout-minutes: 6
         run: bash scripts/ios-simulator.sh open
+      - uses: actions/upload-artifact@v7
+        if: always()
+        timeout-minutes: 3
+        with:
+          name: ios-simulator-so-far-2
+          path: ios-simulator
+          retention-days: 3
       - name: Swipe through cards
         timeout-minutes: 12
         run: bash scripts/ios-simulator.sh swipe

@@ -1,14 +1,18 @@
 #!/usr/bin/env bash
 # The iPhone simulator run on GitHub's macOS machine (.github/workflows/ios.yml), after `npm run build:ios`.
-# One stage per workflow step, so each has its own time limit and a stuck one can't hide the others:
-#   build   pick the newest Xcode and iPhone simulator, build the app unsigned (no Apple account needed)
-#   open    start the simulator, install and open the app, screenshots after 8 and 30 seconds
+# One stage per workflow step, so each has its own time limit and a stuck one shows by name:
+#   build   pick the newest Xcode and iPhone simulator, start the simulator booting (a first boot can take
+#           minutes), and meanwhile build the app unsigned (no Apple account needed)
+#   boot    wait for the simulator to finish booting
+#   open    install and open the app, screenshots after 8 and 30 seconds
 #   swipe   swipe through a few cards with Maestro (ios/maestro/first-look.yaml), a screenshot after each
 #   finish  a last screenshot, the page's console log and the run's summary (runs even after a failure)
-# Everything lands in ios-simulator/, which the workflow uploads. Written for macOS's own bash 3.2.
+# Everything lands in ios-simulator/, which the workflow uploads after each stage. Every simulator
+# command runs under a time limit (`limit`): on a busy machine they can hang instead of failing.
+# Written for macOS's own bash 3.2.
 set -euo pipefail
 
-STAGE="${1:?usage: scripts/ios-simulator.sh build|open|swipe|finish}"
+STAGE="${1:?usage: scripts/ios-simulator.sh build|boot|open|swipe|finish}"
 OUT="$PWD/ios-simulator"
 FLOW="$PWD/ios/maestro/first-look.yaml"
 APP_ID=space.durar.app
@@ -18,7 +22,24 @@ SUMMARY="${GITHUB_STEP_SUMMARY:-/dev/null}"
 mkdir -p "$OUT/shots" "$WORK"
 
 say() { echo "[$(date +%H:%M:%S)] $*" | tee -a "$OUT/stages.log"; }
-shot() { xcrun simctl io "$(cat "$WORK/udid")" screenshot "$OUT/shots/$1.png" > /dev/null && say "screenshot $1"; }
+
+# limit SECONDS command...: runs the command, and stops it if it takes longer.
+limit() {
+  local secs=$1 rc=0
+  shift
+  "$@" &
+  local pid=$!
+  # The watchdog keeps no hold on the step's output, so it can never keep the step open.
+  (sleep "$secs" && kill -9 "$pid" && say "gave up after ${secs}s: $*") > /dev/null 2>&1 &
+  local dog=$!
+  wait "$pid" || rc=$?
+  pkill -P "$dog" 2> /dev/null || true
+  kill "$dog" 2> /dev/null || true
+  return $rc
+}
+
+udid() { cat "$WORK/udid"; }
+shot() { limit 60 xcrun simctl io "$(udid)" screenshot "$OUT/shots/$1.png" > /dev/null && say "screenshot $1"; }
 
 case "$STAGE" in
 build)
@@ -29,8 +50,9 @@ paths = sys.stdin.read().split()
 print(max(paths, key=lambda p: [int(n) for n in re.findall(r"\d+", p.rsplit("/", 1)[1])]))')
   sudo xcode-select -s "$XCODE"
   xcodebuild -version > "$OUT/versions.txt"
+  limit 120 xcrun simctl list runtimes > "$OUT/runtimes.txt" 2>&1 || true
   # That Xcode's newest iOS simulator of the chosen iPhone model.
-  xcrun simctl list devices available -j | DEVICE_NAME="$DEVICE_NAME" python3 -c '
+  limit 120 xcrun simctl list devices available -j | DEVICE_NAME="$DEVICE_NAME" python3 -c '
 import json, os, re, sys
 devices = json.load(sys.stdin)["devices"]
 runtimes = sorted((r for r in devices if ".iOS-" in r), key=lambda r: [int(n) for n in re.findall(r"\d+", r)], reverse=True)
@@ -43,9 +65,11 @@ sys.exit("no " + os.environ["DEVICE_NAME"] + " simulator on this machine")' > "$
   cut -d' ' -f1 "$WORK/device" > "$WORK/udid"
   echo "Simulator: $DEVICE_NAME, $(cut -d' ' -f2 "$WORK/device")" >> "$OUT/versions.txt"
   cat "$OUT/versions.txt"
+  say "simulator boot started"
+  limit 300 xcrun simctl boot "$(udid)" > "$OUT/boot.log" 2>&1 || say "simctl boot: $(tail -1 "$OUT/boot.log")"
   say "building (log: ios-simulator/xcodebuild.log)"
   if ! xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
-    -destination "id=$(cat "$WORK/udid")" -derivedDataPath "$WORK/derived" CODE_SIGNING_ALLOWED=NO build \
+    -destination "id=$(udid)" -derivedDataPath "$WORK/derived" CODE_SIGNING_ALLOWED=NO build \
     > "$OUT/xcodebuild.log" 2>&1; then
     grep -E "error:|BUILD FAILED" "$OUT/xcodebuild.log" | head -40 || true
     tail -40 "$OUT/xcodebuild.log"
@@ -53,23 +77,23 @@ sys.exit("no " + os.environ["DEVICE_NAME"] + " simulator on this machine")' > "$
   fi
   say "built: $(tail -1 "$OUT/xcodebuild.log")"
   ;;
-open)
-  UDID=$(cat "$WORK/udid")
-  say "booting the simulator"
-  xcrun simctl boot "$UDID" || true
-  xcrun simctl bootstatus "$UDID" -b > /dev/null
+boot)
+  say "waiting for the simulator to finish booting"
+  limit 600 xcrun simctl bootstatus "$(udid)" > "$OUT/bootstatus.log" 2>&1
   say "booted"
+  ;;
+open)
   # A tidy status bar, as on Apple's own screenshots.
-  xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 \
+  limit 60 xcrun simctl status_bar "$(udid)" override --time 9:41 --batteryState charged --batteryLevel 100 \
     --cellularBars 4 --wifiBars 3 || true
-  xcrun simctl install "$UDID" "$WORK/derived/Build/Products/Debug-iphonesimulator/App.app"
+  limit 180 xcrun simctl install "$(udid)" "$WORK/derived/Build/Products/Debug-iphonesimulator/App.app"
   say "installed"
   # The system log of the app (Capacitor prints the page's console there in debug builds), in the background
   # until the finish stage stops it; the app's own output goes straight to files.
-  nohup xcrun simctl spawn "$UDID" log stream --level debug --style compact --predicate 'process == "App"' \
+  nohup xcrun simctl spawn "$(udid)" log stream --level debug --style compact --predicate 'process == "App"' \
     > "$OUT/device.log" 2>&1 < /dev/null &
   echo $! > "$WORK/log.pid"
-  xcrun simctl launch --stdout="$OUT/app-stdout.log" --stderr="$OUT/app-stderr.log" "$UDID" "$APP_ID"
+  limit 120 xcrun simctl launch --stdout="$OUT/app-stdout.log" --stderr="$OUT/app-stderr.log" "$(udid)" "$APP_ID"
   say "opened"
   sleep 8
   shot 1-after-8-seconds
@@ -78,9 +102,9 @@ open)
   ;;
 swipe)
   say "Maestro starting (log: ios-simulator/maestro.log)"
-  (cd "$OUT" && MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED=true \
-    maestro --device "$(cat "$WORK/udid")" test --debug-output "$OUT/maestro-debug" \
-    "$FLOW" > "$OUT/maestro.log" 2>&1) || {
+  export MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED=true
+  (cd "$OUT" && limit 600 maestro --device "$(udid)" test --debug-output "$OUT/maestro-debug" "$FLOW" \
+    > "$OUT/maestro.log" 2>&1) || {
     say "Maestro failed"
     tail -30 "$OUT/maestro.log"
     exit 1
@@ -89,7 +113,7 @@ swipe)
   tail -12 "$OUT/maestro.log"
   ;;
 finish)
-  if [ -s "$WORK/udid" ] && xcrun simctl list devices booted | grep -q "$(cat "$WORK/udid")"; then
+  if [ -s "$WORK/udid" ] && limit 60 xcrun simctl list devices booted | grep -q "$(udid)"; then
     shot 6-end || true
   fi
   [ -s "$WORK/log.pid" ] && kill "$(cat "$WORK/log.pid")" 2> /dev/null || true
