@@ -50,6 +50,8 @@ const Anatomy = lazy(loadAnatomy);
 const InstallHint = lazy(() => import('./ui/InstallHint'));
 const Tour = lazy(loadTour);
 const WordsDialog = lazy(() => import('./ui/WordsDialog'));
+// How to say and write the focused word, for screen readers and search engines (src/ui/WordFacts.tsx).
+const WordFacts = lazy(() => import('./ui/WordFacts'));
 
 // Read before “How it works” marks itself seen on a first visit.
 const helpSeenAtStart = (() => {
@@ -276,6 +278,11 @@ function Sea() {
         )}
         {use3D && <WordTapHint />}
         <Announcer />
+        {ready && (
+          <Suspense fallback={null}>
+            <WordFacts />
+          </Suspense>
+        )}
       </main>
 
       <div className="topbar">

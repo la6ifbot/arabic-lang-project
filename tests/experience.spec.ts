@@ -170,11 +170,51 @@ test.describe('routes & SEO', () => {
 
   test('word pages are prerendered with meta tags and content', async ({ request }) => {
     const html = await (await request.get('/word/hanin')).text();
-    expect(html).toContain('<title>حَنِين (ḥanīn) — longing, nostalgia · Durar</title>');
-    expect(html).toMatch(/<meta property="og:title" content="حَنِين/);
+    expect(html).toContain('<title>Longing in Arabic: حَنِين (ḥanīn), meaning, pronunciation and how to write it | Durar</title>');
+    expect(html).toMatch(/<meta property="og:title" content="Longing in Arabic: حَنِين/);
     expect(html).toMatch(/<meta name="twitter:card" content="summary(_large_image)?"/);
-    expect(html).toContain('"@type":"DefinedTerm"');
     expect(html).toContain('يملؤني الحنين إلى بيت جدي.');
+  });
+
+  test('word pages read as a page: meanings, examples, pronunciation, letters and topics (decision 12)', async ({ request }) => {
+    const html = await (await request.get('/word/durrah')).text();
+    const article = html.match(/<article id="seo-word"[\s\S]*?<\/article>/)![0];
+    expect(article).toMatch(/<h1>Pearl in Arabic: <span lang="ar" dir="rtl">دُرَّة<\/span> \(durrah\)<\/h1>/);
+    for (const h of ['Meaning', 'Example', 'Pronunciation', 'How to write it', 'Topic']) expect(article).toMatch(new RegExp(`<h2>${h}s?</h2>`));
+    expect(article).toContain('in 2 syllables: dur · rah');
+    expect(article).toContain('is written with 3 letters, from right to left. None of its letters join the next one.');
+    expect(article).toContain('said twice (it carries a shadda)');
+    expect(article).toMatch(/<audio controls preload="none" src="https:\/\/img\.durar\.space\/audio\/zayd\/[0-9a-f]{12}\.mp3">/);
+    expect(article).toContain('href="/sea/');
+  });
+
+  test('word pages carry the term, breadcrumbs and the recording as structured data, and no FAQ (decision 14)', async ({ request }) => {
+    const html = await (await request.get('/word/misk')).text();
+    const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)![1]);
+    const byType = Object.fromEntries(ld['@graph'].map((n: { '@type': string }) => [n['@type'], n]));
+    expect(Object.keys(byType).sort()).toEqual(['AudioObject', 'BreadcrumbList', 'DefinedTerm']);
+    expect(byType.DefinedTerm).toMatchObject({ '@id': 'https://durar.example/word/misk#term', name: 'مِسْك', alternateName: 'misk' });
+    expect(byType.BreadcrumbList.itemListElement.map((i: { name: string }) => i.name)).toEqual(['Durar', 'Flowers & scent', 'Musk · مِسْك']);
+    expect(byType.BreadcrumbList.itemListElement[1].item).toBe('https://durar.example/sea/flowers');
+    expect(byType.AudioObject).toMatchObject({ encodingFormat: 'audio/mpeg', about: { '@id': 'https://durar.example/word/misk#term' } });
+    expect(html).not.toContain('FAQPage');
+  });
+
+  test('the live page keeps the title, and how to say and write the focused word, for search engines', async ({ page }) => {
+    await page.goto('/word/durrah');
+    await waitForScene(page);
+    await expect(page).toHaveTitle('Pearl in Arabic: دُرَّة (durrah), meaning, pronunciation and how to write it | Durar');
+    const facts = page.getByTestId('word-facts');
+    await expect(facts).toHaveAttribute('data-slug', 'durrah');
+    await expect(facts).toContainText('in 2 syllables: dur · rah');
+    await expect(facts).toContainText('is written with 3 letters');
+    // Not read aloud on every swipe, and nothing in it can take focus (it isn't visible).
+    await expect(facts).not.toHaveAttribute('aria-live', /.+/);
+    await expect(facts.locator('a, audio, button')).toHaveCount(0);
+    // It follows the card.
+    await page.keyboard.press('ArrowRight');
+    await expect(facts).not.toHaveAttribute('data-slug', 'durrah');
+    await expect(facts).toHaveAttribute('data-slug', (await focused(page).getAttribute('data-slug'))!);
   });
 
   test('home page links every word for crawlers', async ({ request }) => {
