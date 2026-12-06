@@ -1,4 +1,5 @@
-// Card images for social previews (1200×630) and the daily email (600 CSS px wide, rendered at 2×).
+// Card images for social previews (1200×630), the daily email (600 CSS px wide, rendered at 2×) and
+// Pinterest (1000×1500, the tall 2:3 pin).
 //
 // Arabic needs a real text engine (joined letterforms, diacritics), so the cards are drawn by
 // headless Chromium, the same way the site draws its cards, then compressed with sharp.
@@ -73,6 +74,9 @@ function pageHtml(fonts) {
     .home .ar{font:700 calc(var(--u)*190px)/1.25 Ruqaa;background:linear-gradient(100deg,#f7f1e6 10%,#cfeef0 40%,#f0d9f2 65%,#f7f1e6 90%);
       -webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
     .home .en{font-style:italic;letter-spacing:.08em;color:rgba(214,232,236,.85)}
+    .pin .ar{line-height:2}
+    .pin .en{max-width:84%}
+    .pin .sig{right:50%;bottom:calc(var(--u)*46px);transform:translateX(50%)}
   </style></head><body><div id="root"></div></body></html>`;
 }
 
@@ -80,13 +84,15 @@ function cardHtml(w, kind) {
   const { width, height } = SIZES[kind];
   // Layout unit: 1 at 1200 px wide.
   const u = width / 1200;
-  const inner = kind === 'og' ? { w: width - 120, h: height - 90 } : { w: width - 36, h: height - 36 };
-  const unit = kind === 'og' ? u : u * 1.3;
+  const inner = kind === 'og' ? { w: width - 120, h: height - 90 } : kind === 'pin' ? { w: width - 100, h: height - 100 } : { w: width - 36, h: height - 36 };
+  const unit = kind === 'og' ? u : kind === 'pin' ? u * 1.25 : u * 1.3;
+  // A pin travels without its page, so it names the site.
+  const sig = kind === 'pin' ? '<small>durar.space</small>' : '<small>Durar</small>';
   const body = w.home
     ? `<div class="ar" lang="ar">دُرَر</div><div class="rule"></div><p class="en">Arabic words, like pearls</p>`
     : `<p class="tr">${esc(w.translit)}</p><div class="ar" lang="ar">${esc(w.ar)}</div><div class="rule"></div><p class="en">${esc(w.meanings[0])}</p>
-       <div class="sig" aria-hidden="true"><span lang="ar">دُرَر</span><small>Durar</small></div>`;
-  return `<div class="frame ${w.home ? 'home' : ''}" style="--u:${unit};width:${width}px;height:${height}px">
+       <div class="sig" aria-hidden="true"><span lang="ar">دُرَر</span>${sig}</div>`;
+  return `<div class="frame ${w.home ? 'home' : ''} ${kind}" style="--u:${unit};width:${width}px;height:${height}px">
     <div class="card" style="width:${inner.w}px;height:${inner.h}px">${body}</div></div>`;
 }
 

@@ -52,16 +52,16 @@ test('Share is reachable by Tab, and its menu works by keyboard', async ({ page 
   await expect(menu).toBeVisible();
   await expect(share).toHaveAttribute('aria-expanded', 'true');
   const items = menu.getByRole('menuitem');
-  await expect(items).toHaveText(['WhatsApp', 'Copy link', 'Download image']);
+  await expect(items).toHaveText(['WhatsApp', 'Save to Pinterest', 'Copy link', 'Download image']);
   await expect(items.nth(0)).toBeFocused();
   await page.keyboard.press('ArrowDown');
   await expect(items.nth(1)).toBeFocused();
   await page.keyboard.press('End');
-  await expect(items.nth(2)).toBeFocused();
+  await expect(items.nth(3)).toBeFocused();
   await page.keyboard.press('ArrowDown');
   await expect(items.nth(0)).toBeFocused();
   await page.keyboard.press('ArrowUp');
-  await expect(items.nth(2)).toBeFocused();
+  await expect(items.nth(3)).toBeFocused();
   await page.keyboard.press('Home');
   await expect(items.nth(0)).toBeFocused();
 
@@ -95,6 +95,23 @@ test('WhatsApp opens with the prefilled text and canonical link, correctly encod
   const url = await canonicalUrl(page, 'nur');
   expect(plain(href.searchParams.get('text')!)).toBe(`${w.ar} (${w.translit}) — ${w.meanings[0]} · a pearl from Durar\n${url}`);
   expect(url).not.toContain('?');
+});
+
+test('Save to Pinterest is a plain link to Pinterest’s pin page, with no Pinterest script on the site', async ({ page }) => {
+  const scripts: string[] = [];
+  page.on('request', (r) => {
+    if (/pinterest|pinimg/.test(r.url())) scripts.push(r.url());
+  });
+  await openWord(page, 'nur');
+  await shareButton(page).click();
+  const link = page.getByTestId('share-pinterest');
+  await expect(link).toHaveAttribute('target', '_blank');
+  await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  const href = new URL((await link.getAttribute('href'))!);
+  expect(href.origin + href.pathname).toBe('https://www.pinterest.com/pin/create/button/');
+  expect(href.searchParams.get('url')).toBe(await canonicalUrl(page, 'nur'));
+  expect(href.searchParams.get('media')).toBe('https://img.durar.space/cards/pin/nur.png');
+  expect(scripts).toEqual([]);
 });
 
 test('today’s pearl is shared as “Today’s pearl”', async ({ page }) => {
