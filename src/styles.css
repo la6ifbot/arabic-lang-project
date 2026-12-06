@@ -1478,9 +1478,25 @@ a.acct-item {
 .modal-switch p {
   margin: 0;
 }
-/* A topic's introduction (src/ui/TopicIntroModal.tsx): a few paragraphs, so a little wider. */
+/* A topic's introduction (src/ui/TopicIntroModal.tsx): a few paragraphs, so a little wider, and on a small
+   screen only the text scrolls: the title and the button stay in view, and so does the sheet's edge. */
 .topic-intro-modal {
   width: min(520px, 100%);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.topic-intro-modal .modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin-bottom: 14px;
+  border-radius: 8px;
+}
+.topic-intro-modal .modal-body:focus-visible {
+  outline: 2px solid var(--glow);
+  outline-offset: 4px;
 }
 .modal-privacy {
   margin: 16px 0 0;

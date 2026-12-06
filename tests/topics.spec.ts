@@ -236,7 +236,8 @@ test.describe('topic pages', () => {
     await expect(page).toHaveTitle('Arabic star names and their meanings | Durar');
     // It came instead of the walk-through: the tour doesn't start over it, and the “?” waits.
     await expect(page.getByTestId('tour')).toHaveCount(0);
-    await expect(dialog.getByRole('button', { name: 'Explore the words' })).toBeFocused();
+    // Focus starts at the top (Close), so the sheet opens at its beginning; only the text scrolls.
+    await expect(dialog.getByRole('button', { name: 'Close' })).toBeFocused();
     await dialog.getByRole('button', { name: 'Explore the words' }).click();
     await expect(dialog).toHaveCount(0);
     await expect(page.getByTestId('tour')).toHaveCount(0);

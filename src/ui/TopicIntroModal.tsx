@@ -39,7 +39,9 @@ export default function TopicIntroModal({ topic }: { topic: string }) {
         </span>{' '}
         {t.name.en} · {topicSlugs(topic).length} words
       </p>
-      <div className="modal-body" data-testid="topic-intro" data-topic={topic}>
+      {/* It scrolls on a small screen, so the keyboard can reach it (arrows, Page Down). Focus starts on
+          Close, at the top, so the sheet opens at its beginning. */}
+      <div className="modal-body" tabIndex={0} aria-labelledby={titleId} role="region" data-testid="topic-intro" data-topic={topic}>
         {intro.map((p, i) => (
           <p key={i} id={i === 0 ? descId : undefined} className="modal-text">
             {p}
@@ -47,7 +49,7 @@ export default function TopicIntroModal({ topic }: { topic: string }) {
         ))}
       </div>
       <div className="modal-actions">
-        <button type="button" className="btn btn-primary" onClick={closeTopicIntro} data-autofocus>
+        <button type="button" className="btn btn-primary" onClick={closeTopicIntro}>
           Explore the words
         </button>
       </div>
