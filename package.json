@@ -24,7 +24,8 @@
     "email:dry-run": "tsx scripts/email.ts dry-run",
     "email:test": "tsx scripts/email.ts test",
     "voice:audition": "tsx scripts/voice-audition.mjs",
-    "voice": "tsx scripts/voice.mjs"
+    "voice": "tsx scripts/voice.mjs",
+    "fonts:subset": "node scripts/subset-fonts.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-sesv2": "^3.1178.0",
@@ -53,6 +54,7 @@
     "@vitejs/plugin-react": "^5.0.0",
     "pg": "^8.23.1",
     "sharp": "^0.35.5",
+    "subset-font": "2.10.0",
     "tailwindcss": "^4.1.0",
     "tsx": "^4.23.15",
     "typescript": "~5.9.2",

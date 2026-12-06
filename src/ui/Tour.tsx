@@ -192,6 +192,8 @@ export default function Tour() {
   left = Math.min(vw - 16 - width, Math.max(16, left));
   top = Math.min(vh - 16 - bubbleH, Math.max(16, top));
 
+  // Both are placed with `translate`, not left/top: following the drifting card every frame then
+  // isn't a layout shift (it cost first visits a CLS of 0.3), and the bubble's rise still plays.
   return (
     <div className="tour" onKeyDown={onKey} data-testid="tour" data-step={s.id}>
       {target ? (
@@ -199,8 +201,7 @@ export default function Tour() {
           className="tour-light"
           aria-hidden="true"
           style={{
-            left: target.left - PAD,
-            top: target.top - PAD,
+            translate: `${target.left - PAD}px ${target.top - PAD}px`,
             width: target.right - target.left + PAD * 2,
             height: target.bottom - target.top + PAD * 2,
           }}
@@ -215,7 +216,7 @@ export default function Tour() {
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={textId}
-        style={{ left, top, width }}
+        style={{ translate: `${left}px ${top}px`, width }}
       >
         <p className="tour-count" aria-hidden="true">
           {STEPS.map((x, i) => (

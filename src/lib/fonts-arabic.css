@@ -1,0 +1,16 @@
+/* Noto Naskh Arabic, cut to the basic Arabic block (scripts/subset-fonts.mjs): about half the size
+   of the @fontsource files it replaces, with the same descriptors. */
+@font-face {
+  font-family: 'Noto Naskh Arabic';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(../assets/fonts/noto-naskh-arabic-arabic-400-normal.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Noto Naskh Arabic';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(../assets/fonts/noto-naskh-arabic-arabic-600-normal.woff2) format('woff2');
+}

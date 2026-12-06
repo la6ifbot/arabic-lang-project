@@ -1,5 +1,4 @@
-import '@fontsource/noto-naskh-arabic/arabic-400.css';
-import '@fontsource/noto-naskh-arabic/arabic-600.css';
+import './fonts-arabic.css'; // Noto Naskh Arabic 400 and 600, trimmed (scripts/subset-fonts.mjs)
 import '@fontsource/aref-ruqaa/arabic-700.css';
 import '@fontsource/cormorant-garamond/latin-500.css';
 import '@fontsource/cormorant-garamond/latin-ext-500.css';
