@@ -2,8 +2,8 @@
 // search engine can read about a word without the 3D card. One builder for both the prerendered page
 // (scripts/prerender.mjs) and the live page (src/ui/WordFacts.tsx), so the two never drift apart.
 // Plain sentences, no keyword stuffing: it has to read naturally.
-import { anatomy, countLabel, type Anatomy, type SyllableOverride } from './anatomy';
-import { wordTerm } from './wordTitle';
+import { anatomy, countLabel, type Anatomy, type SyllableOverride } from './anatomy.js';
+import { wordTerm } from './wordTitle.js';
 
 export interface PageWord {
   slug: string;
