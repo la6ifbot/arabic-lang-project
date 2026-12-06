@@ -55,8 +55,9 @@ jobs:
       - name: Build the app (the simulator boots meanwhile)
         timeout-minutes: 25
         run: bash scripts/ios-simulator.sh build
+      # Includes the first screenshot (of the home screen), which takes minutes after a boot.
       - name: Wait for the simulator
-        timeout-minutes: 12
+        timeout-minutes: 20
         run: bash scripts/ios-simulator.sh boot
       - uses: actions/upload-artifact@v7
         if: always()
@@ -66,7 +67,7 @@ jobs:
           path: ios-simulator
           retention-days: 3
       - name: Open the app on the simulated iPhone
-        timeout-minutes: 6
+        timeout-minutes: 10
         run: bash scripts/ios-simulator.sh open
       - uses: actions/upload-artifact@v7
         if: always()

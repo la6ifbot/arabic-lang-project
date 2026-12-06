@@ -1,9 +1,14 @@
 # The simulator's first look (scripts/ios-simulator.sh, run by .github/workflows/ios.yml): with the app
 # already open on the sea, swipe like a thumb would and take a screenshot after each card.
 # Right = next card, left = previous (src/lib/swipeGesture.ts). Swipe up ("I know it") is left out:
-# it changes progress.
+# it changes progress. A first visit opens with a short tour ("One word, one pearl"): skip it first.
 appId: space.durar.app
 ---
+- tapOn:
+    text: "Skip"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
 - swipe:
     start: 15%, 50%
     end: 85%, 50%

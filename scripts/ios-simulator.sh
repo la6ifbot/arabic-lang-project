@@ -39,7 +39,12 @@ limit() {
 }
 
 udid() { cat "$WORK/udid"; }
-shot() { limit 60 xcrun simctl io "$(udid)" screenshot "$OUT/shots/$1.png" > /dev/null && say "screenshot $1"; }
+# shot NAME [SECONDS]: a screenshot of the simulated iPhone. Its output goes to a file, never to the step's
+# own output: a screenshot helper left running would otherwise keep the step open until its time limit.
+shot() {
+  limit "${2:-120}" xcrun simctl io "$(udid)" screenshot "$OUT/shots/$1.png" >> "$OUT/screenshots.log" 2>&1 < /dev/null &&
+    say "screenshot $1"
+}
 
 case "$STAGE" in
 build)
@@ -81,6 +86,9 @@ boot)
   say "waiting for the simulator to finish booting"
   limit 600 xcrun simctl bootstatus "$(udid)" > "$OUT/bootstatus.log" 2>&1
   say "booted"
+  # The first screenshot after a boot can take minutes (later ones take seconds), so take it now, of
+  # the home screen, rather than with the app open.
+  shot 0-home-screen 420 || say "no home-screen screenshot"
   ;;
 open)
   # A tidy status bar, as on Apple's own screenshots.
@@ -96,9 +104,9 @@ open)
   limit 120 xcrun simctl launch --stdout="$OUT/app-stdout.log" --stderr="$OUT/app-stderr.log" "$(udid)" "$APP_ID"
   say "opened"
   sleep 8
-  shot 1-after-8-seconds
+  shot 1-after-8-seconds || true
   sleep 22
-  shot 2-after-30-seconds
+  shot 2-after-30-seconds || true
   ;;
 swipe)
   say "Maestro starting (log: ios-simulator/maestro.log)"
@@ -118,7 +126,8 @@ finish)
   fi
   [ -s "$WORK/log.pid" ] && kill "$(cat "$WORK/log.pid")" 2> /dev/null || true
   # Wherever this Maestro version saved them, keep its screenshots with the others.
-  find "$OUT" "$HOME/.maestro/tests" -path "$OUT/shots" -prune -o -name '[345]-*.png' -print 2> /dev/null |
+  # (find fails when Maestro never made its folder: that's fine.)
+  { find "$OUT" "$HOME/.maestro/tests" -path "$OUT/shots" -prune -o -name '[345]-*.png' -print 2> /dev/null || true; } |
     while read -r f; do mv "$f" "$OUT/shots/"; done
   # What the page said: Capacitor marks its console lines with ⚡️.
   cat "$OUT"/app-std*.log "$OUT/device.log" 2> /dev/null | grep "⚡️" | sort -u > "$OUT/page-console.txt" || true
