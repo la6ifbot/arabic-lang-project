@@ -24,7 +24,7 @@ permissions:
 jobs:
   simulator:
     runs-on: macos-26
-    timeout-minutes: 45
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -49,8 +49,21 @@ jobs:
           echo "$MAESTRO_SHA256  $RUNNER_TEMP/maestro.zip" | shasum -a 256 -c -
           unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
-      - name: Build the app, open it in the simulator, swipe, take screenshots
-        run: bash scripts/ios-simulator.sh
+      # One stage per step, each with its own time limit, so a stuck stage shows by name and the
+      # screenshots and logs so far are still kept.
+      - name: Build the app
+        timeout-minutes: 20
+        run: bash scripts/ios-simulator.sh build
+      - name: Open it in the iPhone simulator
+        timeout-minutes: 8
+        run: bash scripts/ios-simulator.sh open
+      - name: Swipe through cards
+        timeout-minutes: 12
+        run: bash scripts/ios-simulator.sh swipe
+      - name: Last screenshot, page console and summary
+        if: always()
+        timeout-minutes: 3
+        run: bash scripts/ios-simulator.sh finish
       - uses: actions/upload-artifact@v7
         if: always()
         with:
