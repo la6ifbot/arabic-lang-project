@@ -1,0 +1,59 @@
+name: iOS app
+
+# Builds the iPhone app (docs/IOS-APP.md) on GitHub's macOS machine, opens it in the iPhone simulator,
+# swipes through a few cards and keeps the screenshots and the app's log as the run's "ios-simulator"
+# download, with a summary on the run's page. Simulator builds aren't signed, so no Apple account is
+# needed, and macOS machines cost nothing while the repository is public. Runs only when the app's own
+# files change; start it by hand (Actions → iOS app → Run workflow) to check a site change in the app.
+on:
+  pull_request:
+    paths:
+      - 'ios/**'
+      - 'capacitor.config.ts'
+      - 'scripts/ios-*'
+      - '.github/workflows/ios.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build the site into the app
+        run: npm run build:ios
+      # Maestro drives the simulator (swipes, screenshots). It runs on Java.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Install Maestro
+        env:
+          MAESTRO_VERSION: 2.12.1
+          MAESTRO_SHA256: 54dbb0716425626604973cbb374c585ca30272375d9ce15177a1152765ddd9d7
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/maestro.zip" \
+            "https://github.com/mobile-dev-inc/maestro/releases/download/cli-$MAESTRO_VERSION/maestro.zip"
+          echo "$MAESTRO_SHA256  $RUNNER_TEMP/maestro.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+      - name: Build the app, open it in the simulator, swipe, take screenshots
+        run: bash scripts/ios-simulator.sh
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ios-simulator
+          path: ios-simulator
+          retention-days: 14

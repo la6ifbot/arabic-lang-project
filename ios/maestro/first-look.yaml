@@ -1,0 +1,27 @@
+# The simulator's first look (scripts/ios-simulator.sh, run by .github/workflows/ios.yml): with the app
+# already open on the sea, swipe like a thumb would and take a screenshot after each card.
+# Right = next card, left = previous (src/lib/swipeGesture.ts). Swipe up ("I know it") is left out:
+# it changes progress.
+appId: space.durar.app
+---
+- swipe:
+    start: 15%, 50%
+    end: 85%, 50%
+    duration: 400
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: shots/3-swiped-right-next
+- swipe:
+    start: 15%, 50%
+    end: 85%, 50%
+    duration: 400
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: shots/4-swiped-right-again
+- swipe:
+    start: 85%, 50%
+    end: 15%, 50%
+    duration: 400
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: shots/5-swiped-left-previous

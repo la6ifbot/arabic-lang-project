@@ -24,7 +24,8 @@
     "email:dry-run": "tsx scripts/email.ts dry-run",
     "email:test": "tsx scripts/email.ts test",
     "voice:audition": "tsx scripts/voice-audition.mjs",
-    "voice": "tsx scripts/voice.mjs"
+    "voice": "tsx scripts/voice.mjs",
+    "build:ios": "vite build && cap sync ios"
   },
   "dependencies": {
     "@aws-sdk/client-sesv2": "^3.1178.0",
@@ -43,6 +44,9 @@
     "@aws-sdk/client-polly": "^3.1178.0",
     "@aws-sdk/client-s3": "^3.1178.0",
     "@axe-core/playwright": "^4.14.1",
+    "@capacitor/cli": "^8.6.3",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/ios": "^8.6.3",
     "@playwright/test": "1.65.1",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^22.0.0",
