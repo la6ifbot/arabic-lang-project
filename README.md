@@ -22,6 +22,8 @@ npm run cards          # render card images into .cards/ for a look (CI uploads 
 npm run illustrations  # restyle illustrations into .illustrations/ (needs Wikimedia; CI uploads them)
 npm run email:render   # write today's emails to dist-email/ for a look
 npm run check:functions  # compile api/ like Vercel and load it in plain Node
+npm run check:bundle   # size budgets after a build: first-paint JS, the 3D scene, fonts
+npm run fonts:subset   # re-trim Noto Naskh Arabic into src/assets/fonts/ after updating it
 ```
 
 Accounts need a Supabase project (see [`docs/ACCOUNTS-SETUP.md`](docs/ACCOUNTS-SETUP.md)). Copy
