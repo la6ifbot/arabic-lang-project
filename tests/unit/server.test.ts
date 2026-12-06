@@ -22,7 +22,11 @@ const SITE = 'https://durar.example';
 const OWNER = 'owner@example.com';
 
 let client: pg.Client;
-let clock = new Date('2026-10-01T05:15:00Z'); // 07:15 in Amsterdam (CEST)
+// The tests run in early October of next year (still summer time in Amsterdam). Never a fixed past
+// date: the daily housekeeping deletes send logs older than 60 days by the database's own clock, so
+// a past date's sends vanish as soon as they're written (it broke these tests on 1 Dec 2026).
+const Y = new Date().getUTCFullYear() + 1;
+let clock = new Date(`${Y}-10-01T05:15:00Z`); // 07:15 in Amsterdam (CEST)
 const users = new Map<string, AccountUser>();
 
 function makeDeps(env: Record<string, string> = {}) {
@@ -190,18 +194,18 @@ describe.skipIf(!ADMIN_URL)('email handlers (PostgreSQL)', () => {
   test('the daily job needs the cron secret and only sends in the 07:00 Amsterdam hour', async () => {
     const { deps, mailer } = makeDeps();
     expect((await handleDaily(cron('', 'Bearer wrong'), deps)).status).toBe(401);
-    clock = new Date('2026-10-01T06:10:00Z'); // 08:10 Amsterdam
+    clock = new Date(`${Y}-10-01T06:10:00Z`); // 08:10 Amsterdam
     expect(await (await handleDaily(cron(), deps)).json()).toMatchObject({ skipped: 'outside_send_window' });
     expect(mailer.sent).toHaveLength(0);
-    clock = new Date('2026-10-01T05:15:00Z');
+    clock = new Date(`${Y}-10-01T05:15:00Z`);
   });
 
   test('sends today’s pearl once per subscriber, idempotently, sandbox-only', async () => {
     await client.query(`insert into public.subscribers (email, status, confirmed_at) values ('bounced@example.com', 'confirmed', now())`);
     const { deps, mailer } = makeDeps();
     const first = await (await handleDaily(cron(), deps)).json();
-    const expectedSlug = pearlForDate('2026-10-01', words as EmailWord[]);
-    expect(first).toMatchObject({ date: '2026-10-01', slug: expectedSlug, mode: 'sandbox', sent: 2, failed: 0, remaining: 0, suppressed: 1 });
+    const expectedSlug = pearlForDate(`${Y}-10-01`, words as EmailWord[]);
+    expect(first).toMatchObject({ date: `${Y}-10-01`, slug: expectedSlug, mode: 'sandbox', sent: 2, failed: 0, remaining: 0, suppressed: 1 });
     expect(mailer.sent.map((m) => m.to).sort()).toEqual(['friend@example.com', OWNER]);
     const mail = mailer.sent[0];
     expect(mail.html).toContain(`${SITE}/word/${expectedSlug}`);
@@ -228,8 +232,8 @@ describe.skipIf(!ADMIN_URL)('email handlers (PostgreSQL)', () => {
     expect(mailer.sent.map((m) => m.to)).toEqual(['live.reader@example.com']);
   });
   test('“A pearl to revisit” goes only to subscribers with an account and a due word', async () => {
-    clock = new Date('2026-10-07T05:20:00Z');
-    const date = '2026-10-07';
+    clock = new Date(`${Y}-10-07T05:20:00Z`);
+    const date = `${Y}-10-07`;
     const today = pearlForDate(date, words as EmailWord[]);
     const [a, b] = (words as EmailWord[]).filter((w) => w.slug !== today);
     const reader = '5b1f2c3d-0000-4000-8000-000000000001';
@@ -272,40 +276,40 @@ describe.skipIf(!ADMIN_URL)('email handlers (PostgreSQL)', () => {
   });
 
   test('each run is logged, and the 08:15 health check stays quiet on a good day', async () => {
-    const { rows } = await client.query(`select status, sent, failed, remaining from public.daily_runs where run_date = '2026-10-01'`);
+    const { rows } = await client.query(`select status, sent, failed, remaining from public.daily_runs where run_date = '${Y}-10-01'`);
     expect(rows[0]).toMatchObject({ status: 'complete', sent: 3, failed: 0, remaining: 0 });
     const { deps, mailer } = makeDeps();
     expect((await handleHealth(health('', 'Bearer wrong'), deps)).status).toBe(401);
-    clock = new Date('2026-10-01T05:15:00Z'); // 07:15 Amsterdam: not the check's hour
+    clock = new Date(`${Y}-10-01T05:15:00Z`); // 07:15 Amsterdam: not the check's hour
     expect(await (await handleHealth(health(), deps)).json()).toMatchObject({ skipped: 'outside_check_window' });
-    clock = new Date('2026-10-01T06:15:00Z'); // 08:15 Amsterdam
-    expect(await (await handleHealth(health(), deps)).json()).toMatchObject({ date: '2026-10-01', ok: true, problems: [], alerted: false });
+    clock = new Date(`${Y}-10-01T06:15:00Z`); // 08:15 Amsterdam
+    expect(await (await handleHealth(health(), deps)).json()).toMatchObject({ date: `${Y}-10-01`, ok: true, problems: [], alerted: false });
     expect(mailer.sent).toHaveLength(0);
   });
 
   test('a morning with no run emails the owner (dry=1 only reports)', async () => {
-    clock = new Date('2026-10-02T06:15:00Z');
+    clock = new Date(`${Y}-10-02T06:15:00Z`);
     const { deps, mailer } = makeDeps();
     expect(await (await handleHealth(health('?dry=1'), deps)).json()).toMatchObject({ ok: false, alerted: false });
     expect(mailer.sent).toHaveLength(0);
     const res = await (await handleHealth(health(), deps)).json();
-    expect(res).toMatchObject({ date: '2026-10-02', ok: false, alerted: true });
+    expect(res).toMatchObject({ date: `${Y}-10-02`, ok: false, alerted: true });
     expect(res.problems[0]).toMatch(/No run was recorded/);
     expect(mailer.sent).toHaveLength(1);
-    expect(mailer.sent[0]).toMatchObject({ to: OWNER, subject: 'Durar: the 2026-10-02 email needs a look' });
+    expect(mailer.sent[0]).toMatchObject({ to: OWNER, subject: `Durar: the ${Y}-10-02 email needs a look` });
   });
 
   test('failed sends are logged and reported to ALERT_EMAIL', async () => {
-    clock = new Date('2026-10-03T05:15:00Z');
+    clock = new Date(`${Y}-10-03T05:15:00Z`);
     const { deps } = makeDeps();
     deps.mailer = { name: 'broken', send: async () => Promise.reject(new Error('SES said no')) };
     expect(await (await handleDaily(cron(), deps)).json()).toMatchObject({ sent: 0, failed: 2, remaining: 0, status: 'had_failures' });
-    clock = new Date('2026-10-03T06:15:00Z');
+    clock = new Date(`${Y}-10-03T06:15:00Z`);
     const { deps: check, mailer } = makeDeps({ ALERT_EMAIL: 'alerts@example.com' });
     const res = await (await handleHealth(health(), check)).json();
     expect(res).toMatchObject({ ok: false, alerted: true, problems: ['2 send(s) failed.'] });
     expect(mailer.sent[0].to).toBe('alerts@example.com');
     expect(mailer.sent[0].text).toContain('2 send(s) failed.');
-    clock = new Date('2026-10-01T05:15:00Z');
+    clock = new Date(`${Y}-10-01T05:15:00Z`);
   });
 });
