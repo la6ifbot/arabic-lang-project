@@ -29,6 +29,10 @@ the phone itself. Decided 6 Dec 2026: **free first, Durar Plus later**: launch f
   right, left with [Maestro](https://maestro.dev), and keep screenshots and the page's console log.
   Runs on pull requests that change the app's files, or by hand: Actions → **iOS app** → Run workflow.
   Results: the run's summary page, and the **ios-simulator** download at the bottom of it.
+  It is slow (40–60 minutes): GitHub's Mac has no graphics chip, so while the sea first loads the
+  whole simulator crawls for several minutes (a screenshot took 8 minutes on 6 Dec, then seconds).
+  The check waits for it to settle. It passes when the app builds, installs and opens; the swipes
+  are a bonus, since the swipe rules are tested in the browser and a real iPhone is the true test.
 
 ## Choices made in step 1
 

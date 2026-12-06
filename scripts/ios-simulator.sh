@@ -101,12 +101,20 @@ open)
   nohup xcrun simctl spawn "$(udid)" log stream --level debug --style compact --predicate 'process == "App"' \
     > "$OUT/device.log" 2>&1 < /dev/null &
   echo $! > "$WORK/log.pid"
+  sleep 5
+  shot 1-icon-on-home-screen || true
   limit 120 xcrun simctl launch --stdout="$OUT/app-stdout.log" --stderr="$OUT/app-stderr.log" "$(udid)" "$APP_ID"
   say "opened"
-  sleep 8
-  shot 1-after-8-seconds || true
-  sleep 22
-  shot 2-after-30-seconds || true
+  # GitHub's Mac has no graphics chip, so while the sea first loads the whole simulator crawls (on
+  # 6 Dec a screenshot took 8 minutes, then seconds once it settled). Wait until a screenshot comes
+  # back quickly before swiping; a real iPhone is quick from the start.
+  sleep 20
+  started=$(date +%s)
+  until shot 2-opened 45; do
+    [ $(($(date +%s) - started)) -gt 900 ] && { say "still not settled after 15 minutes"; exit 1; }
+    sleep 30
+  done
+  say "settled after $(($(date +%s) - started + 20))s"
   ;;
 swipe)
   say "Maestro starting (log: ios-simulator/maestro.log)"
