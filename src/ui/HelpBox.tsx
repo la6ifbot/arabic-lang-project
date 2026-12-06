@@ -103,11 +103,11 @@ export function HelpBox({ ready = false, textToggle = false }: { ready?: boolean
         <ul className="help-list">
           <li>
             <span className="help-key">Swipe right</span>
-            <span className="help-kbd"> or press ←</span> for the next word, like turning a page in an Arabic book.
+            <span className="help-kbd"> or press →</span> for the next word, like turning a page in an Arabic book.
           </li>
           <li>
             <span className="help-key">Swipe left</span>
-            <span className="help-kbd"> or press →</span> to go back to the previous word. The Previous button
+            <span className="help-kbd"> or press ←</span> to go back to the previous word. The Previous button
             <span className="help-kbd"> and Backspace</span> do the same.
           </li>
           <li>

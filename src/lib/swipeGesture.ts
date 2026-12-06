@@ -76,10 +76,10 @@ export function dragPreview(mode: DragMode, dx: number, dy: number, width: numbe
   return null;
 }
 
-/** The arrow keys: ← next and → previous (the right-to-left page turn), ↑ “I know it”. */
+/** The arrow keys point the way the card goes, like the swipe: → next, ← previous, ↑ “I know it”. */
 export function keyAction(key: string): SwipeAction | null {
-  if (key === 'ArrowLeft') return 'next';
-  if (key === 'ArrowRight') return 'previous';
+  if (key === 'ArrowRight') return 'next';
+  if (key === 'ArrowLeft') return 'previous';
   if (key === 'ArrowUp') return 'know';
   return null;
 }

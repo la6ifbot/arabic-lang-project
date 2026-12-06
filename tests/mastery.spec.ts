@@ -35,8 +35,8 @@ const noViolations = async (page: Page) => {
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
 };
 
-/** ↑ = “I know it”, ← = next card (Phase 0.9 gestures). */
-const KEYS = { know: 'ArrowUp', next: 'ArrowLeft', previous: 'ArrowRight' } as const;
+/** ↑ = “I know it”, → = next card, ← = previous (Phase 0.9 gestures). */
+const KEYS = { know: 'ArrowUp', next: 'ArrowRight', previous: 'ArrowLeft' } as const;
 async function swipe(page: Page, action: keyof typeof KEYS) {
   const before = await focusedSlug(page);
   await page.keyboard.press(KEYS[action]);

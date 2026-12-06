@@ -27,7 +27,7 @@ test.describe('topic picker', () => {
     for (let i = 0; i < 6; i++) {
       expect(sky.has(await focusedSlug(page)), `card ${i} is in Sky & stars`).toBe(true);
       const before = await focusedSlug(page);
-      await page.keyboard.press('ArrowLeft');
+      await page.keyboard.press('ArrowRight');
       await expect(focused(page)).not.toHaveAttribute('data-slug', before);
     }
     // The address stays on the topic while swiping.

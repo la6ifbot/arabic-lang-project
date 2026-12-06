@@ -74,9 +74,9 @@ interface DurarState {
   switchedAt: number;
   /** Words turned away this visit, oldest first: “Previous” brings the last one back into focus. */
   history: string[];
-  /** Swipe right, ← or Next: the next card. Progress doesn't change; a due word stays due. */
+  /** Swipe right, → or Next: the next card. Progress doesn't change; a due word stays due. */
   next: () => void;
-  /** Swipe left, →, Previous or Backspace: the last word comes back (an answer given stays counted). */
+  /** Swipe left, ←, Previous or Backspace: the last word comes back (an answer given stays counted). */
   previous: () => void;
   /** Swipe up, ↑ or the button: the card rises, then sinks; the server's rules decide if it moves deeper. */
   know: () => void;

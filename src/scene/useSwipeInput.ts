@@ -222,7 +222,7 @@ export function useSwipeInput(target: React.RefObject<HTMLElement | null>, onFir
       if (gesture.zoom !== want && scale > 0) gestureStart = gesture.zoom / scale;
     };
 
-    // ---- Keyboard: ← next, → previous (the right-to-left page turn), ↑ “I know it” ----------------
+    // ---- Keyboard: → next, ← previous (the way the card goes), ↑ “I know it” ----------------------
     const key = (e: KeyboardEvent) => {
       if (isTyping(e.target) || e.altKey || e.ctrlKey || e.metaKey || document.body.dataset.modal) return;
       const action = keyAction(e.key);

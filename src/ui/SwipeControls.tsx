@@ -1,9 +1,10 @@
 import { useDurar } from '../state/store';
 
 /**
- * The bottom row (Phase 0.9, decision 6), laid out like the pages of an Arabic book: Next on the
- * left, Previous on the right, and “I know it” between them for anyone who doesn't swipe. Each has
- * its icon and its word on screen (on phones the word sits under a round button).
+ * The bottom row (Phase 0.9, decision 6): Previous on the left, Next on the right, and “I know it”
+ * between them for anyone who doesn't swipe. Each points the way its card goes, as the swipe and the
+ * arrow keys do (Lativ, 6 Dec). Each has its icon and its word on screen (on phones the word sits
+ * under a round button).
  */
 export function SwipeControls({ onUse }: { onUse: () => void }) {
   const next = useDurar((s) => s.next);
@@ -16,19 +17,21 @@ export function SwipeControls({ onUse }: { onUse: () => void }) {
         type="button"
         className="ctrl"
         onClick={() => {
-          next();
+          previous();
           onUse();
         }}
-        aria-keyshortcuts="ArrowLeft"
-        aria-label="Next word"
-        data-testid="btn-next"
+        disabled={!canGoBack}
+        aria-keyshortcuts="ArrowLeft Backspace"
+        aria-label="Previous word"
+        title="Previous (← or Backspace)"
+        data-testid="btn-previous"
       >
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M14.5 6 8.5 12l6 6" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
-        <span>Next</span>
+        <span>Previous</span>
         <small className="ctrl-under" aria-hidden="true">
-          Next
+          Previous
         </small>
       </button>
       <button
@@ -54,21 +57,19 @@ export function SwipeControls({ onUse }: { onUse: () => void }) {
         type="button"
         className="ctrl"
         onClick={() => {
-          previous();
+          next();
           onUse();
         }}
-        disabled={!canGoBack}
-        aria-keyshortcuts="ArrowRight Backspace"
-        aria-label="Previous word"
-        title="Previous (→ or Backspace)"
-        data-testid="btn-previous"
+        aria-keyshortcuts="ArrowRight"
+        aria-label="Next word"
+        data-testid="btn-next"
       >
-        <span>Previous</span>
+        <span>Next</span>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="m9.5 6 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
         <small className="ctrl-under" aria-hidden="true">
-          Previous
+          Next
         </small>
       </button>
     </div>

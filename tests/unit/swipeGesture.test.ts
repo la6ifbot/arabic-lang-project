@@ -90,9 +90,9 @@ describe('dragPreview', () => {
 });
 
 describe('keys and trackpad', () => {
-  it('← next, → previous (right-to-left), ↑ “I know it”', () => {
-    expect(keyAction('ArrowLeft')).toBe('next');
-    expect(keyAction('ArrowRight')).toBe('previous');
+  it('→ next, ← previous (the way the card goes), ↑ “I know it”', () => {
+    expect(keyAction('ArrowRight')).toBe('next');
+    expect(keyAction('ArrowLeft')).toBe('previous');
     expect(keyAction('ArrowUp')).toBe('know');
     expect(keyAction('ArrowDown')).toBeNull();
   });

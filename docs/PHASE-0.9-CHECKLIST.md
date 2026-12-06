@@ -46,8 +46,8 @@ Threads 0, 2 and 3 can start at once. Thread 4's **data** PRs can start at once,
 2. **Swipe up = "I know it."** The card rises, catches the light, then sinks into the deep. The server rules stay the same: it only moves deeper when the word is new or due. Otherwise show "Already in the deep · returns in N days".
 3. **There's no gesture for "still learning."** Any word you don't mark comes back on its normal schedule. A due word you skip stays due.
 4. **Undo:** after "I know it", a quiet "Undo" for about 5 seconds. Swipe left and the back button bring back the previous card.
-5. **Keyboard:** ← next, → previous (matching the right-to-left page turn), ↑ "I know it". **Mouse and trackpad:** horizontal drag or two-finger swipe for next and previous; an upward drag or the button for "I know it".
-6. **On-screen buttons replace the labelled arrows:** "Next" and "Previous" (icon plus text, placed to match the right-to-left direction), plus an "I know it" button for people who don't swipe. Proper labels for screen readers.
+5. **Keyboard:** ← next, → previous (matching the right-to-left page turn), ↑ "I know it". **Mouse and trackpad:** horizontal drag or two-finger swipe for next and previous; an upward drag or the button for "I know it". *Changed 6 Dec (Lativ): → next, ← previous, so the keys point the way the card goes.*
+6. **On-screen buttons replace the labelled arrows:** "Next" and "Previous" (icon plus text, placed to match the right-to-left direction), plus an "I know it" button for people who don't swipe. Proper labels for screen readers. *Changed 6 Dec (Lativ): Previous on the left (‹), Next on the right (›), matching the swipe.*
 7. **Show what will happen while dragging:** "Next", "Previous" or "↑ I know it" fades in with the drag distance. **Once, on someone's first card,** a gentle nudge to the right shows the direction.
 8. **Gesture conflicts:**
    - When a card is zoomed, a vertical drag pans the card; "I know it" doesn't fire.

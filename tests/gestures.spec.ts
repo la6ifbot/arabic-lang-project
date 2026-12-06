@@ -201,7 +201,7 @@ test.describe('the first-card nudge', () => {
   test('never comes once someone has swiped', async ({ page }) => {
     await page.goto('/');
     await waitForScene(page);
-    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowRight');
     await page.waitForTimeout(4000);
     await expect(page.locator('body')).not.toHaveAttribute('data-nudged', 'true');
     expect(await page.evaluate(() => localStorage.getItem('durar.nudge.v1'))).toBe('1');

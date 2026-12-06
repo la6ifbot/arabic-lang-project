@@ -62,7 +62,7 @@ const STEPS: Step[] = [
     id: 'swipe',
     title: 'Turn the pages',
     text: () =>
-      'Swipe right for the next word and left to go back, like the pages of an Arabic book. Know a word? Swipe it up and it sinks into the deep. The Next, I know it and Previous buttons below do the same.',
+      'Swipe right for the next word and left to go back, like the pages of an Arabic book. Know a word? Swipe it up and it sinks into the deep. The Previous, I know it and Next buttons below do the same.',
     target: () => {
       // On phones the words under the round arrows hang below the row: light them too.
       const b = box('.controls');

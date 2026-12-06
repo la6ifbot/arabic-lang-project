@@ -18,19 +18,19 @@ test.describe('immersive scene', () => {
     expect(errors).toEqual([]);
   });
 
-  test('arrow keys: ← next, → previous (right to left), ↑ “I know it”', async ({ page }) => {
+  test('arrow keys: → next, ← previous, ↑ “I know it”', async ({ page }) => {
     await page.goto('/');
     await waitForScene(page);
     await expect(page.getByTestId('progress-note')).toHaveAttribute('data-progress', 'ready', { timeout: 20_000 });
     const first = await focusedSlug(page);
-    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowRight');
     await expect(focused(page)).not.toHaveAttribute('data-slug', first);
     await expect(page).toHaveURL(/\/word\/[a-z-]+$/);
     const second = await focusedSlug(page);
 
-    await page.keyboard.press('ArrowRight');
-    await expect(focused(page)).toHaveAttribute('data-slug', first);
     await page.keyboard.press('ArrowLeft');
+    await expect(focused(page)).toHaveAttribute('data-slug', first);
+    await page.keyboard.press('ArrowRight');
     await expect(focused(page)).toHaveAttribute('data-slug', second);
 
     await page.keyboard.press('ArrowUp');
@@ -85,7 +85,7 @@ test.describe('immersive scene', () => {
     await expect.poll(() => focusedSlug(page)).toBe(order[0]);
   });
 
-  test('on-screen controls are keyboard reachable buttons: Next, I know it, Previous', async ({ page }) => {
+  test('on-screen controls are keyboard reachable buttons: Previous, I know it, Next', async ({ page }) => {
     await page.goto('/');
     await waitForScene(page);
     const start = await focusedSlug(page);
@@ -94,10 +94,10 @@ test.describe('immersive scene', () => {
     await page.keyboard.press('Enter');
     await expect(focused(page)).not.toHaveAttribute('data-slug', start);
     await expect(page.getByRole('button', { name: /^I know it/ })).toBeVisible();
-    // Laid out right to left: Next on the left, Previous on the right, I know it between them.
+    // Each points the way its card goes: Previous on the left, Next on the right, I know it between.
     const x = async (id: string) => (await page.getByTestId(id).boundingBox())!.x;
-    expect(await x('btn-next')).toBeLessThan(await x('btn-know'));
-    expect(await x('btn-know')).toBeLessThan(await x('btn-previous'));
+    expect(await x('btn-previous')).toBeLessThan(await x('btn-know'));
+    expect(await x('btn-know')).toBeLessThan(await x('btn-next'));
     await page.getByRole('button', { name: 'Previous word' }).click();
     await expect(focused(page)).toHaveAttribute('data-slug', start);
   });
@@ -191,7 +191,7 @@ test.describe('fallbacks & accessibility', () => {
     await page.getByTestId('mode-toggle').click();
     await expect(page.getByTestId('text-view')).toBeVisible();
     await expect(page.getByTestId('html-card').locator('h2')).toHaveText(today().ar);
-    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowRight');
     await expect(page.getByTestId('html-card').locator('h2')).not.toHaveText(today().ar);
     await page.getByTestId('mode-toggle').click();
     await expect(page.locator('[data-testid=scene] canvas')).toBeVisible();
@@ -205,8 +205,8 @@ test.describe('fallbacks & accessibility', () => {
     await help.click();
     await expect(help).toHaveAttribute('aria-expanded', 'true');
     const how = page.getByRole('region', { name: 'How it works' });
-    await expect(how).toContainText('Swipe right or press ← for the next word');
-    await expect(how).toContainText('Swipe left or press → to go back');
+    await expect(how).toContainText('Swipe right or press → for the next word');
+    await expect(how).toContainText('Swipe left or press ← to go back');
     await expect(how).toContainText('Swipe up or press ↑ when you know the word');
     await expect(how).not.toContainText(/still learning/i);
     await page.keyboard.press('Escape');
@@ -255,7 +255,7 @@ test.describe('fallbacks & accessibility', () => {
       await expect(tour).toHaveCount(0);
       expect(await focusedSlug(page)).toBe(before);
       // Afterwards the sea works as usual.
-      await page.keyboard.press('ArrowLeft');
+      await page.keyboard.press('ArrowRight');
       await expect.poll(() => focusedSlug(page)).not.toBe(before);
 
       await page.reload();

@@ -17,7 +17,7 @@ test.describe('Pearl of the Day on the site', () => {
     await expect(label.locator('[lang="ar"]')).toHaveText('دُرَّةُ اليَوْم');
     await expect(label.locator('[lang="ar"]')).toHaveAttribute('dir', 'rtl');
     // The label belongs to today's card only.
-    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowRight');
     await expect(label).toHaveCount(0);
   });
 
@@ -41,14 +41,14 @@ test.describe('turning pages', () => {
   test('a turned or known card never blocks: the next card is focused and swipeable at once', async ({ page }) => {
     await page.goto(`/word/${other.slug}`);
     await waitForScene(page);
-    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowRight');
     const next = await focusedSlug(page);
     expect(next).not.toBe(other.slug);
     // Again straight away, while the last card is still gliding off.
     await page.keyboard.press('ArrowUp');
     await expect(focused(page)).not.toHaveAttribute('data-slug', next);
     const third = await focusedSlug(page);
-    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowRight');
     await expect(focused(page)).not.toHaveAttribute('data-slug', third);
   });
 
@@ -56,14 +56,14 @@ test.describe('turning pages', () => {
     await page.goto(`/word/${other.slug}`);
     await waitForScene(page);
     await page.getByTestId('mode-toggle').click();
-    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowRight');
     const ghost = page.getByTestId('leaving-card');
     await expect(ghost).toHaveAttribute('data-kind', 'next');
     await expect(ghost).toContainText(other.translit);
     await expect(ghost).toHaveAttribute('aria-hidden', 'true');
     await expect(page.getByTestId('html-card').locator('h2')).not.toHaveText(other.ar);
     await expect(ghost).toHaveCount(0, { timeout: 3000 });
-    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowLeft');
     await expect(page.getByTestId('html-card').locator('h2')).toHaveText(other.ar);
     await expect(ghost).toHaveAttribute('data-kind', 'previous');
     await page.keyboard.press('ArrowUp');

@@ -561,7 +561,7 @@ body[data-cursor='pointer'] .scene {
 .ctrl:focus-visible {
   box-shadow: 0 0 0 3px rgba(127, 214, 214, 0.25);
 }
-/* “I know it”, between Next and Previous: a touch brighter, since it's the one that counts. */
+/* “I know it”, between Previous and Next: a touch brighter, since it's the one that counts. */
 .ctrl-know {
   color: var(--ink);
   border-color: rgba(190, 240, 240, 0.32);

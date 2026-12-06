@@ -28,7 +28,7 @@ test.describe('save to My Pearls', () => {
     await expect(saveButton(page)).toHaveAttribute('aria-pressed', 'true');
 
     // Turning to the next card moves on to a new, unsaved one.
-    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowRight');
     await expect(saveButton(page)).toHaveAttribute('aria-pressed', 'false');
   });
 
