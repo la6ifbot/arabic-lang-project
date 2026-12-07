@@ -14,6 +14,9 @@ const config: CapacitorConfig = {
   ios: {
     // The page already pads itself for the notch and home bar (viewport-fit=cover + safe-area insets).
     contentInset: 'never',
+    // The page itself never scrolls or bounces, like an app screen (lists inside it still scroll).
+    // In the first TestFlight build it could be left zoomed and shifted (src/lib/nativeApp.ts).
+    scrollEnabled: false,
   },
 };
 
