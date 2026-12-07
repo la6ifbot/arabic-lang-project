@@ -3,7 +3,8 @@ name: iOS app
 # Builds the iPhone app (docs/IOS-APP.md) on GitHub's macOS machine, installs it on a simulated iPhone
 # and keeps a screenshot of its icon on the home screen as the run's "ios-simulator" download, with a
 # summary on the run's page. Simulator builds aren't signed, so no Apple account is needed, and macOS
-# machines cost nothing while the repository is public. Runs when the app's own files change.
+# machines cost nothing while the repository is public. Runs when the app's own files change, or by
+# hand. Each run also keeps the ready-to-open Xcode project as the "durar-xcode-project" download.
 #
 # Opening the app is a by-hand extra (Actions → iOS app → Run workflow, tick "Also open the app"): this
 # Mac has no graphics chip, the 3D sea makes its simulator crawl, and 4 of the first 8 runs lost the
@@ -43,6 +44,13 @@ jobs:
       - run: npm ci
       - name: Build the site into the app
         run: npm run build:ios
+      # The Xcode project with the site already inside, ready to open on any Mac with Xcode: no Node,
+      # git or Terminal needed (docs/IOS-APP.md, "Trying it on a Mac").
+      - uses: actions/upload-artifact@v7
+        with:
+          name: durar-xcode-project
+          path: ios
+          retention-days: 14
       - name: Build the app (the simulator boots meanwhile)
         timeout-minutes: 25
         run: bash scripts/ios-simulator.sh build
