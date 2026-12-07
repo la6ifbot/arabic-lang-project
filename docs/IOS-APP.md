@@ -18,6 +18,8 @@ the phone itself. Decided 6 Dec 2026: **free first, Durar Plus later**: launch f
 
 - `capacitor.config.ts`: the app's ID (`space.durar.app`, permanent once registered with Apple), name and
   background colour.
+- Apple Developer team `YZNWYJ5DN3` (Lativ's, active since 7 Dec 2026) is set in the Xcode project, so
+  Xcode signs with it automatically when the app goes on a real iPhone. Simulator builds aren't signed.
 - `npm run build:ios`: builds the site (`vite build`, without the per-word SEO pages, which the app never
   opens) and copies it into `ios/App/App/public` (not kept in git).
 - `ios/`: the Xcode project. Capacitor itself comes from GitHub through Swift Package Manager
