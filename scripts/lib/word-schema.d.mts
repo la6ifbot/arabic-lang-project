@@ -1,3 +1,6 @@
+export const ARABIC: RegExp;
+export const HARAKAT: RegExp;
+export const TRANSLIT: RegExp;
 export const FIRST_ADDED: string;
 export const BORROWED_TOPIC: string;
 export const TOPIC_TARGET: number;

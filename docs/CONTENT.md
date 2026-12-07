@@ -48,7 +48,7 @@ columns as right-to-left (**Format → Direction → Right-to-left**) so Arabic 
 | `ar` | The headword **with its diacritics** (required). | نَجْم |
 | `translit` | Transliteration, see the style guide below. | `najm` |
 | `meaning_1` … `meaning_3` | Short English meanings, the most common first. At least one. | a star |
-| `root` | Root letters separated by spaces (optional). | ن ج م |
+| `root` | Root letters separated by spaces; hamza as ء (أ is read the same). Empty for a word with no root, which then needs a `rootNote` (see Roots below). | ن ج م |
 | `topics` | Topic ids from the `topics` tab, separated by commas. Empty means the whole sea only. | `sky, poetry` |
 | `added` | The date the word joins (YYYY-MM-DD). Leave empty on a new row: the import fills in today. Never change it later: Pearl of the Day depends on it. | 2026-10-03 |
 | `status` | `draft` or `reviewed` (native-speaker review). Empty means draft. | reviewed |
@@ -90,6 +90,60 @@ sound hints, and whether each letter joins the next one) and the rules in `share
   no column for it: the import keeps a word's `syllables` as it is.
 - **The letter table** is part of the review too: each letter's Arabic and transliterated name, and
   its sound hint for English speakers.
+
+## Roots (Phase 0.9)
+
+Most Arabic words grow from a root of three (sometimes four) letters: كِتَاب *book*, كَاتِب *writer*
+and مَكْتَب *desk* all come from ك ت ب, which is about writing. Durar shows each word's root family:
+the root's letters and meaning, the other Durar cards from it, and a few well-known relatives.
+
+**On the word** (`src/data/words.json`):
+
+- `root`: the letters, separated by spaces: `"ك ت ب"`. Three or four root letters only: hamza is ء
+  (أ is read the same), and a weak letter is و or ي, never ا or ى.
+- `rootNote`, for a word with **no** root: a short reason, e.g. *“A loanword, from Persian: Arabic has
+  no root for it.”* Loanwords and names that don't grow from an Arabic root get one. A word has a
+  `root` or a `rootNote`, never both.
+- `rootAt`, only where needed: which letters of the headword are the root's, by position (counting
+  from 0, spaces not counted), when the automatic matching in the Root view gets it wrong. In مَكْتَب
+  the root is letters 1, 2 and 3: `"rootAt": [1, 2, 3]`. A doubled letter (shadda) may stand for two
+  root letters: حُبّ is `[0, 1, 1]`.
+
+`rootNote` and `rootAt` have no Sheet column: the import keeps them. **The Sheet's `root` column does
+not keep repo changes**, though: before the next import after a root batch, refresh the Sheet from
+the repo (`node scripts/export-sheet.mjs`, then replace the `words` tab), or the import undoes them.
+
+**The registry** (`src/data/roots.json`), one entry per root that a card uses, sorted by address:
+
+```json
+{
+  "letters": "ك ت ب",
+  "meaning": { "en": "writing, and what is written", "ar": "الكتابة وما يُكتب" },
+  "relatives": [
+    { "ar": "كِتَاب", "translit": "kitāb", "meaning": "book" },
+    { "ar": "كَاتِب", "translit": "kātib", "meaning": "writer" }
+  ],
+  "sources": ["Hans Wehr", "Lane"]
+}
+```
+
+- `meaning`: what the root is about, in English and Arabic, **in our own words**. Dictionaries are
+  references, never copied.
+- `relatives`: 2 to 4 well-known words from the root, vowelled, transliterated like the cards, with a
+  short meaning. Not Durar cards: cards with the root join the family by themselves (and can be
+  tapped). Choose words a learner meets, not rare ones.
+- `sources`: the dictionaries checked, from Lane, Lisān al-ʿArab, al-Muʿjam al-Wasīṭ and Hans Wehr.
+- **Addresses:** a root's page is `/root/<letters>`, each letter spelled in plain a–z with the dotted
+  letters doubled so no two roots share one: ك ت ب → `k-t-b`, ص ب ر → `ss-b-r`, ح ب ب → `hh-b-b`,
+  ع ش ق → `e-sh-q` (ʿayn is e), أ م ل → `a-m-l` (hamza is a). Only roots with 3 or more entries
+  (cards plus relatives) get a page, so there are no thin pages.
+
+**Review:** roots arrive in batches of about 100 words, one pull request each, checked against the
+dictionaries above, with the uncertain items listed at the top of the pull request. A merge is the
+approval. `npm run validate:data` checks the format, the sorting, that relatives aren't cards, and
+that `rootAt` points at letters that can stand for the root's. Until the last batch, the words and
+roots still to do are counted as warnings; the last batch makes them errors
+(`ROOTS_COMPLETE` in `scripts/lib/root-schema.mjs`).
 
 ## Voice (pronunciation audio)
 

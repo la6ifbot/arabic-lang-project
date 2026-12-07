@@ -1,16 +1,16 @@
 // Durar's content rules for src/data/words.json and src/data/topics.json. Used by
 // `npm run validate:data` (CI) and, later, the Google Sheet import script.
 
-const ARABIC = /[؀-ۿ]/;
+export const ARABIC = /[؀-ۿ]/;
 /** Short vowels, tanwin, shadda and sukun, or alif madda (آ), which carries its own hamza and long ā. */
-const HARAKAT = /[ً-ْآ]/;
+export const HARAKAT = /[ً-ْآ]/;
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 /**
  * Transliteration: lowercase Latin words separated by single spaces, long vowels with a macron
  * (ā ī ū), emphatics with a dot below (ḥ ṣ ḍ ṭ ẓ), ʿayn as ʿ (U+02BF) and hamza as ʾ (U+02BE).
  */
-const TRANSLIT = /^[a-zāīūḥṣḍṭẓʿʾ]+( [a-zāīūḥṣḍṭẓʿʾ]+)*$/;
+export const TRANSLIT = /^[a-zāīūḥṣḍṭẓʿʾ]+( [a-zāīūḥṣḍṭẓʿʾ]+)*$/;
 const TOPIC_ID = /^[a-z]+(-[a-z]+)*$/;
 /** Illustrations are referred to by their id in src/data/illustrations.json (scripts/lib/illustration-schema.mjs). */
 const ILLUSTRATION_ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
