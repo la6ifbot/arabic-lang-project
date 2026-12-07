@@ -46,6 +46,16 @@ the phone itself. Decided 6 Dec 2026: **free first, Durar Plus later**: launch f
   API key ("GitHub builds", role Admin, which cloud signing needs). The key is in the repository's
   secrets `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID` and `APP_STORE_CONNECT_KEY` (the
   .p8 file's text), put there by Lativ; nobody else has seen it. A new key replaces it the same way.
+- The archive is built unsigned and signed once, for the App Store, at export: signing the archive
+  itself wanted a development profile, which Apple only makes once the team has registered iPhones.
+- It runs on GitHub's **Intel** Mac (`macos-15-intel`): on 7 Dec the Apple-chip Macs were so busy
+  that three runs in a row got none. That Mac has Xcode 26.3 (iOS 26.2 SDK). **Before April 2027**
+  Apple wants apps built with Xcode 27 (warning ITMS-90725 on the first upload), which will likely
+  need the Apple-chip Mac (`macos-26`) again.
+- After the upload, a second job (`scripts/ios-testflight-status.mjs`, on Linux) asks App Store
+  Connect every 30 seconds until Apple has processed the build and the testers can install it; the
+  run is green only then, and its summary says what happened.
+- First upload: build 2612071547, 7 Dec 2026, delivered with only the ITMS-90725 warning.
 - Build numbers are the upload time in UTC (`2612071530` = 7 Dec 2026, 15:30), so each is higher than
   the last. The version (1.0) is `MARKETING_VERSION` in the Xcode project.
 - `ITSAppUsesNonExemptEncryption = false` in Info.plist: the app only uses the system's own HTTPS, so
