@@ -58,8 +58,9 @@ paths = sys.stdin.read().split()
 print(max(paths, key=lambda p: [int(n) for n in re.findall(r"\d+", p.rsplit("/", 1)[1])]))')
   sudo xcode-select -s "$XCODE"
   xcodebuild -version > "$OUT/versions.txt"
-  # That Xcode's newest iOS simulator of the chosen iPhone model.
-  limit 120 xcrun simctl list devices available -j | DEVICE_NAME="$DEVICE_NAME" python3 -c '
+  # That Xcode's newest iOS simulator of the chosen iPhone model. The first simulator command on a fresh
+  # machine starts the simulator service, which took over 2 minutes on 7 Dec.
+  limit 600 xcrun simctl list devices available -j | DEVICE_NAME="$DEVICE_NAME" python3 -c '
 import json, os, re, sys
 devices = json.load(sys.stdin)["devices"]
 runtimes = sorted((r for r in devices if ".iOS-" in r), key=lambda r: [int(n) for n in re.findall(r"\d+", r)], reverse=True)
