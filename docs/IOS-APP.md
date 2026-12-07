@@ -36,6 +36,23 @@ the phone itself. Decided 6 Dec 2026: **free first, Durar Plus later**: launch f
   through TestFlight (step 2); the swipe rules themselves are tested in the browser
   (tests/gestures.spec.ts). The screenshots of the app open came from runs 3, 4 and 7.
 
+## TestFlight (step 2)
+
+- `.github/workflows/ios-testflight.yml` + `scripts/ios-testflight.sh`: builds the app, signs it with
+  Lativ's Apple team (`YZNWYJ5DN3`) and uploads it to App Store Connect, where it shows up in TestFlight
+  5–30 minutes later. Start it by hand (Actions → **iOS TestFlight** → Run workflow); it also runs
+  when the app's own files change on main. Never for pull requests: it uses the API key.
+- Signing is automatic: Xcode gets the certificates and profiles from Apple with the App Store Connect
+  API key ("GitHub builds", role Admin, which cloud signing needs). The key is in the repository's
+  secrets `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID` and `APP_STORE_CONNECT_KEY` (the
+  .p8 file's text), put there by Lativ; nobody else has seen it. A new key replaces it the same way.
+- Build numbers are the upload time in UTC (`2612071530` = 7 Dec 2026, 15:30), so each is higher than
+  the last. The version (1.0) is `MARKETING_VERSION` in the Xcode project.
+- `ITSAppUsesNonExemptEncryption = false` in Info.plist: the app only uses the system's own HTTPS, so
+  TestFlight doesn't ask about encryption for every build.
+- App Store Connect: the app is **Durar · Arabic Words** ("Durar" alone was taken); the name under the
+  icon on the phone stays Durar.
+
 ## Choices made in step 1
 
 - **Capacitor 8** (8.6.3), not 9: Capacitor 9 came out on 30 Nov 2026 and needs Node 24; the site

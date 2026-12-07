@@ -1,0 +1,54 @@
+name: iOS TestFlight
+
+# Builds the iPhone app, signs it with Lativ's Apple team and sends it to TestFlight, where it appears
+# in the TestFlight app on his iPhone 5–30 minutes later (docs/IOS-APP.md). Start it by hand:
+# Actions → iOS TestFlight → Run workflow. It also runs when the app's own files change on main.
+#
+# It uses the App Store Connect API key from the repository's secrets, so it never runs for pull
+# requests: only for pushes to this repository and by hand, which only its collaborators can do.
+on:
+  workflow_dispatch:
+  push:
+    # claude/ios-testflight: only while this workflow is being built (a new workflow can't be started
+    # by hand before it is on main); taken out before merging.
+    branches: [main, claude/ios-testflight]
+    paths:
+      - 'ios/**'
+      - 'capacitor.config.ts'
+      - 'scripts/ios-testflight.sh'
+      - '.github/workflows/ios-testflight.yml'
+
+# One upload at a time; a newer one waits rather than cancelling one already talking to Apple.
+concurrency:
+  group: ios-testflight
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  testflight:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build the site into the app
+        run: npm run build:ios
+      - name: Sign and send to TestFlight
+        timeout-minutes: 35
+        env:
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          ASC_KEY: ${{ secrets.APP_STORE_CONNECT_KEY }}
+        run: bash scripts/ios-testflight.sh
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ios-testflight-logs
+          path: ios-testflight
+          retention-days: 14
