@@ -24,15 +24,15 @@ the phone itself. Decided 6 Dec 2026: **free first, Durar Plus later**: launch f
   (`ios/App/CapApp-SPM/Package.swift`, written by Capacitor; don't edit it by hand).
 - `scripts/ios-assets.mjs`: draws the app icon (1024 × 1024, no transparency) and the launch image (the
   pearl on #020b14) from `public/favicon.svg`. Run it by hand after changing the favicon.
-- `.github/workflows/ios.yml` + `scripts/ios-simulator.sh` + `ios/maestro/first-look.yaml`: on GitHub's
-  macOS machine, build the app, open it on a simulated iPhone 17 Pro, wait for the sea, swipe right,
-  right, left with [Maestro](https://maestro.dev), and keep screenshots and the page's console log.
-  Runs on pull requests that change the app's files, or by hand: Actions → **iOS app** → Run workflow.
-  Results: the run's summary page, and the **ios-simulator** download at the bottom of it.
-  It is slow (40–60 minutes): GitHub's Mac has no graphics chip, so while the sea first loads the
-  whole simulator crawls for several minutes (a screenshot took 8 minutes on 6 Dec, then seconds).
-  The check waits for it to settle. It passes when the app builds, installs and opens; the swipes
-  are a bonus, since the swipe rules are tested in the browser and a real iPhone is the true test.
+- `.github/workflows/ios.yml` + `scripts/ios-simulator.sh`: on GitHub's macOS machine, build the app
+  (the pass mark), then install it on a simulated iPhone 17 Pro, open it once for a screenshot and
+  close it. Runs on pull requests that change the app's files, or by hand: Actions → **iOS app** →
+  Run workflow. Results: the run's summary page, and the **ios-simulator** download at the bottom.
+- **The simulator test is limited on purpose.** GitHub's Mac has no graphics chip: while the sea
+  first loads, the whole simulator crawls (a screenshot took 8 minutes on 6 Dec, then seconds), and
+  three of the first five runs lost the machine while the app stayed open. A swipe robot (Maestro)
+  was tried and dropped for that reason. Swipes and sound are checked on a real iPhone through
+  TestFlight (step 2); the swipe rules themselves are tested in the browser (tests/gestures.spec.ts).
 
 ## Choices made in step 1
 

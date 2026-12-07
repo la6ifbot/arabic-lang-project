@@ -2,19 +2,22 @@
 # The iPhone simulator run on GitHub's macOS machine (.github/workflows/ios.yml), after `npm run build:ios`.
 # One stage per workflow step, so each has its own time limit and a stuck one shows by name:
 #   build   pick the newest Xcode and iPhone simulator, start the simulator booting (a first boot can take
-#           minutes), and meanwhile build the app unsigned (no Apple account needed)
-#   boot    wait for the simulator to finish booting
-#   open    install and open the app, screenshots after 8 and 30 seconds
-#   swipe   swipe through a few cards with Maestro (ios/maestro/first-look.yaml), a screenshot after each
-#   finish  a last screenshot, the page's console log and the run's summary (runs even after a failure)
-# Everything lands in ios-simulator/, which the workflow uploads after each stage. Every simulator
-# command runs under a time limit (`limit`): on a busy machine they can hang instead of failing.
+#           minutes), and meanwhile build the app unsigned (no Apple account needed). The pass mark.
+#   boot    wait for the simulator to finish booting; a first screenshot of the home screen
+#   open    install the app (screenshot: its icon on the home screen), open it, one screenshot, close it
+#   finish  the run's summary (runs even after a failure)
+# Everything lands in ios-simulator/, which the workflow uploads. Every simulator command runs under a
+# time limit (`limit`): on a busy machine they can hang instead of failing.
+#
+# GitHub's Mac has no graphics chip. While Durar's sea first loads, the whole simulator crawls (on 6 Dec
+# a screenshot took 8 minutes, then seconds), and three runs out of five lost the machine altogether
+# while the app stayed open. So the app is opened once, briefly; swipes and sound are checked on a real
+# iPhone (TestFlight), and the swipe rules in the browser (tests/gestures.spec.ts).
 # Written for macOS's own bash 3.2.
 set -euo pipefail
 
-STAGE="${1:?usage: scripts/ios-simulator.sh build|boot|open|swipe|finish}"
+STAGE="${1:?usage: scripts/ios-simulator.sh build|boot|open|finish}"
 OUT="$PWD/ios-simulator"
-FLOW="$PWD/ios/maestro/first-look.yaml"
 APP_ID=space.durar.app
 DEVICE_NAME="${DEVICE_NAME:-iPhone 17 Pro}"
 WORK="${RUNNER_TEMP:-/tmp}/ios-simulator"
@@ -55,7 +58,6 @@ paths = sys.stdin.read().split()
 print(max(paths, key=lambda p: [int(n) for n in re.findall(r"\d+", p.rsplit("/", 1)[1])]))')
   sudo xcode-select -s "$XCODE"
   xcodebuild -version > "$OUT/versions.txt"
-  limit 120 xcrun simctl list runtimes > "$OUT/runtimes.txt" 2>&1 || true
   # That Xcode's newest iOS simulator of the chosen iPhone model.
   limit 120 xcrun simctl list devices available -j | DEVICE_NAME="$DEVICE_NAME" python3 -c '
 import json, os, re, sys
@@ -80,7 +82,9 @@ sys.exit("no " + os.environ["DEVICE_NAME"] + " simulator on this machine")' > "$
     tail -40 "$OUT/xcodebuild.log"
     exit 1
   fi
-  say "built: $(tail -1 "$OUT/xcodebuild.log")"
+  say "built"
+  # Xcode's build services stay in memory after a build; the simulator needs it more.
+  killall SWBBuildService XCBBuildService SourceKitService 2> /dev/null || true
   ;;
 boot)
   say "waiting for the simulator to finish booting"
@@ -96,49 +100,22 @@ open)
     --cellularBars 4 --wifiBars 3 || true
   limit 180 xcrun simctl install "$(udid)" "$WORK/derived/Build/Products/Debug-iphonesimulator/App.app"
   say "installed"
-  # The system log of the app (Capacitor prints the page's console there in debug builds), in the background
-  # until the finish stage stops it; the app's own output goes straight to files.
-  nohup xcrun simctl spawn "$(udid)" log stream --level debug --style compact --predicate 'process == "App"' \
-    > "$OUT/device.log" 2>&1 < /dev/null &
-  echo $! > "$WORK/log.pid"
   sleep 5
   shot 1-icon-on-home-screen || true
+  # The app's system log, in the background until the end of this stage.
+  nohup xcrun simctl spawn "$(udid)" log stream --style compact --predicate 'process == "App"' \
+    > "$OUT/device.log" 2>&1 < /dev/null &
+  LOG_PID=$!
   limit 120 xcrun simctl launch --stdout="$OUT/app-stdout.log" --stderr="$OUT/app-stderr.log" "$(udid)" "$APP_ID"
   say "opened"
-  # GitHub's Mac has no graphics chip, so while the sea first loads the whole simulator crawls (on
-  # 6 Dec a screenshot took 8 minutes, then seconds once it settled). Wait until a screenshot comes
-  # back quickly before swiping; a real iPhone is quick from the start.
-  sleep 20
-  started=$(date +%s)
-  until shot 2-opened 45; do
-    [ $(($(date +%s) - started)) -gt 900 ] && { say "still not settled after 15 minutes"; exit 1; }
-    sleep 30
-  done
-  say "settled after $(($(date +%s) - started + 20))s"
-  ;;
-swipe)
-  say "Maestro starting (log: ios-simulator/maestro.log)"
-  export MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED=true
-  (cd "$OUT" && limit 600 maestro --device "$(udid)" test --debug-output "$OUT/maestro-debug" "$FLOW" \
-    > "$OUT/maestro.log" 2>&1) || {
-    say "Maestro failed"
-    tail -30 "$OUT/maestro.log"
-    exit 1
-  }
-  say "Maestro passed"
-  tail -12 "$OUT/maestro.log"
+  # One screenshot, given as long as it needs (see the top), then the app is closed again.
+  sleep 45
+  shot 2-opened 600 || say "no screenshot of the open app"
+  limit 120 xcrun simctl terminate "$(udid)" "$APP_ID" || true
+  say "closed"
+  kill "$LOG_PID" 2> /dev/null || true
   ;;
 finish)
-  if [ -s "$WORK/udid" ] && limit 60 xcrun simctl list devices booted | grep -q "$(udid)"; then
-    shot 6-end || true
-  fi
-  [ -s "$WORK/log.pid" ] && kill "$(cat "$WORK/log.pid")" 2> /dev/null || true
-  # Wherever this Maestro version saved them, keep its screenshots with the others.
-  # (find fails when Maestro never made its folder: that's fine.)
-  { find "$OUT" "$HOME/.maestro/tests" -path "$OUT/shots" -prune -o -name '[345]-*.png' -print 2> /dev/null || true; } |
-    while read -r f; do mv "$f" "$OUT/shots/"; done
-  # What the page said: Capacitor marks its console lines with ⚡️.
-  cat "$OUT"/app-std*.log "$OUT/device.log" 2> /dev/null | grep "⚡️" | sort -u > "$OUT/page-console.txt" || true
   {
     echo "## iPhone simulator"
     echo
@@ -148,10 +125,10 @@ finish)
     echo
     echo "Screenshots: $(ls "$OUT/shots" | wc -l | tr -d ' '), in the ios-simulator download below."
     echo
-    echo "Page console, errors and warnings (first 40 lines):"
+    echo "The app's own errors in the system log (first 20 lines):"
     echo
     echo '```'
-    grep -iE "error|warn|exception|webgl" "$OUT/page-console.txt" | head -40 || echo "(none)"
+    grep -E " E  App\[" "$OUT/device.log" 2> /dev/null | cut -c1-200 | head -20 || echo "(none)"
     echo '```'
   } >> "$SUMMARY"
   ls -1 "$OUT/shots"

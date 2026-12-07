@@ -1,10 +1,14 @@
 name: iOS app
 
-# Builds the iPhone app (docs/IOS-APP.md) on GitHub's macOS machine, opens it in the iPhone simulator,
-# swipes through a few cards and keeps the screenshots and the app's log as the run's "ios-simulator"
-# download, with a summary on the run's page. Simulator builds aren't signed, so no Apple account is
-# needed, and macOS machines cost nothing while the repository is public. Runs only when the app's own
-# files change; start it by hand (Actions → iOS app → Run workflow) to check a site change in the app.
+# Builds the iPhone app (docs/IOS-APP.md) on GitHub's macOS machine, then opens it once in the iPhone
+# simulator for a screenshot, kept with the app's log as the run's "ios-simulator" download and a summary
+# on the run's page. Simulator builds aren't signed, so no Apple account is needed, and macOS machines
+# cost nothing while the repository is public. Runs only when the app's own files change; start it by
+# hand (Actions → iOS app → Run workflow) to check a site change in the app.
+#
+# The pass mark is the build. Opening the app is a bonus: this Mac has no graphics chip, the 3D sea makes
+# its simulator crawl, and three of the first five runs lost the machine while the app was open
+# (scripts/ios-simulator.sh). Swipes and sound are checked on a real iPhone, through TestFlight.
 on:
   pull_request:
     paths:
@@ -24,7 +28,7 @@ permissions:
 jobs:
   simulator:
     runs-on: macos-26
-    timeout-minutes: 100
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -34,58 +38,28 @@ jobs:
       - run: npm ci
       - name: Build the site into the app
         run: npm run build:ios
-      # Maestro drives the simulator (swipes, screenshots). It runs on Java.
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: 21
-      - name: Install Maestro
-        env:
-          MAESTRO_VERSION: 2.12.1
-          MAESTRO_SHA256: 54dbb0716425626604973cbb374c585ca30272375d9ce15177a1152765ddd9d7
-        run: |
-          curl -fsSL -o "$RUNNER_TEMP/maestro.zip" \
-            "https://github.com/mobile-dev-inc/maestro/releases/download/cli-$MAESTRO_VERSION/maestro.zip"
-          echo "$MAESTRO_SHA256  $RUNNER_TEMP/maestro.zip" | shasum -a 256 -c -
-          unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
-          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
-      # One stage per step, each with its own time limit, so a stuck stage shows by name. What the
-      # stages have saved so far is uploaded twice on the way (ios-simulator-so-far-*), in case the
-      # machine stops answering later on, as it did on the first runs.
       - name: Build the app (the simulator boots meanwhile)
         timeout-minutes: 25
         run: bash scripts/ios-simulator.sh build
-      # Includes the first screenshot (of the home screen), which takes minutes after a boot.
+      # The bonus: each step has its own time limit, and the screenshots so far are uploaded before the
+      # app opens, in case the machine stops answering.
       - name: Wait for the simulator
-        timeout-minutes: 20
+        continue-on-error: true
+        timeout-minutes: 12
         run: bash scripts/ios-simulator.sh boot
       - uses: actions/upload-artifact@v7
-        if: always()
         timeout-minutes: 3
         with:
-          name: ios-simulator-so-far-1
+          name: ios-simulator-before-opening
           path: ios-simulator
           retention-days: 3
       - name: Open the app on the simulated iPhone
-        timeout-minutes: 22
-        run: bash scripts/ios-simulator.sh open
-      - uses: actions/upload-artifact@v7
-        if: always()
-        timeout-minutes: 3
-        with:
-          name: ios-simulator-so-far-2
-          path: ios-simulator
-          retention-days: 3
-      # A bonus, not a pass mark: the simulator here is far slower than a phone, and the swipe rules
-      # themselves are tested in the browser (tests/gestures.spec.ts). The check passes when the app
-      # builds, installs and opens.
-      - name: Swipe through cards
         continue-on-error: true
-        timeout-minutes: 15
-        run: bash scripts/ios-simulator.sh swipe
-      - name: Last screenshot, page console and summary
+        timeout-minutes: 16
+        run: bash scripts/ios-simulator.sh open
+      - name: Summary
         if: always()
-        timeout-minutes: 3
+        timeout-minutes: 2
         run: bash scripts/ios-simulator.sh finish
       - uses: actions/upload-artifact@v7
         if: always()
