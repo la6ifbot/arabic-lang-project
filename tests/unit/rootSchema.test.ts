@@ -92,10 +92,18 @@ describe('the roots registry (decisions 18–19)', () => {
     const errors = validateRoots(bad, W, { complete: false }).errors.join('\n');
     expect(errors).toMatch(/write hamza as ء/);
     expect(errors).toMatch(/no card has this root/);
-    expect(errors).toMatch(/relatives must list 2–4/);
+    expect(errors).not.toMatch(/relatives must list/); // one relative is allowed (a thin root)
     expect(errors).toMatch(/unknown source "Wikipedia"/);
     expect(errors).toMatch(/unknown field "extra"/);
     expect(errors).toMatch(/must be sorted by address/);
+  });
+
+  it('allows a root with fewer than two relatives, and counts it as thin', () => {
+    const ok = validateRoots([KTB, { ...SBR, relatives: [] }], W, { complete: true });
+    expect(ok.errors).toEqual([]);
+    expect(ok.stats.thin).toEqual(['ss-b-r']);
+    const five = Array.from({ length: 5 }, (_, i) => ({ ar: `صَبِر${'ا'.repeat(i)}`, translit: 'ṣabir', meaning: 'x' }));
+    expect(validateRoots([KTB, { ...SBR, relatives: five }], W).errors.join('\n')).toMatch(/up to 4/);
   });
 
   it('keeps cards out of the relatives, and every relative vowelled and transliterated', () => {
@@ -108,6 +116,9 @@ describe('the roots registry (decisions 18–19)', () => {
     };
     const errors = validateRoots([entry], W, { complete: false }).errors.join('\n');
     expect(errors).toMatch(/is already a card \(sabbar\)/);
+    // Same letters, other vowels, another word: صَبَرَ “to be patient” is not the card صَبْر.
+    const verb = { ...SBR, relatives: [{ ar: 'صَبَرَ', translit: 'ṣabara', meaning: 'to be patient' }] };
+    expect(validateRoots([verb], W, { complete: false }).errors).toEqual([]);
     expect(errors).toMatch(/ar must be the word in Arabic with its vowel marks/);
     expect(errors).toMatch(/translit must follow/);
   });

@@ -131,7 +131,8 @@ the repo (`node scripts/export-sheet.mjs`, then replace the `words` tab), or the
   references, never copied.
 - `relatives`: 2 to 4 well-known words from the root, vowelled, transliterated like the cards, with a
   short meaning. Not Durar cards: cards with the root join the family by themselves (and can be
-  tapped). Choose words a learner meets, not rare ones.
+  tapped). Choose words a learner meets, not rare ones. A root with no other well-known words
+  (رَذَاذ, *drizzle*) lists fewer, even none (`[]`), rather than rare ones; each batch names them.
 - `sources`: the dictionaries checked, from Lane, Lisān al-ʿArab, al-Muʿjam al-Wasīṭ and Hans Wehr.
 - **Addresses:** a root's page is `/root/<letters>`, each letter spelled in plain a–z with the dotted
   letters doubled so no two roots share one: ك ت ب → `k-t-b`, ص ب ر → `ss-b-r`, ح ب ب → `hh-b-b`,
