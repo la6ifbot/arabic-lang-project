@@ -36,6 +36,23 @@ the phone itself. Decided 6 Dec 2026: **free first, Durar Plus later**: launch f
   through TestFlight (step 2); the swipe rules themselves are tested in the browser
   (tests/gestures.spec.ts). The screenshots of the app open came from runs 3, 4 and 7.
 
+## Trying it on a Mac
+
+Any Mac with Xcode can run the app in its own simulator, with a real graphics chip, so the sea,
+swipes and sound work as on a phone. Nothing else needs installing.
+
+1. Get a fresh copy: on GitHub, **Actions** → **iOS app** → **Run workflow** → **Run workflow**
+   (or use the newest run). About 10 minutes in, the run page lists **durar-xcode-project** under
+   Artifacts: download it and double-click the zip.
+2. In the unzipped folder, open **App** and double-click **App.xcodeproj**. Xcode opens and fetches
+   Capacitor from GitHub (shown at the top; it takes a minute the first time).
+3. At the top of the window, click the device name and pick **iPhone 17 Pro** under iOS Simulators.
+4. Press **▶** (or ⌘R). The simulator opens with Durar. Swipe by dragging with the mouse; sound plays
+   on the Mac's speakers.
+
+On a real iPhone (cable, Developer Mode, the team's signing) once the Apple Developer account is
+active: step 2.
+
 ## Choices made in step 1
 
 - **Capacitor 8** (8.6.3), not 9: Capacitor 9 came out on 30 Nov 2026 and needs Node 24; the site
