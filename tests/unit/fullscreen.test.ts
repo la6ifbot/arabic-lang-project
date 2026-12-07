@@ -7,9 +7,10 @@ type Fake = {
   standalone?: boolean; // only Safari on iOS has navigator.standalone at all
   displayMode?: 'browser' | 'standalone' | 'fullscreen' | 'minimal-ui';
   storage?: Map<string, string> | 'blocked';
+  app?: boolean; // the iPhone app (Capacitor), served from capacitor://localhost
 };
 
-function fakeWindow({ fullscreen, webkitFullscreen, standalone, displayMode = 'browser', storage = new Map() }: Fake) {
+function fakeWindow({ fullscreen, webkitFullscreen, standalone, displayMode = 'browser', storage = new Map(), app = false }: Fake) {
   const document = { fullscreenEnabled: fullscreen, webkitFullscreenEnabled: webkitFullscreen } as unknown as Document;
   const navigator = (standalone === undefined ? {} : { standalone }) as Navigator;
   const localStorage = {
@@ -23,7 +24,8 @@ function fakeWindow({ fullscreen, webkitFullscreen, standalone, displayMode = 'b
     },
   };
   const matchMedia = (q: string) => ({ matches: q === `(display-mode: ${displayMode})` });
-  return { document, navigator, localStorage, matchMedia } as unknown as Window;
+  const location = { protocol: app ? 'capacitor:' : 'https:' };
+  return { document, navigator, localStorage, matchMedia, location } as unknown as Window;
 }
 
 const desktop = { fullscreen: true };
@@ -31,6 +33,7 @@ const android = { fullscreen: true };
 const iPad = { fullscreen: true, standalone: false }; // Safari on iPad allows element fullscreen
 const iPhone = { fullscreen: false, standalone: false }; // video-only fullscreen: the API reports false
 const oldSafari = { webkitFullscreen: true };
+const iPhoneApp = { fullscreen: true, standalone: false, app: true }; // its web view allows fullscreen
 
 test('fullscreen is detected from the API, including the webkit prefix', () => {
   expect(canFullscreen(fakeWindow(desktop).document)).toBe(true);
@@ -74,4 +77,12 @@ test('the tip is taken at most once, only by a returning visitor, and never with
   expect(takeInstallHint(win, 'k', true)).toBe(false);
   expect(takeInstallHint(fakeWindow({ ...iPhone, storage: 'blocked' }), 'k', true)).toBe(false);
   expect(takeInstallHint(fakeWindow({ ...iPhone, standalone: true }), 'k', true)).toBe(false);
+});
+
+test('the iPhone app is already full screen: no fullscreen button, and never the Home Screen tip', () => {
+  expect(offersFullscreen(fakeWindow(iPhoneApp))).toBe(false);
+  expect(isInstalledApp(fakeWindow(iPhoneApp))).toBe(true);
+  expect(wantsInstallHint(fakeWindow(iPhoneApp))).toBe(false);
+  expect(wantsInstallHint(fakeWindow({ ...iPhoneApp, fullscreen: false }))).toBe(false);
+  expect(takeInstallHint(fakeWindow({ ...iPhoneApp, fullscreen: false }), 'k', true)).toBe(false);
 });

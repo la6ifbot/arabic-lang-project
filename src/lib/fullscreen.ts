@@ -1,3 +1,5 @@
+import { isNativeApp } from './nativeApp';
+
 // Fullscreen and installed-app checks. Feature detection only, never device sniffing: an iPhone
 // reports no fullscreen support (Safari allows it only for video), so the button simply isn't shown.
 
@@ -14,9 +16,13 @@ export function canFullscreen(doc: Document = document): boolean {
   return Boolean(d.fullscreenEnabled ?? d.webkitFullscreenEnabled);
 }
 
-/** The fullscreen button (and F): where allowed, except inside the installed app, already full screen. */
+/**
+ * The fullscreen button (and F): where allowed, except inside the installed app or the iPhone app,
+ * both already full screen. The iPhone app's web view does allow it, but then shows its own banner and
+ * puts the top bar under the clock (first TestFlight build, 7 Dec 2026).
+ */
 export function offersFullscreen(win: Window = window): boolean {
-  return canFullscreen(win.document) && !win.matchMedia?.('(display-mode: fullscreen)').matches;
+  return canFullscreen(win.document) && !isNativeApp(win) && !win.matchMedia?.('(display-mode: fullscreen)').matches;
 }
 
 export function isFullscreen(doc: Document = document): boolean {
@@ -40,8 +46,9 @@ export async function toggleFullscreen(doc: Document = document): Promise<void> 
 
 export const FULLSCREEN_EVENTS = ['fullscreenchange', 'webkitfullscreenchange'] as const;
 
-/** Running as an installed app (Home Screen on iPhone, or an installed web app elsewhere). */
+/** Running as an installed app (the iPhone app, Home Screen on iPhone, or an installed web app elsewhere). */
 export function isInstalledApp(win: Window = window): boolean {
+  if (isNativeApp(win)) return true;
   if ((win.navigator as Navigator & { standalone?: boolean }).standalone === true) return true;
   return ['standalone', 'fullscreen', 'minimal-ui'].some((m) => win.matchMedia?.(`(display-mode: ${m})`).matches);
 }

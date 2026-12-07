@@ -47,3 +47,16 @@ the phone itself. Decided 6 Dec 2026: **free first, Durar Plus later**: launch f
 - **Email sign-up** calls `/api/...` on the same address, which inside the app is the phone itself:
   step 2 points it at durar.space.
 - Audio and pictures already load from img.durar.space, so they work in the app when online.
+
+## Where the app differs from the website
+
+Found on Lativ's iPhone in the first TestFlight build (7 Dec 2026). Each change is for the app only
+(`isNativeApp()` in `src/lib/nativeApp.ts`, or `capacitor.config.ts`); durar.space stays as it is.
+
+- **No fullscreen button.** The app is already full screen; its web view allowed the button anyway,
+  then showed its own "is in full screen" banner and put the top bar under the clock.
+- **The page never zooms or scrolls.** Tapping the search box (15px text) made iOS zoom the page in by
+  16/15 and leave it zoomed and shifted. The app adds `maximum-scale=1, user-scalable=no` to the
+  viewport, and `scrollEnabled: false` stops the page itself from scrolling or bouncing (lists inside
+  it still scroll). iPhone Safari zooms on the search box too; that is left for a website change.
+- **No "add to Home Screen" tip** (it counts as the installed app).
