@@ -55,10 +55,15 @@ BUILD=$(date -u +%y%m%d%H%M)
 VERSION=$(grep -m1 'MARKETING_VERSION' ios/App/App.xcodeproj/project.pbxproj | tr -dc '0-9.')
 echo "Durar $VERSION ($BUILD), team $TEAM" | tee -a "$OUT/versions.txt"
 
-say "archiving (log: ios-testflight/archive.log)"
+# The archive is built unsigned, and signed once, for the App Store, by the export below. Signing the
+# archive itself would need a development profile, which Apple only makes for a team with registered
+# iPhones ("Your team has no devices", 7 Dec), and would leave a new development certificate in the
+# team's account on every run. App Store signing needs no devices.
+say "archiving, unsigned (log: ios-testflight/archive.log)"
 xcodebuild archive -project ios/App/App.xcodeproj -scheme App -configuration Release \
-  -destination 'generic/platform=iOS' -archivePath "$WORK/Durar.xcarchive" "${AUTH[@]}" \
-  DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION="$BUILD" \
+  -destination 'generic/platform=iOS' -archivePath "$WORK/Durar.xcarchive" \
+  DEVELOPMENT_TEAM="$TEAM" CURRENT_PROJECT_VERSION="$BUILD" \
+  CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
   > "$OUT/archive.log" 2>&1 || fail archive "$OUT/archive.log"
 say "archived"
 
