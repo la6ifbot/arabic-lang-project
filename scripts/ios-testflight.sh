@@ -92,6 +92,8 @@ say "uploading to App Store Connect (log: ios-testflight/upload.log)"
 xcrun altool --upload-app --type ios --file "$IPA" --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" \
   > "$OUT/upload.log" 2>&1 || fail upload "$OUT/upload.log"
 say "uploaded: build $BUILD. Apple processes it (5–30 minutes), then it shows in TestFlight."
+# For the workflow's next job, which waits for Apple's processing (scripts/ios-testflight-status.mjs).
+echo "build=$BUILD" >> "${GITHUB_OUTPUT:-/dev/null}"
 {
   echo "## TestFlight"
   echo
