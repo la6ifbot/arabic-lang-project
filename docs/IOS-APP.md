@@ -24,15 +24,17 @@ the phone itself. Decided 6 Dec 2026: **free first, Durar Plus later**: launch f
   (`ios/App/CapApp-SPM/Package.swift`, written by Capacitor; don't edit it by hand).
 - `scripts/ios-assets.mjs`: draws the app icon (1024 × 1024, no transparency) and the launch image (the
   pearl on #020b14) from `public/favicon.svg`. Run it by hand after changing the favicon.
-- `.github/workflows/ios.yml` + `scripts/ios-simulator.sh`: on GitHub's macOS machine, build the app
-  (the pass mark), then install it on a simulated iPhone 17 Pro, open it once for a screenshot and
-  close it. Runs on pull requests that change the app's files, or by hand: Actions → **iOS app** →
-  Run workflow. Results: the run's summary page, and the **ios-simulator** download at the bottom.
+- `.github/workflows/ios.yml` + `scripts/ios-simulator.sh`: on GitHub's macOS machine, build the app,
+  install it on a simulated iPhone 17 Pro and take a screenshot of its icon on the home screen (about
+  20 minutes). Runs on pull requests that change the app's files. By hand (Actions → **iOS app** → Run
+  workflow) it can also open the app for one screenshot: tick "Also open the app". Results: the run's
+  summary page, and the **ios-simulator** download at the bottom.
 - **The simulator test is limited on purpose.** GitHub's Mac has no graphics chip: while the sea
   first loads, the whole simulator crawls (a screenshot took 8 minutes on 6 Dec, then seconds), and
-  three of the first five runs lost the machine while the app stayed open. A swipe robot (Maestro)
-  was tried and dropped for that reason. Swipes and sound are checked on a real iPhone through
-  TestFlight (step 2); the swipe rules themselves are tested in the browser (tests/gestures.spec.ts).
+  4 of the first 8 runs lost the machine while the app was open, even briefly. A swipe robot
+  (Maestro) was tried and dropped for that reason. Swipes and sound are checked on a real iPhone
+  through TestFlight (step 2); the swipe rules themselves are tested in the browser
+  (tests/gestures.spec.ts). The screenshots of the app open came from runs 3, 4 and 7.
 
 ## Choices made in step 1
 

@@ -2,21 +2,23 @@
 # The iPhone simulator run on GitHub's macOS machine (.github/workflows/ios.yml), after `npm run build:ios`.
 # One stage per workflow step, so each has its own time limit and a stuck one shows by name:
 #   build   pick the newest Xcode and iPhone simulator, start the simulator booting (a first boot can take
-#           minutes), and meanwhile build the app unsigned (no Apple account needed). The pass mark.
+#           minutes), and meanwhile build the app unsigned (no Apple account needed)
 #   boot    wait for the simulator to finish booting; a first screenshot of the home screen
-#   open    install the app (screenshot: its icon on the home screen), open it, one screenshot, close it
+#   install install the app; a screenshot of its icon on the home screen
+#   open    only when asked for (see below): open the app, one screenshot, close it
 #   finish  the run's summary (runs even after a failure)
 # Everything lands in ios-simulator/, which the workflow uploads. Every simulator command runs under a
 # time limit (`limit`): on a busy machine they can hang instead of failing.
 #
 # GitHub's Mac has no graphics chip. While Durar's sea first loads, the whole simulator crawls (on 6 Dec
-# a screenshot took 8 minutes, then seconds), and three runs out of five lost the machine altogether
-# while the app stayed open. So the app is opened once, briefly; swipes and sound are checked on a real
-# iPhone (TestFlight), and the swipe rules in the browser (tests/gestures.spec.ts).
+# a screenshot took 8 minutes, then seconds), and 4 of the first 8 runs lost the machine altogether
+# while the app was open, even briefly. So pull requests stop at the installed icon, and opening the app
+# is a by-hand extra. Swipes and sound are checked on a real iPhone (TestFlight), and the swipe rules
+# in the browser (tests/gestures.spec.ts).
 # Written for macOS's own bash 3.2.
 set -euo pipefail
 
-STAGE="${1:?usage: scripts/ios-simulator.sh build|boot|open|finish}"
+STAGE="${1:?usage: scripts/ios-simulator.sh build|boot|install|open|finish}"
 OUT="$PWD/ios-simulator"
 APP_ID=space.durar.app
 DEVICE_NAME="${DEVICE_NAME:-iPhone 17 Pro}"
@@ -95,14 +97,16 @@ boot)
   # the home screen, rather than with the app open.
   shot 0-home-screen 420 || say "no home-screen screenshot"
   ;;
-open)
+install)
   # A tidy status bar, as on Apple's own screenshots.
   limit 60 xcrun simctl status_bar "$(udid)" override --time 9:41 --batteryState charged --batteryLevel 100 \
     --cellularBars 4 --wifiBars 3 || true
   limit 180 xcrun simctl install "$(udid)" "$WORK/derived/Build/Products/Debug-iphonesimulator/App.app"
   say "installed"
   sleep 5
-  shot 1-icon-on-home-screen || true
+  shot 1-icon-on-home-screen
+  ;;
+open)
   # The app's system log, in the background until the end of this stage.
   nohup xcrun simctl spawn "$(udid)" log stream --style compact --predicate 'process == "App"' \
     > "$OUT/device.log" 2>&1 < /dev/null &
