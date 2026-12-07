@@ -36,5 +36,5 @@ if (errors.length) {
   process.exit(1);
 }
 console.log(
-  `✓ ${words.length} words, ${topics.length} topics, ${illustrations.length} illustrations and ${r.stats.registry} of ${r.stats.roots} roots valid (${r.stats.pages} with a root page)`,
+  `✓ ${words.length} words, ${topics.length} topics, ${illustrations.length} illustrations and ${r.stats.registry} of ${r.stats.roots} roots valid (${r.stats.pages} with a root page, ${r.stats.thin.length} with fewer than 2 relatives)`,
 );

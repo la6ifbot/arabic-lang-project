@@ -11,6 +11,10 @@ import { ARABIC, HARAKAT, TRANSLIT } from './word-schema.mjs';
  */
 export const ROOTS_COMPLETE = false;
 
+/**
+ * The aim is 2–4 relatives. A root with no other well-known words (رَذَاذ, “drizzle”) lists fewer rather
+ * than rare ones: allowed, counted in the stats as `thin` so each batch can name them.
+ */
 export const RELATIVES_MIN = 2;
 export const RELATIVES_MAX = 4;
 /** A root page needs this many entries (cards plus relatives), so there are no thin pages (decision 21). */
@@ -20,8 +24,11 @@ const ENTRY_FIELDS = ['letters', 'meaning', 'relatives', 'sources'];
 const RELATIVE_FIELDS = ['ar', 'translit', 'meaning'];
 
 const text = (v) => typeof v === 'string' && v.trim() !== '' && v.trim() === v;
-/** The letters without vowel marks, tatweel or spaces, for comparing words. */
-const bare = (s) => s.replace(/[ً-ٰٟـ\s]/g, '').replace(/[أإآ]/g, 'ا');
+/**
+ * A word as spelled with its vowels, for telling words apart: ذَهَب “gold” and ذَهَبَ “he went” are two
+ * words. Sukun, tatweel and spaces don't count.
+ */
+const spelled = (s) => s.replace(/[\u0652\u0640\s]/g, '');
 
 /**
  * Whether a letter in a word can stand for a root letter: hamza on any seat; a weak letter as a long vowel,
@@ -67,6 +74,7 @@ export function validateRoots(registry, words, { complete = ROOTS_COMPLETE } = {
 
   // The registry.
   const ids = [];
+  const thin = [];
   const entries = new Map();
   registry.forEach((r, i) => {
     const at = `roots.json #${i} (${r?.letters ?? '?'})`;
@@ -91,9 +99,10 @@ export function validateRoots(registry, words, { complete = ROOTS_COMPLETE } = {
     const familyCards = cards.get(key) ?? [];
     if (!familyCards.length) err('no card has this root: the registry is for the roots of Durar words');
     const rel = Array.isArray(r.relatives) ? r.relatives : [];
-    if (!Array.isArray(r.relatives) || rel.length < RELATIVES_MIN || rel.length > RELATIVES_MAX)
-      err(`relatives must list ${RELATIVES_MIN}–${RELATIVES_MAX} well-known words from the root`);
-    const seen = new Set(familyCards.map((w) => bare(w.ar)));
+    if (!Array.isArray(r.relatives) || rel.length > RELATIVES_MAX)
+      err(`relatives must list up to ${RELATIVES_MAX} well-known words from the root ([] if it has none)`);
+    else if (rel.length < RELATIVES_MIN) thin.push(id);
+    const seen = new Set(familyCards.map((w) => spelled(w.ar)));
     rel.forEach((x, j) => {
       const rat = (m) => err(`relative #${j} (${x?.ar ?? '?'}): ${m}`);
       if (!x || typeof x !== 'object') return rat('must be { "ar", "translit", "meaning" }');
@@ -102,10 +111,10 @@ export function validateRoots(registry, words, { complete = ROOTS_COMPLETE } = {
       if (!TRANSLIT.test(x.translit ?? '')) rat('translit must follow the cards’ transliteration (ā ī ū, ḥ ṣ ḍ ṭ ẓ, ʿ ʾ)');
       if (!text(x.meaning)) rat('meaning must be a short English meaning');
       if (typeof x.ar !== 'string') return;
-      const card = familyCards.find((w) => bare(w.ar) === bare(x.ar));
+      const card = familyCards.find((w) => spelled(w.ar) === spelled(x.ar));
       if (card) rat(`is already a card (${card.slug}); cards with the root join the family by themselves`);
-      else if (seen.has(bare(x.ar))) rat('listed twice');
-      seen.add(bare(x.ar));
+      else if (seen.has(spelled(x.ar))) rat('listed twice');
+      seen.add(spelled(x.ar));
     });
   });
 
@@ -152,5 +161,9 @@ export function validateRoots(registry, words, { complete = ROOTS_COMPLETE } = {
 
   // Root pages: roots with enough entries (cards plus relatives).
   const pages = [...entries].filter(([k, r]) => (cards.get(k)?.length ?? 0) + (r.relatives?.length ?? 0) >= ROOT_PAGE_MIN).length;
-  return { errors, warnings, stats: { registry: entries.size, roots: cards.size, pages, pendingWords: pendingWords.length, pendingRoots: pendingRoots.length } };
+  return {
+    errors,
+    warnings,
+    stats: { registry: entries.size, roots: cards.size, pages, thin, pendingWords: pendingWords.length, pendingRoots: pendingRoots.length },
+  };
 }
