@@ -1,0 +1,77 @@
+name: iOS app
+
+# Builds the iPhone app (docs/IOS-APP.md) on GitHub's macOS machine, installs it on a simulated iPhone
+# and keeps a screenshot of its icon on the home screen as the run's "ios-simulator" download, with a
+# summary on the run's page. Simulator builds aren't signed, so no Apple account is needed, and macOS
+# machines cost nothing while the repository is public. Runs when the app's own files change.
+#
+# Opening the app is a by-hand extra (Actions → iOS app → Run workflow, tick "Also open the app"): this
+# Mac has no graphics chip, the 3D sea makes its simulator crawl, and 4 of the first 8 runs lost the
+# machine while the app was open (scripts/ios-simulator.sh). Swipes and sound are checked on a real
+# iPhone, through TestFlight.
+on:
+  pull_request:
+    paths:
+      - 'ios/**'
+      - 'capacitor.config.ts'
+      - 'scripts/ios-*'
+      - '.github/workflows/ios.yml'
+  workflow_dispatch:
+    inputs:
+      open_app:
+        description: Also open the app for a screenshot (slow, and the machine may stop answering)
+        type: boolean
+        default: false
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build the site into the app
+        run: npm run build:ios
+      - name: Build the app (the simulator boots meanwhile)
+        timeout-minutes: 25
+        run: bash scripts/ios-simulator.sh build
+      - name: Wait for the simulator
+        timeout-minutes: 12
+        run: bash scripts/ios-simulator.sh boot
+      - name: Install the app on the simulated iPhone
+        timeout-minutes: 6
+        run: bash scripts/ios-simulator.sh install
+      # Saved before the app opens, in case the machine stops answering.
+      - uses: actions/upload-artifact@v7
+        if: always()
+        timeout-minutes: 3
+        with:
+          name: ios-simulator
+          path: ios-simulator
+          retention-days: 14
+      - name: Open the app (by hand only)
+        if: github.event_name == 'workflow_dispatch' && inputs.open_app
+        continue-on-error: true
+        timeout-minutes: 16
+        run: bash scripts/ios-simulator.sh open
+      - name: Summary
+        if: always()
+        timeout-minutes: 2
+        run: bash scripts/ios-simulator.sh finish
+      - uses: actions/upload-artifact@v7
+        if: github.event_name == 'workflow_dispatch' && inputs.open_app
+        with:
+          name: ios-simulator-opened
+          path: ios-simulator
+          retention-days: 14
