@@ -9,7 +9,7 @@ the phone itself. Decided 6 Dec 2026: **free first, Durar Plus later**: launch f
 | Step | What | Needs |
 | --- | --- | --- |
 | **1** | Wrap the site as an app, build it on GitHub's Mac, open it in the iPhone simulator, swipe, screenshots | Nothing (free) |
-| 2 | Apple Developer account, test on a real iPhone with TestFlight; sign-in fixed for the app (Google in a sign-in sheet, Sign in with Apple), email sign-up pointed at durar.space | Apple Developer Program, €99 a year (Lativ's call) |
+| 2 | Apple Developer account, test on a real iPhone with TestFlight (working since 7 Dec 2026, see below); sign-in fixed for the app (Google in a sign-in sheet, Sign in with Apple), email sign-up pointed at durar.space | Apple Developer Program, €99 a year (Lativ's call) |
 | 3 | App-only features, so Apple doesn't see "just a website" (guideline 4.2): works offline, daily-word notification, home-screen widget, small vibrations on swipes | — |
 | 4 | App Store listing (screenshots, English and Arabic text, privacy answers, age rating), send to Apple | — |
 | 5 | Durar Plus in the first update: quiz mode, extra collections, widget styles (to be decided) | Apple's paid apps agreement, bank and tax details, trader status (contact details shown on the EU App Store) |
