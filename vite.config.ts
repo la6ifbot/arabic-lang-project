@@ -63,7 +63,7 @@ const slimTopics = (): Plugin => ({
  * when the browser is idle (src/lib/voice.ts).
  * A plain import of words.json is the whole file, as before (tests, tools).
  */
-export const DETAIL_KEYS = ['examples', 'etymology', 'root', 'syllables'] as const satisfies readonly WordDetailKey[];
+export const DETAIL_KEYS = ['examples', 'etymology', 'root', 'rootNote', 'rootAt', 'syllables'] as const satisfies readonly WordDetailKey[];
 export const splitWords = (): Plugin => ({
   name: 'durar-split-words',
   enforce: 'pre',

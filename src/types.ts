@@ -17,8 +17,18 @@ export interface Word {
   translit: string;
   meanings: string[];
   examples: Example[];
-  /** Space-separated root letters, reserved for the future root-family feature. */
+  /**
+   * Space-separated root letters, e.g. "ك ت ب" (Phase 0.9, thread 4). What the root means and its relatives
+   * are in src/data/roots.json (shared/roots.ts). A word with no root has a `rootNote` instead.
+   */
   root?: string;
+  /** Why a word has no root, e.g. a loanword (repo-only: the Sheet import keeps it). */
+  rootNote?: string;
+  /**
+   * Which letters of the headword are the root's, by position (shared/anatomy.ts letters), where the
+   * automatic matching would get it wrong (repo-only). A doubled letter may stand for two root letters.
+   */
+  rootAt?: number[];
   /** Topic ids from src/data/topics.json. Empty: the word is only in the whole sea. */
   topics: string[];
   /** A pronunciation fix for the headword's audio (shared/audio.ts). Build-time only. */
@@ -42,7 +52,7 @@ export interface Word {
 }
 
 /** The heavy fields of a word, kept out of the first-paint bundle (src/lib/wordDetails.ts). */
-export type WordDetailKey = 'examples' | 'etymology' | 'root' | 'syllables';
+export type WordDetailKey = 'examples' | 'etymology' | 'root' | 'rootNote' | 'rootAt' | 'syllables';
 
 /** What first paint needs (lists, search, the schedule, topics); WORDS and WORD_BY_SLUG hold these. */
 export type WordCore = Omit<Word, WordDetailKey>;
