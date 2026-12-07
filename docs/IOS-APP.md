@@ -87,3 +87,7 @@ Found on Lativ's iPhone in the first TestFlight build (7 Dec 2026). Each change 
   viewport, and `scrollEnabled: false` stops the page itself from scrolling or bouncing (lists inside
   it still scroll). iPhone Safari zooms on the search box too; that is left for a website change.
 - **No "add to Home Screen" tip** (it counts as the installed app).
+- **The walk-through's "See its letters" box frames the whole word.** On the website it is a fifth of
+  the card high around the word's centre, which cuts off the bottom of the word; in the app it uses the
+  band the transliteration and word cover (`data-head-band`, src/scene/SaveAnchor.tsx). App only for
+  now, by Lativ's choice (7 Dec 2026).

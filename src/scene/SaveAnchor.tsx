@@ -8,6 +8,7 @@ import { focusedCard } from './PearlCard';
 const below = new THREE.Vector3();
 const head = new THREE.Vector3();
 const headTop = new THREE.Vector3();
+const headBottom = new THREE.Vector3();
 const corner = new THREE.Vector3();
 const CORNERS = [
   [-CARD_W / 2, CARD_H / 2],
@@ -57,6 +58,12 @@ export function SaveAnchor() {
     if (el.dataset.card !== box) el.dataset.card = box;
     const mirror = `${hx},${hy}`;
     if (el.dataset.head !== mirror) el.dataset.head = mirror;
+    // The band the transliteration and headword cover, top and bottom on screen (data-head-band), for
+    // the iPhone app's walk-through, which frames the whole word with it (src/ui/Tour.tsx).
+    headBottom.set(0, CARD_H / 2 - band.bottom * CARD_H, 0).applyMatrix4(focusedCard.matrix).project(camera);
+    headTop.set(0, CARD_H / 2 - band.top * CARD_H, 0).applyMatrix4(focusedCard.matrix).project(camera);
+    const bandEdges = `${Math.round(((1 - headTop.y) / 2) * size.height)},${Math.round(((1 - headBottom.y) / 2) * size.height)}`;
+    if (el.dataset.headBand !== bandEdges) el.dataset.headBand = bandEdges;
 
     // The headword's glow and hint (src/ui/WordTapHint.tsx): over the word, as wide as its text.
     const tap = wordTap.el;

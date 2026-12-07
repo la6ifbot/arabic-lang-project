@@ -1,6 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { accountsMode } from '../account/backend';
 import { hasCoarsePointer } from '../lib/anatomyTeach';
+import { isNativeApp } from '../lib/nativeApp';
 import { noteWordHinted } from '../lib/wordTap';
 import { endTour } from '../state/tour';
 import { focusables } from './Modal';
@@ -31,6 +32,13 @@ function wordBox(): Box | null {
   if (anchor?.dataset.head && card && anchor.dataset.card) {
     const [x, y] = anchor.dataset.head.split(',').map(Number);
     const w = (card.right - card.left) * 0.78;
+    // In the iPhone app the box frames the whole band the transliteration and word cover: the fixed
+    // height below cut off the bottom of the word there (first TestFlight build, 7 Dec 2026). App
+    // only for now, by Lativ's choice; the website keeps the box below.
+    const band = anchor.dataset.headBand?.split(',').map(Number);
+    if (isNativeApp() && band && band[1] - band[0] > 8) {
+      return { left: x - w / 2, right: x + w / 2, top: band[0], bottom: band[1] };
+    }
     const h = (card.bottom - card.top) * 0.2;
     return { left: x - w / 2, right: x + w / 2, top: y - h / 2, bottom: y + h / 2 };
   }
