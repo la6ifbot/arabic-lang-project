@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { deepEnabled } from './flags';
-import { isTopic, TOPIC_BY_ID } from './topics';
+import { isTopic, TOPIC_BY_ID, topicTitle } from './topics';
 import { WORD_BY_SLUG } from './words';
 import { wordTitle } from '../../shared/wordTitle';
 
@@ -45,6 +45,9 @@ export function topicFromPath(pathname: string): string | null {
 export function slugFromLocation(): string | null {
   return slugFromPath(window.location.pathname);
 }
+
+/** The topic a visitor arrived on (/sea/<topic>), read once at startup, before the site changes the address. */
+export const landingTopic = topicFromPath(window.location.pathname);
 
 /** Only touch the URL when served from the site root (not e.g. an embedded preview). */
 const canSyncUrl = (() => {
@@ -110,8 +113,8 @@ export function syncUrl(slug: string, topic: string | null = null) {
   const word = WORD_BY_SLUG.get(slug);
   if (!word) return;
   const t = topic ? TOPIC_BY_ID.get(topic) : undefined;
-  // A word's page has the same title as its prerendered copy (shared/wordTitle.ts).
-  document.title = t ? `${word.ar} (${word.translit}) — ${word.meanings[0]} · ${t.name.en} · Durar` : wordTitle(word);
+  // The same title as the prerendered page: the topic's (src/data/topic-titles.json) or the word's (shared/wordTitle.ts).
+  document.title = t ? topicTitle(t.id) : wordTitle(word);
   if (!canSyncUrl) return;
   const path = t ? `/sea/${t.id}` : `/word/${slug}`;
   if (window.location.pathname === path) return;

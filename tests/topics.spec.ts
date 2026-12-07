@@ -2,6 +2,8 @@ import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import words from '../src/data/words.json' with { type: 'json' };
 import topics from '../src/data/topics.json' with { type: 'json' };
+import intros from '../src/data/topic-intros.json' with { type: 'json' };
+import titles from '../src/data/topic-titles.json' with { type: 'json' };
 import { expect, seed, test } from './accounts';
 import { focused, focusedSlug, today, waitForScene } from './helpers';
 
@@ -22,7 +24,7 @@ test.describe('topic picker', () => {
     await choose(page, 'sky');
     await expect(page).toHaveURL(/\/sea\/sky$/);
     await expect(picker(page)).toContainText('Sky & stars');
-    await expect(page).toHaveTitle(/· Sky & stars · Durar$/);
+    await expect(page).toHaveTitle('Arabic star names and their meanings | Durar');
     const sky = inTopic('sky');
     for (let i = 0; i < 6; i++) {
       expect(sky.has(await focusedSlug(page)), `card ${i} is in Sky & stars`).toBe(true);
@@ -193,25 +195,101 @@ test.describe('topic pages', () => {
     expect(inTopic('desert').has(await focusedSlug(page))).toBe(true);
   });
 
-  test('each topic page is prerendered with unique meta, both languages and its word list', async ({ request }) => {
-    const titles = new Set<string>();
+  test('each topic page is prerendered with its search title, introduction, both languages and its word list', async ({ request }) => {
+    const seen = new Set<string>();
+    const esc = (s: string) => s.replace(/&/g, '&amp;');
     for (const t of topics.filter((x) => inTopic(x.id).size > 0)) {
       const html = await (await request.get(`/sea/${t.id}`)).text();
       const title = html.match(/<title>([^<]*)<\/title>/)![1];
-      titles.add(title);
-      expect(title).toContain(t.name.en.replace('&', '&amp;'));
+      seen.add(title);
+      const heading = (titles as Record<string, string>)[t.id];
+      expect(title).toBe(`${esc(heading)} | Durar`);
+      expect(html).toContain(`<h1>${esc(heading)}</h1>`);
+      for (const para of (intros as Record<string, string[]>)[t.id]) expect(html).toContain(`<p>${esc(para)}</p>`);
       expect(html).toContain(`<link rel="canonical" href="https://durar.example/sea/${t.id}" />`);
       expect(html).toContain(t.description.ar);
       for (const slug of inTopic(t.id)) expect(html).toContain(`href="/word/${slug}"`);
+      const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)![1]);
+      const crumbs = ld['@graph'].find((n: { '@type': string }) => n['@type'] === 'BreadcrumbList');
+      expect(crumbs.itemListElement.map((i: { name: string }) => i.name)).toEqual(['Durar', t.name.en]);
     }
     const shown = topics.filter((x) => inTopic(x.id).size > 0);
-    expect(titles.size).toBe(shown.length);
+    expect(seen.size).toBe(shown.length);
     const sitemap = await (await request.get('/sitemap.xml')).text();
     // A topic with words has a page; an empty one has none yet.
     for (const t of topics) {
       if (inTopic(t.id).size > 0) expect(sitemap).toContain(`/sea/${t.id}</loc>`);
       else expect(sitemap).not.toContain(`/sea/${t.id}</loc>`);
     }
+  });
+
+  test('arriving on a topic’s address shows its introduction once, and the picker opens it again (decision 13)', async ({ browser }) => {
+    // A first-time visitor from a search: nothing seen yet.
+    const context = await browser.newContext({ baseURL: 'http://localhost:4173', storageState: { cookies: [], origins: [] } });
+    const page = await context.newPage();
+    await page.goto('/sea/sky');
+    const dialog = page.getByRole('dialog', { name: 'Arabic star names and their meanings' });
+    await expect(dialog).toBeVisible({ timeout: 30_000 });
+    await expect(dialog).toContainText('Sky & stars');
+    await expect(dialog).toContainText(`${inTopic('sky').size} words`);
+    await expect(dialog.getByTestId('topic-intro')).toContainText('Look up on a clear night and you are reading Arabic.');
+    await expect(page).toHaveTitle('Arabic star names and their meanings | Durar');
+    // It came instead of the walk-through: the tour doesn't start over it, and the “?” waits.
+    await expect(page.getByTestId('tour')).toHaveCount(0);
+    // Focus starts at the top (Close), so the sheet opens at its beginning; only the text scrolls.
+    await expect(dialog.getByRole('button', { name: 'Close' })).toBeFocused();
+    await dialog.getByRole('button', { name: 'Explore the words' }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(page.getByTestId('tour')).toHaveCount(0);
+    await expect(page.getByTestId('help-button')).toHaveAttribute('data-hint', 'true');
+
+    // Once per topic: the next visit goes straight to the sea.
+    await page.reload();
+    await waitForScene(page);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+
+    // The picker opens it again, by mouse or keyboard (End reaches it), and Escape closes it.
+    await picker(page).click();
+    await page.keyboard.press('End');
+    await expect(page.getByTestId('topic-about')).toBeFocused();
+    await expect(page.getByTestId('topic-about')).toHaveText('About Sky & stars');
+    await page.keyboard.press('Enter');
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+
+    // The whole sea has no introduction to offer.
+    await choose(page, null);
+    await picker(page).click();
+    await expect(page.getByTestId('topic-about')).toHaveCount(0);
+    await context.close();
+  });
+
+  test('the introduction is also there in the text-only view, and axe finds nothing in it', async ({ browser }) => {
+    const context = await browser.newContext({ baseURL: 'http://localhost:4173', storageState: { cookies: [], origins: [] } });
+    const page = await context.newPage();
+    await page.addInitScript(() => {
+      delete (window as unknown as { WebGL2RenderingContext?: unknown }).WebGL2RenderingContext;
+      delete (window as unknown as { WebGLRenderingContext?: unknown }).WebGLRenderingContext;
+    });
+    await page.goto('/sea/borrowed');
+    const dialog = page.getByRole('dialog', { name: 'English words that come from Arabic' });
+    await expect(dialog).toBeVisible({ timeout: 30_000 });
+    await expect(dialog).toContainText('Algebra is al-jabr');
+    const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
+    await context.close();
+  });
+
+  test('arriving on the home page or a word shows no introduction', async ({ browser }) => {
+    const context = await browser.newContext({ baseURL: 'http://localhost:4173', storageState: { cookies: [], origins: [{ origin: 'http://localhost:4173', localStorage: [{ name: 'durar-help-seen', value: '1' }] }] } });
+    const page = await context.newPage();
+    await page.goto('/word/najm');
+    await waitForScene(page);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await choose(page, 'desert');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await context.close();
   });
 
   test('word pages link to their topics', async ({ request }) => {

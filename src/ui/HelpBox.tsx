@@ -4,16 +4,17 @@ import { HELP_SEEN_KEY } from '../account/storageKeys';
 import { hasAuthCallback } from '../account/urlState';
 import { emailSignupEnabled } from '../lib/flags';
 import { offersFullscreen } from '../lib/fullscreen';
-import { slugFromLocation } from '../lib/router';
+import { landingTopic, slugFromLocation } from '../lib/router';
 import { useVoiceModule } from '../lib/voiceLoader';
 import { openAbout, openSubscribe } from '../state/dialogs';
 import { startTour } from '../state/tour';
 import { useDurar } from '../state/store';
 
 // Read at startup, before the site tidies the URL. An email or sign-in link landing never opens it,
-// and a shared word (/word/<slug>) is never covered: the “?” only glows, and the box waits.
+// and a shared word (/word/<slug>) or topic (/sea/<topic>, whose introduction opens instead) is never
+// covered: the “?” only glows, and the box waits.
 const cameFromAuthLink = hasAuthCallback();
-const cameFromWordLink = slugFromLocation() !== null;
+const cameFromLink = slugFromLocation() !== null || landingTopic !== null;
 
 function seen() {
   try {
@@ -51,9 +52,9 @@ export function HelpBox({ ready = false, textToggle = false }: { ready?: boolean
   const titleId = useId();
 
   useEffect(() => {
-    // Not over a dialog or a linked word: those visitors came for something else.
+    // Not over a dialog or a linked word or topic: those visitors came for something else.
     if (!ready || seen() || document.body.dataset.modal || cameFromAuthLink) return;
-    if (cameFromWordLink) {
+    if (cameFromLink) {
       setHint(true);
       return;
     }

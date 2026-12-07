@@ -16,6 +16,7 @@ import { loadAnatomy, openAnatomy, openWords, useDialogs } from './state/dialogs
 import { startProgress } from './state/progress';
 import { useDurar } from './state/store';
 import { loadTour, useTour } from './state/tour';
+import { introduceLandingTopic } from './state/topicIntro';
 import { AccountMenu } from './ui/AccountMenu';
 import { CardActions } from './ui/CardActions';
 import { FullscreenButton } from './ui/FullscreenButton';
@@ -50,6 +51,7 @@ const Anatomy = lazy(loadAnatomy);
 const InstallHint = lazy(() => import('./ui/InstallHint'));
 const Tour = lazy(loadTour);
 const WordsDialog = lazy(() => import('./ui/WordsDialog'));
+const TopicIntroModal = lazy(() => import('./ui/TopicIntroModal'));
 // How to say and write the focused word, for screen readers and search engines (src/ui/WordFacts.tsx).
 const WordFacts = lazy(() => import('./ui/WordFacts'));
 
@@ -88,6 +90,7 @@ export function App() {
   const anatomyOpen = useDialogs((s) => s.anatomy !== null);
   const tourOpen = useTour((s) => s.open);
   const wordsOpen = useDialogs((s) => s.words !== null);
+  const topicIntro = useDialogs((s) => s.topicIntro);
 
   // Auth redirects (email links, Google) must be handled right away, wherever they land.
   useEffect(() => {
@@ -130,6 +133,7 @@ export function App() {
         {anatomyOpen && route.name === 'scene' && <Anatomy />}
         {tourOpen && route.name === 'scene' && <Tour />}
         {wordsOpen && route.name === 'scene' && <WordsDialog />}
+        {topicIntro && route.name === 'scene' && <TopicIntroModal topic={topicIntro} />}
       </Suspense>
     </>
   );
@@ -186,6 +190,11 @@ function Sea() {
   const ready = sceneReady || !use3D;
   useEffect(() => {
     if (ready && takeInstallHint(window, INSTALL_HINT_KEY, helpSeenAtStart)) setInstallHint(true);
+  }, [ready]);
+
+  // Arrived on a topic's address: its introduction, once the sea is up.
+  useEffect(() => {
+    if (ready) introduceLandingTopic();
   }, [ready]);
 
   // Keyboard: “/” jumps to search, “S” saves the focused pearl, “L” unthreads it into its letters,
