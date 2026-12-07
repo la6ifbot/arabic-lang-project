@@ -28,6 +28,34 @@
     ]
   },
   {
+    "letters": "ء د ب",
+    "meaning": {
+      "en": "good manners; inviting people to a feast",
+      "ar": "حسن الخُلق، والدعوة إلى المأدبة"
+    },
+    "relatives": [
+      {
+        "ar": "أَدِيب",
+        "translit": "adīb",
+        "meaning": "a writer, a man of letters"
+      },
+      {
+        "ar": "مَأْدُبَة",
+        "translit": "maʾdubah",
+        "meaning": "banquet"
+      },
+      {
+        "ar": "تَأْدِيب",
+        "translit": "taʾdīb",
+        "meaning": "discipline, upbringing"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
     "letters": "ء ف ق",
     "meaning": {
       "en": "the far edge, where earth meets sky",
@@ -91,6 +119,42 @@
     ]
   },
   {
+    "letters": "ء ر ج",
+    "meaning": {
+      "en": "a sweet smell spreading",
+      "ar": "انتشار الرائحة الطيبة"
+    },
+    "relatives": [],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
+    "letters": "ء ر ز",
+    "meaning": {
+      "en": "the cedar; drawing in and holding firm",
+      "ar": "الأرز، والانقباض والثبات"
+    },
+    "relatives": [],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
+    "letters": "ء و س",
+    "meaning": {
+      "en": "the myrtle",
+      "ar": "الآس"
+    },
+    "relatives": [],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
     "letters": "ء ز ل",
     "meaning": {
       "en": "time with no beginning",
@@ -134,6 +198,29 @@
         "ar": "بَيْدَر",
         "translit": "baydar",
         "meaning": "threshing floor"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
+    "letters": "ب ذ ر",
+    "meaning": {
+      "en": "sowing seed; scattering",
+      "ar": "نثر البذر، والتفريق"
+    },
+    "relatives": [
+      {
+        "ar": "بَذَرَ",
+        "translit": "badhara",
+        "meaning": "to sow"
+      },
+      {
+        "ar": "تَبْذِير",
+        "translit": "tabdhīr",
+        "meaning": "wastefulness (scattering money)"
       }
     ],
     "sources": [
@@ -198,6 +285,34 @@
     ]
   },
   {
+    "letters": "ب ل غ",
+    "meaning": {
+      "en": "reaching an end or goal",
+      "ar": "الوصول إلى الغاية"
+    },
+    "relatives": [
+      {
+        "ar": "بَلَغَ",
+        "translit": "balagha",
+        "meaning": "to reach"
+      },
+      {
+        "ar": "بَالِغ",
+        "translit": "bāligh",
+        "meaning": "adult; extreme"
+      },
+      {
+        "ar": "مُبَالَغَة",
+        "translit": "mubālaghah",
+        "meaning": "exaggeration"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
     "letters": "ب ر د",
     "meaning": {
       "en": "cold",
@@ -218,6 +333,24 @@
         "ar": "تَبْرِيد",
         "translit": "tabrīd",
         "meaning": "cooling"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
+    "letters": "ب ر ع م",
+    "meaning": {
+      "en": "the bud",
+      "ar": "البرعم"
+    },
+    "relatives": [
+      {
+        "ar": "بَرْعَمَ",
+        "translit": "barʿama",
+        "meaning": "to bud"
       }
     ],
     "sources": [
@@ -266,6 +399,29 @@
     ]
   },
   {
+    "letters": "ب ت ل",
+    "meaning": {
+      "en": "cutting off; giving oneself wholly to God",
+      "ar": "القطع، والانقطاع إلى العبادة"
+    },
+    "relatives": [
+      {
+        "ar": "بَتُول",
+        "translit": "batūl",
+        "meaning": "a virgin; one devoted to God (a title of Mary)"
+      },
+      {
+        "ar": "تَبَتُّل",
+        "translit": "tabattul",
+        "meaning": "devotion, withdrawing from the world to pray"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
     "letters": "ب و ب",
     "meaning": {
       "en": "doors and gates: the way into something",
@@ -294,6 +450,24 @@
     ]
   },
   {
+    "letters": "ب و ن",
+    "meaning": {
+      "en": "distance and difference; the ben tree",
+      "ar": "البُعد والفرق، وشجر البان"
+    },
+    "relatives": [
+      {
+        "ar": "بَوْن",
+        "translit": "bawn",
+        "meaning": "a gap, a difference"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
     "letters": "ب ي ض",
     "meaning": {
       "en": "whiteness; eggs",
@@ -314,6 +488,57 @@
         "ar": "بَيْضَاوِيّ",
         "translit": "bayḍāwī",
         "meaning": "oval, egg-shaped"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
+    "letters": "ب ي ن",
+    "meaning": {
+      "en": "being clear; the space between",
+      "ar": "الوضوح والظهور، وما بين الشيئين"
+    },
+    "relatives": [
+      {
+        "ar": "بَيْنَ",
+        "translit": "bayna",
+        "meaning": "between"
+      },
+      {
+        "ar": "بَيِّنَة",
+        "translit": "bayyinah",
+        "meaning": "evidence, proof"
+      },
+      {
+        "ar": "مُبِين",
+        "translit": "mubīn",
+        "meaning": "clear, plain"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
+    "letters": "ب ي ت",
+    "meaning": {
+      "en": "a house; spending the night",
+      "ar": "البيت، والمبيت"
+    },
+    "relatives": [
+      {
+        "ar": "بَاتَ",
+        "translit": "bāta",
+        "meaning": "to spend the night"
+      },
+      {
+        "ar": "مَبِيت",
+        "translit": "mabīt",
+        "meaning": "a night's lodging"
       }
     ],
     "sources": [
@@ -650,6 +875,34 @@
     ]
   },
   {
+    "letters": "ع ج ز",
+    "meaning": {
+      "en": "the back and end of a thing; being unable",
+      "ar": "مؤخّر الشيء، وعدم القدرة"
+    },
+    "relatives": [
+      {
+        "ar": "عَجْز",
+        "translit": "ʿajz",
+        "meaning": "inability; a deficit"
+      },
+      {
+        "ar": "مُعْجِزَة",
+        "translit": "muʿjizah",
+        "meaning": "miracle"
+      },
+      {
+        "ar": "عَجُوز",
+        "translit": "ʿajūz",
+        "meaning": "an old woman or man"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
     "letters": "ع ل م",
     "meaning": {
       "en": "knowing; a mark or sign",
@@ -683,6 +936,34 @@
     ]
   },
   {
+    "letters": "ع ل ق",
+    "meaning": {
+      "en": "hanging; clinging to something",
+      "ar": "التعليق، والتعلّق بالشيء"
+    },
+    "relatives": [
+      {
+        "ar": "عَلَاقَة",
+        "translit": "ʿalāqah",
+        "meaning": "relationship"
+      },
+      {
+        "ar": "تَعْلِيق",
+        "translit": "taʿlīq",
+        "meaning": "a comment; hanging"
+      },
+      {
+        "ar": "تَعَلُّق",
+        "translit": "taʿalluq",
+        "meaning": "attachment"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
     "letters": "ع م ق",
     "meaning": {
       "en": "depth",
@@ -706,6 +987,52 @@
     ]
   },
   {
+    "letters": "ع ن ب",
+    "meaning": {
+      "en": "grapes",
+      "ar": "العنب"
+    },
+    "relatives": [
+      {
+        "ar": "عُنَّاب",
+        "translit": "ʿunnāb",
+        "meaning": "jujube"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
+    "letters": "ع ن ي",
+    "meaning": {
+      "en": "meaning and intending; caring for",
+      "ar": "القصد والمعنى، والعناية"
+    },
+    "relatives": [
+      {
+        "ar": "عَنَى",
+        "translit": "ʿanā",
+        "meaning": "to mean"
+      },
+      {
+        "ar": "عِنَايَة",
+        "translit": "ʿināyah",
+        "meaning": "care"
+      },
+      {
+        "ar": "مَعْنَوِيّ",
+        "translit": "maʿnawī",
+        "meaning": "moral; abstract"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
     "letters": "ع ق ق",
     "meaning": {
       "en": "splitting open; turning against one's parents",
@@ -721,6 +1048,34 @@
         "ar": "عَقِيقَة",
         "translit": "ʿaqīqah",
         "meaning": "the sacrifice for a newborn"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
+    "letters": "ع ر ض",
+    "meaning": {
+      "en": "width; showing; crossing in the way",
+      "ar": "العَرض والسَّعة، والإظهار، والاعتراض"
+    },
+    "relatives": [
+      {
+        "ar": "عَرْض",
+        "translit": "ʿarḍ",
+        "meaning": "width; a show; an offer"
+      },
+      {
+        "ar": "مَعْرِض",
+        "translit": "maʿriḍ",
+        "meaning": "exhibition"
+      },
+      {
+        "ar": "اِعْتِرَاض",
+        "translit": "iʿtirāḍ",
+        "meaning": "objection"
       }
     ],
     "sources": [
@@ -780,6 +1135,42 @@
     ]
   },
   {
+    "letters": "ع س ل",
+    "meaning": {
+      "en": "honey",
+      "ar": "العسل"
+    },
+    "relatives": [
+      {
+        "ar": "مَعْسُول",
+        "translit": "maʿsūl",
+        "meaning": "honeyed (of words)"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
+    "letters": "ع ش ب",
+    "meaning": {
+      "en": "green grass and plants",
+      "ar": "الكلأ الرطب"
+    },
+    "relatives": [
+      {
+        "ar": "عُشْبِيّ",
+        "translit": "ʿushbī",
+        "meaning": "herbal"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
     "letters": "ع ص ر",
     "meaning": {
       "en": "pressing and squeezing; an age; the late afternoon",
@@ -808,6 +1199,57 @@
     ]
   },
   {
+    "letters": "ع ط ر",
+    "meaning": {
+      "en": "perfume",
+      "ar": "الطِّيب"
+    },
+    "relatives": [
+      {
+        "ar": "عَطَّار",
+        "translit": "ʿaṭṭār",
+        "meaning": "perfumer, herbalist"
+      },
+      {
+        "ar": "مُعَطَّر",
+        "translit": "muʿaṭṭar",
+        "meaning": "scented"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
+    "letters": "ع و د",
+    "meaning": {
+      "en": "returning; wood",
+      "ar": "الرجوع، والعود من الخشب"
+    },
+    "relatives": [
+      {
+        "ar": "عَادَة",
+        "translit": "ʿādah",
+        "meaning": "habit, custom"
+      },
+      {
+        "ar": "عِيد",
+        "translit": "ʿīd",
+        "meaning": "a festival (a day that returns)"
+      },
+      {
+        "ar": "عَوْدَة",
+        "translit": "ʿawdah",
+        "meaning": "return"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
     "letters": "ع و ق",
     "meaning": {
       "en": "holding back, getting in the way",
@@ -823,6 +1265,34 @@
         "ar": "إِعَاقَة",
         "translit": "iʿāqah",
         "meaning": "obstruction; disability"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
+    "letters": "ع و ر",
+    "meaning": {
+      "en": "borrowing and lending; losing an eye",
+      "ar": "الإعارة والاستعارة، والعَوَر"
+    },
+    "relatives": [
+      {
+        "ar": "إِعَارَة",
+        "translit": "iʿārah",
+        "meaning": "lending"
+      },
+      {
+        "ar": "مُسْتَعَار",
+        "translit": "mustaʿār",
+        "meaning": "borrowed (a pen name is a “borrowed name”)"
+      },
+      {
+        "ar": "أَعْوَر",
+        "translit": "aʿwar",
+        "meaning": "one-eyed"
       }
     ],
     "sources": [
@@ -869,6 +1339,34 @@
         "ar": "تَفَجَّرَ",
         "translit": "tafajjara",
         "meaning": "to burst out, to gush"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
+    "letters": "ف خ ر",
+    "meaning": {
+      "en": "pride and boasting",
+      "ar": "المباهاة والاعتزاز"
+    },
+    "relatives": [
+      {
+        "ar": "فَخُور",
+        "translit": "fakhūr",
+        "meaning": "proud"
+      },
+      {
+        "ar": "فَاخِر",
+        "translit": "fākhir",
+        "meaning": "luxurious, fine"
+      },
+      {
+        "ar": "اِفْتِخَار",
+        "translit": "iftikhār",
+        "meaning": "pride"
       }
     ],
     "sources": [
@@ -956,6 +1454,34 @@
     ]
   },
   {
+    "letters": "ف ص ح",
+    "meaning": {
+      "en": "speaking clearly and purely",
+      "ar": "البيان وسلامة اللفظ"
+    },
+    "relatives": [
+      {
+        "ar": "فَصِيح",
+        "translit": "faṣīḥ",
+        "meaning": "eloquent; standard (of Arabic)"
+      },
+      {
+        "ar": "الفُصْحَى",
+        "translit": "al fuṣḥā",
+        "meaning": "Standard Arabic"
+      },
+      {
+        "ar": "أَفْصَحَ",
+        "translit": "afṣaḥa",
+        "meaning": "to say clearly"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
     "letters": "ف ت ح",
     "meaning": {
       "en": "opening",
@@ -999,6 +1525,34 @@
         "ar": "غَدَا",
         "translit": "ghadā",
         "meaning": "to become (first, to set out early)"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
+    "letters": "غ ن ي",
+    "meaning": {
+      "en": "being rich and needing nothing; singing",
+      "ar": "الغنى والاستغناء، والغناء"
+    },
+    "relatives": [
+      {
+        "ar": "أُغْنِيَة",
+        "translit": "ughniyah",
+        "meaning": "a song"
+      },
+      {
+        "ar": "غَنِيّ",
+        "translit": "ghanī",
+        "meaning": "rich"
+      },
+      {
+        "ar": "اِسْتَغْنَى",
+        "translit": "istaghnā",
+        "meaning": "to do without"
       }
     ],
     "sources": [
@@ -1067,6 +1621,18 @@
     "meaning": {
       "en": "the darkness of early night",
       "ar": "ظلمة أول الليل"
+    },
+    "relatives": [],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
+    "letters": "غ ص ن",
+    "meaning": {
+      "en": "the branch of a tree",
+      "ar": "غصن الشجرة"
     },
     "relatives": [],
     "sources": [
@@ -1161,6 +1727,29 @@
     ]
   },
   {
+    "letters": "غ ز ل",
+    "meaning": {
+      "en": "spinning thread; love talk; the gazelle",
+      "ar": "غزل الخيوط، ومحادثة النساء والتودّد، والغزال"
+    },
+    "relatives": [
+      {
+        "ar": "غَزَلَ",
+        "translit": "ghazala",
+        "meaning": "to spin (thread)"
+      },
+      {
+        "ar": "مِغْزَل",
+        "translit": "mighzal",
+        "meaning": "spindle"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
     "letters": "ه د ي",
     "meaning": {
       "en": "showing someone the way; giving a gift",
@@ -1181,6 +1770,24 @@
         "ar": "إِهْدَاء",
         "translit": "ihdāʾ",
         "meaning": "a dedication (in a book)"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
+    "letters": "ه ج و",
+    "meaning": {
+      "en": "mocking in verse; spelling out letters",
+      "ar": "الذمّ بالشعر، وتقطيع الحروف"
+    },
+    "relatives": [
+      {
+        "ar": "هَجَا",
+        "translit": "hajā",
+        "meaning": "to mock in verse; to spell"
       }
     ],
     "sources": [
@@ -1212,6 +1819,80 @@
     ]
   },
   {
+    "letters": "ه م س",
+    "meaning": {
+      "en": "speaking very softly",
+      "ar": "الكلام الخفيّ"
+    },
+    "relatives": [
+      {
+        "ar": "هَمَسَ",
+        "translit": "hamasa",
+        "meaning": "to whisper"
+      },
+      {
+        "ar": "هَامِس",
+        "translit": "hāmis",
+        "meaning": "whispering"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
+    "letters": "ح د ق",
+    "meaning": {
+      "en": "surrounding closely; the pupil of the eye",
+      "ar": "الإحاطة بالشيء، وحدقة العين"
+    },
+    "relatives": [
+      {
+        "ar": "حَدَقَة",
+        "translit": "ḥadaqah",
+        "meaning": "the pupil of the eye"
+      },
+      {
+        "ar": "حَدَّقَ",
+        "translit": "ḥaddaqa",
+        "meaning": "to stare"
+      },
+      {
+        "ar": "أَحْدَقَ",
+        "translit": "aḥdaqa",
+        "meaning": "to surround"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
+    "letters": "ح ك ي",
+    "meaning": {
+      "en": "telling; copying what was said or done",
+      "ar": "الحكي والنقل، والمحاكاة"
+    },
+    "relatives": [
+      {
+        "ar": "حَكَى",
+        "translit": "ḥakā",
+        "meaning": "to tell"
+      },
+      {
+        "ar": "مُحَاكَاة",
+        "translit": "muḥākāh",
+        "meaning": "imitation"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
     "letters": "ح م ر",
     "meaning": {
       "en": "redness",
@@ -1229,6 +1910,18 @@
         "meaning": "to turn red, to blush"
       }
     ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
+    "letters": "ح ن ء",
+    "meaning": {
+      "en": "henna, and dyeing with it",
+      "ar": "الحناء والخضاب به"
+    },
+    "relatives": [],
     "sources": [
       "Lisān al-ʿArab",
       "Hans Wehr"
@@ -1255,6 +1948,34 @@
         "ar": "تَحْقِيق",
         "translit": "taḥqīq",
         "meaning": "investigation; achieving"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
+    "letters": "ح ر ف",
+    "meaning": {
+      "en": "the edge of something; turning aside",
+      "ar": "طرف الشيء، والميل عنه"
+    },
+    "relatives": [
+      {
+        "ar": "حِرْفَة",
+        "translit": "ḥirfah",
+        "meaning": "a craft, a trade"
+      },
+      {
+        "ar": "اِنْحِرَاف",
+        "translit": "inḥirāf",
+        "meaning": "deviation"
+      },
+      {
+        "ar": "حَرْفِيًّا",
+        "translit": "ḥarfiyyan",
+        "meaning": "literally, word for word"
       }
     ],
     "sources": [
@@ -1439,6 +2160,24 @@
     ]
   },
   {
+    "letters": "ج ذ ر",
+    "meaning": {
+      "en": "the root, the base of a thing",
+      "ar": "أصل الشيء"
+    },
+    "relatives": [
+      {
+        "ar": "جِذْرِيّ",
+        "translit": "jidhrī",
+        "meaning": "radical, from the root"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
     "letters": "ج ل د",
     "meaning": {
       "en": "toughness: skin, endurance, and water hardened into ice",
@@ -1459,6 +2198,34 @@
         "ar": "جَلَد",
         "translit": "jalad",
         "meaning": "endurance, toughness"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
+    "letters": "ج م ل",
+    "meaning": {
+      "en": "beauty; the camel; gathering things into one",
+      "ar": "الجمال، والجمل، والجمع"
+    },
+    "relatives": [
+      {
+        "ar": "جَمِيل",
+        "translit": "jamīl",
+        "meaning": "beautiful"
+      },
+      {
+        "ar": "مُجَامَلَة",
+        "translit": "mujāmalah",
+        "meaning": "courtesy; a compliment"
+      },
+      {
+        "ar": "إِجْمَالِيّ",
+        "translit": "ijmālī",
+        "meaning": "total, overall"
       }
     ],
     "sources": [
@@ -1597,6 +2364,67 @@
     ]
   },
   {
+    "letters": "ك ل م",
+    "meaning": {
+      "en": "speech; a wound",
+      "ar": "الكلام، والجرح"
+    },
+    "relatives": [
+      {
+        "ar": "كَلَام",
+        "translit": "kalām",
+        "meaning": "speech, talk"
+      },
+      {
+        "ar": "تَكَلَّمَ",
+        "translit": "takallama",
+        "meaning": "to speak"
+      },
+      {
+        "ar": "مُكَالَمَة",
+        "translit": "mukālamah",
+        "meaning": "a phone call"
+      },
+      {
+        "ar": "كَلْم",
+        "translit": "kalm",
+        "meaning": "a wound"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
+    "letters": "ك ر م",
+    "meaning": {
+      "en": "generosity and noble worth; the grapevine",
+      "ar": "الكرم والشرف، وشجرة العنب"
+    },
+    "relatives": [
+      {
+        "ar": "كَرِيم",
+        "translit": "karīm",
+        "meaning": "generous, noble"
+      },
+      {
+        "ar": "كَرَامَة",
+        "translit": "karāmah",
+        "meaning": "dignity"
+      },
+      {
+        "ar": "تَكْرِيم",
+        "translit": "takrīm",
+        "meaning": "honouring"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
     "letters": "ك س ف",
     "meaning": {
       "en": "the sun losing its light; gloom",
@@ -1612,6 +2440,39 @@
         "ar": "اِنْكَسَفَ",
         "translit": "inkasafa",
         "meaning": "to be eclipsed"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
+    "letters": "ك ت ب",
+    "meaning": {
+      "en": "writing, and what is written",
+      "ar": "الكتابة وما يُكتب"
+    },
+    "relatives": [
+      {
+        "ar": "كَتَبَ",
+        "translit": "kataba",
+        "meaning": "to write"
+      },
+      {
+        "ar": "كَاتِب",
+        "translit": "kātib",
+        "meaning": "writer"
+      },
+      {
+        "ar": "مَكْتَب",
+        "translit": "maktab",
+        "meaning": "desk; office"
+      },
+      {
+        "ar": "مَكْتُوب",
+        "translit": "maktūb",
+        "meaning": "written; fate (“it is written”)"
       }
     ],
     "sources": [
@@ -1745,6 +2606,92 @@
     ]
   },
   {
+    "letters": "خ م ل",
+    "meaning": {
+      "en": "soft, thick growth; staying out of sight",
+      "ar": "الخمل والوبر، والخمول"
+    },
+    "relatives": [
+      {
+        "ar": "خُمُول",
+        "translit": "khumūl",
+        "meaning": "sluggishness; obscurity"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
+    "letters": "خ ط ب",
+    "meaning": {
+      "en": "addressing people; asking for a woman's hand; a grave matter",
+      "ar": "مخاطبة الناس، وطلب المرأة للزواج، والأمر الجلل"
+    },
+    "relatives": [
+      {
+        "ar": "خِطَاب",
+        "translit": "khiṭāb",
+        "meaning": "a speech; a letter"
+      },
+      {
+        "ar": "خُطْبَة",
+        "translit": "khuṭbah",
+        "meaning": "sermon"
+      },
+      {
+        "ar": "خِطْبَة",
+        "translit": "khiṭbah",
+        "meaning": "engagement (to marry)"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
+    "letters": "خ ط ط",
+    "meaning": {
+      "en": "drawing a line",
+      "ar": "رسم الخط"
+    },
+    "relatives": [
+      {
+        "ar": "خَطَّاط",
+        "translit": "khaṭṭāṭ",
+        "meaning": "calligrapher"
+      },
+      {
+        "ar": "خُطَّة",
+        "translit": "khuṭṭah",
+        "meaning": "a plan"
+      },
+      {
+        "ar": "مَخْطُوطَة",
+        "translit": "makhṭūṭah",
+        "meaning": "manuscript"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
+    "letters": "خ ز م",
+    "meaning": {
+      "en": "piercing the nose for a ring; a sweet-smelling plant",
+      "ar": "ثقب الأنف للخزامة، ونبات طيب الريح"
+    },
+    "relatives": [],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
     "letters": "خ ز ن",
     "meaning": {
       "en": "storing away",
@@ -1788,6 +2735,85 @@
         "ar": "مُتَلَأْلِئ",
         "translit": "mutalaʾliʾ",
         "meaning": "sparkling"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
+    "letters": "ل ب ن",
+    "meaning": {
+      "en": "whiteness; milk",
+      "ar": "البياض، واللبن"
+    },
+    "relatives": [
+      {
+        "ar": "لَبَن",
+        "translit": "laban",
+        "meaning": "milk; yoghurt"
+      },
+      {
+        "ar": "لَبِنَة",
+        "translit": "labinah",
+        "meaning": "a brick"
+      },
+      {
+        "ar": "لَبْنَة",
+        "translit": "labnah",
+        "meaning": "labneh, strained yoghurt"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
+    "letters": "ل غ و",
+    "meaning": {
+      "en": "speech and language; idle talk",
+      "ar": "الكلام واللغة، واللغو"
+    },
+    "relatives": [
+      {
+        "ar": "لَغْو",
+        "translit": "laghw",
+        "meaning": "idle talk"
+      },
+      {
+        "ar": "لُغَوِيّ",
+        "translit": "lughawī",
+        "meaning": "linguistic; a linguist"
+      },
+      {
+        "ar": "إِلْغَاء",
+        "translit": "ilghāʾ",
+        "meaning": "cancellation"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
+    "letters": "ل ح ن",
+    "meaning": {
+      "en": "a tune; a slip in speech",
+      "ar": "النغم، والخطأ في الكلام"
+    },
+    "relatives": [
+      {
+        "ar": "لَحَّنَ",
+        "translit": "laḥḥana",
+        "meaning": "to set to music"
+      },
+      {
+        "ar": "مُلَحِّن",
+        "translit": "mulaḥḥin",
+        "meaning": "composer"
       }
     ],
     "sources": [
@@ -1875,6 +2901,29 @@
     ]
   },
   {
+    "letters": "ل و ز",
+    "meaning": {
+      "en": "the almond",
+      "ar": "اللوز"
+    },
+    "relatives": [
+      {
+        "ar": "لَوْزَتَان",
+        "translit": "lawzatān",
+        "meaning": "the tonsils (“two almonds”)"
+      },
+      {
+        "ar": "لَوْزِيّ",
+        "translit": "lawzī",
+        "meaning": "almond-shaped"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
     "letters": "ل ي ل",
     "meaning": {
       "en": "the night",
@@ -1918,6 +2967,29 @@
         "ar": "اِمْتَدَّ",
         "translit": "imtadda",
         "meaning": "to stretch, to extend"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
+    "letters": "م د ح",
+    "meaning": {
+      "en": "praising",
+      "ar": "الثناء"
+    },
+    "relatives": [
+      {
+        "ar": "مَدَحَ",
+        "translit": "madaḥa",
+        "meaning": "to praise"
+      },
+      {
+        "ar": "مَمْدُوح",
+        "translit": "mamdūḥ",
+        "meaning": "the one praised (in a praise poem)"
       }
     ],
     "sources": [
@@ -1997,6 +3069,39 @@
         "ar": "أَمْسَى",
         "translit": "amsā",
         "meaning": "to become (first, to reach the evening)"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
+    "letters": "م ث ل",
+    "meaning": {
+      "en": "likeness; standing before someone",
+      "ar": "المشابهة، والمثول"
+    },
+    "relatives": [
+      {
+        "ar": "مِثْل",
+        "translit": "mithl",
+        "meaning": "like, similar"
+      },
+      {
+        "ar": "مِثَال",
+        "translit": "mithāl",
+        "meaning": "example"
+      },
+      {
+        "ar": "تِمْثَال",
+        "translit": "timthāl",
+        "meaning": "statue"
+      },
+      {
+        "ar": "مُمَثِّل",
+        "translit": "mumaththil",
+        "meaning": "actor; representative"
       }
     ],
     "sources": [
@@ -2117,6 +3222,29 @@
     ]
   },
   {
+    "letters": "ن د م",
+    "meaning": {
+      "en": "regret; keeping company over drinks",
+      "ar": "الندم، والمنادمة"
+    },
+    "relatives": [
+      {
+        "ar": "نَادِم",
+        "translit": "nādim",
+        "meaning": "regretful"
+      },
+      {
+        "ar": "مُنَادَمَة",
+        "translit": "munādamah",
+        "meaning": "keeping company over drinks"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
     "letters": "ن د ي",
     "meaning": {
       "en": "moisture and dew",
@@ -2209,6 +3337,57 @@
     ]
   },
   {
+    "letters": "ن ح ل",
+    "meaning": {
+      "en": "bees; giving freely; thinness",
+      "ar": "النحل، والعطاء، والنحول"
+    },
+    "relatives": [
+      {
+        "ar": "نَحِيل",
+        "translit": "naḥīl",
+        "meaning": "thin, slender"
+      },
+      {
+        "ar": "نِحْلَة",
+        "translit": "niḥlah",
+        "meaning": "a creed; a gift"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
+    "letters": "ن ح و",
+    "meaning": {
+      "en": "heading in a direction; the way of speaking",
+      "ar": "القصد والاتجاه، وطريقة الكلام"
+    },
+    "relatives": [
+      {
+        "ar": "نَحْوَ",
+        "translit": "naḥwa",
+        "meaning": "towards"
+      },
+      {
+        "ar": "نَاحِيَة",
+        "translit": "nāḥiyah",
+        "meaning": "side, direction"
+      },
+      {
+        "ar": "نَحْوِيّ",
+        "translit": "naḥwī",
+        "meaning": "grammarian"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
     "letters": "ن ج م",
     "meaning": {
       "en": "appearing and rising; the stars",
@@ -2237,6 +3416,34 @@
     ]
   },
   {
+    "letters": "ن س ب",
+    "meaning": {
+      "en": "kinship; linking one thing to another",
+      "ar": "القرابة، وإضافة الشيء إلى غيره"
+    },
+    "relatives": [
+      {
+        "ar": "نَسَب",
+        "translit": "nasab",
+        "meaning": "lineage"
+      },
+      {
+        "ar": "مُنَاسَبَة",
+        "translit": "munāsabah",
+        "meaning": "an occasion"
+      },
+      {
+        "ar": "نِسْبَة",
+        "translit": "nisbah",
+        "meaning": "ratio; a nisba name"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
     "letters": "ن س م",
     "meaning": {
       "en": "breathing, and the soft air of breath",
@@ -2252,6 +3459,29 @@
         "ar": "تَنَسَّمَ",
         "translit": "tanassama",
         "meaning": "to breathe in, to catch the scent"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
+    "letters": "ن ث ر",
+    "meaning": {
+      "en": "scattering",
+      "ar": "النثر والتفريق"
+    },
+    "relatives": [
+      {
+        "ar": "نَثَرَ",
+        "translit": "nathara",
+        "meaning": "to scatter"
+      },
+      {
+        "ar": "مُتَنَاثِر",
+        "translit": "mutanāthir",
+        "meaning": "scattered"
       }
     ],
     "sources": [
@@ -2384,6 +3614,29 @@
     ]
   },
   {
+    "letters": "ق ف و",
+    "meaning": {
+      "en": "following behind",
+      "ar": "اتّباع الأثر"
+    },
+    "relatives": [
+      {
+        "ar": "اِقْتَفَى",
+        "translit": "iqtafā",
+        "meaning": "to follow (in someone's footsteps)"
+      },
+      {
+        "ar": "قَفَا",
+        "translit": "qafā",
+        "meaning": "the back of the neck"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
     "letters": "ق ه و",
     "meaning": {
       "en": "coffee (in older Arabic, also wine)",
@@ -2394,6 +3647,36 @@
         "ar": "مَقْهًى",
         "translit": "maqhā",
         "meaning": "café"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
+    "letters": "ق ح و",
+    "meaning": {
+      "en": "the chamomile",
+      "ar": "الأقحوان"
+    },
+    "relatives": [],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
+    "letters": "ق ل م",
+    "meaning": {
+      "en": "cutting and clipping; the reed pen, cut to a point",
+      "ar": "القطع والتقليم، والقلم المبريّ"
+    },
+    "relatives": [
+      {
+        "ar": "تَقْلِيم",
+        "translit": "taqlīm",
+        "meaning": "pruning; clipping (nails)"
       }
     ],
     "sources": [
@@ -2442,6 +3725,34 @@
     ]
   },
   {
+    "letters": "ق ر ء",
+    "meaning": {
+      "en": "reading and reciting",
+      "ar": "القراءة والتلاوة"
+    },
+    "relatives": [
+      {
+        "ar": "قَرَأَ",
+        "translit": "qaraʾa",
+        "meaning": "to read"
+      },
+      {
+        "ar": "قَارِئ",
+        "translit": "qāriʾ",
+        "meaning": "reader"
+      },
+      {
+        "ar": "القُرْآن",
+        "translit": "al qurʾān",
+        "meaning": "the Quran (the recitation)"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
     "letters": "ق ر ب",
     "meaning": {
       "en": "being near",
@@ -2470,6 +3781,29 @@
     ]
   },
   {
+    "letters": "ق ر ف",
+    "meaning": {
+      "en": "peeling off bark or skin; disgust",
+      "ar": "قشر اللحاء، والتقزّز"
+    },
+    "relatives": [
+      {
+        "ar": "قَرَف",
+        "translit": "qaraf",
+        "meaning": "disgust"
+      },
+      {
+        "ar": "اِقْتَرَفَ",
+        "translit": "iqtarafa",
+        "meaning": "to commit (a wrong)"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
     "letters": "ق س م",
     "meaning": {
       "en": "dividing and sharing out; swearing an oath",
@@ -2490,6 +3824,34 @@
         "ar": "تَقْسِيم",
         "translit": "taqsīm",
         "meaning": "division"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
+    "letters": "ق ص د",
+    "meaning": {
+      "en": "aiming for something; keeping to the middle way",
+      "ar": "التوجّه إلى الشيء، والاعتدال"
+    },
+    "relatives": [
+      {
+        "ar": "قَصْد",
+        "translit": "qaṣd",
+        "meaning": "an aim, an intention"
+      },
+      {
+        "ar": "اِقْتِصَاد",
+        "translit": "iqtiṣād",
+        "meaning": "economy (first, thrift)"
+      },
+      {
+        "ar": "مَقْصُود",
+        "translit": "maqṣūd",
+        "meaning": "intended, meant"
       }
     ],
     "sources": [
@@ -2577,6 +3939,39 @@
     ]
   },
   {
+    "letters": "ق و م",
+    "meaning": {
+      "en": "standing up; setting upright; a people",
+      "ar": "القيام، والإقامة، والقوم"
+    },
+    "relatives": [
+      {
+        "ar": "قَوْم",
+        "translit": "qawm",
+        "meaning": "a people"
+      },
+      {
+        "ar": "إِقَامَة",
+        "translit": "iqāmah",
+        "meaning": "residence; a stay"
+      },
+      {
+        "ar": "قِيمَة",
+        "translit": "qīmah",
+        "meaning": "value"
+      },
+      {
+        "ar": "مُقَاوَمَة",
+        "translit": "muqāwamah",
+        "meaning": "resistance"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
     "letters": "ر ء ي",
     "meaning": {
       "en": "seeing with the eyes, and what one thinks",
@@ -2597,6 +3992,39 @@
         "ar": "رُؤْيَا",
         "translit": "ruʾyā",
         "meaning": "a dream, a vision"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
+    "letters": "ر ب ع",
+    "meaning": {
+      "en": "four; spring and its pastures; a dwelling",
+      "ar": "الأربعة، والربيع ومرعاه، والمنزل"
+    },
+    "relatives": [
+      {
+        "ar": "أَرْبَعَة",
+        "translit": "arbaʿah",
+        "meaning": "four"
+      },
+      {
+        "ar": "رُبْع",
+        "translit": "rubʿ",
+        "meaning": "a quarter"
+      },
+      {
+        "ar": "مُرَبَّع",
+        "translit": "murabbaʿ",
+        "meaning": "square"
+      },
+      {
+        "ar": "الأَرْبِعَاء",
+        "translit": "al arbiʿāʾ",
+        "meaning": "Wednesday (the fourth day)"
       }
     ],
     "sources": [
@@ -2719,6 +4147,34 @@
     ]
   },
   {
+    "letters": "ر س ل",
+    "meaning": {
+      "en": "sending; going gently",
+      "ar": "الإرسال والبعث، والتمهّل"
+    },
+    "relatives": [
+      {
+        "ar": "رَسُول",
+        "translit": "rasūl",
+        "meaning": "messenger"
+      },
+      {
+        "ar": "أَرْسَلَ",
+        "translit": "arsala",
+        "meaning": "to send"
+      },
+      {
+        "ar": "مُرَاسِل",
+        "translit": "murāsil",
+        "meaning": "correspondent"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
     "letters": "ر س و",
     "meaning": {
       "en": "standing firm and coming to rest, like a ship at anchor or a mountain",
@@ -2739,6 +4195,57 @@
         "ar": "أَرْسَى",
         "translit": "arsā",
         "meaning": "to anchor; to lay (foundations)"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
+    "letters": "ر ث ي",
+    "meaning": {
+      "en": "mourning someone in words; pity",
+      "ar": "الرثاء للميت، والرقة له"
+    },
+    "relatives": [
+      {
+        "ar": "رَثَى",
+        "translit": "rathā",
+        "meaning": "to lament (the dead)"
+      },
+      {
+        "ar": "مَرْثِيَة",
+        "translit": "marthiyah",
+        "meaning": "elegy"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
+    "letters": "ر و ض",
+    "meaning": {
+      "en": "a meadow; taming and training",
+      "ar": "الروضة، والترويض"
+    },
+    "relatives": [
+      {
+        "ar": "رِيَاضَة",
+        "translit": "riyāḍah",
+        "meaning": "sport, exercise (first, training a horse)"
+      },
+      {
+        "ar": "رِيَاضِيَّات",
+        "translit": "riyāḍiyyāt",
+        "meaning": "mathematics"
+      },
+      {
+        "ar": "رَوَّضَ",
+        "translit": "rawwaḍa",
+        "meaning": "to tame"
       }
     ],
     "sources": [
@@ -2772,6 +4279,29 @@
         "ar": "اِسْتِرَاحَة",
         "translit": "istirāḥah",
         "meaning": "a break, a rest"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
+    "letters": "ر و ي",
+    "meaning": {
+      "en": "quenching thirst; telling and passing on",
+      "ar": "الريّ من الماء، ونقل الخبر"
+    },
+    "relatives": [
+      {
+        "ar": "رَوَى",
+        "translit": "rawā",
+        "meaning": "to tell; to water"
+      },
+      {
+        "ar": "رَيّ",
+        "translit": "rayy",
+        "meaning": "irrigation, watering"
       }
     ],
     "sources": [
@@ -3003,6 +4533,24 @@
     ]
   },
   {
+    "letters": "س ج ع",
+    "meaning": {
+      "en": "a dove's cooing; rhymed speech",
+      "ar": "هديل الحمام، والكلام المقفّى"
+    },
+    "relatives": [
+      {
+        "ar": "سَجَعَ",
+        "translit": "sajaʿa",
+        "meaning": "to coo; to speak in rhymed prose"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
     "letters": "س ك ك",
     "meaning": {
       "en": "a straight road; striking coins",
@@ -3094,6 +4642,34 @@
     ]
   },
   {
+    "letters": "س م ر",
+    "meaning": {
+      "en": "talking late at night; dark brown",
+      "ar": "الحديث بالليل، والسُّمرة"
+    },
+    "relatives": [
+      {
+        "ar": "أَسْمَر",
+        "translit": "asmar",
+        "meaning": "brown, dark-skinned"
+      },
+      {
+        "ar": "سَمِير",
+        "translit": "samīr",
+        "meaning": "a companion in night talk"
+      },
+      {
+        "ar": "مِسْمَار",
+        "translit": "mismār",
+        "meaning": "nail"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
     "letters": "س م و",
     "meaning": {
       "en": "height, rising high",
@@ -3111,6 +4687,18 @@
         "meaning": "loftiness; Highness (a title)"
       }
     ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
+    "letters": "س ن ب ل",
+    "meaning": {
+      "en": "the ear of grain",
+      "ar": "السنبلة"
+    },
+    "relatives": [],
     "sources": [
       "Lisān al-ʿArab",
       "Hans Wehr"
@@ -3165,6 +4753,34 @@
         "ar": "سِرِّيّ",
         "translit": "sirrī",
         "meaning": "secret, confidential"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
+    "letters": "س ط ر",
+    "meaning": {
+      "en": "a line, as of writing",
+      "ar": "الصفّ من الكتابة وغيرها"
+    },
+    "relatives": [
+      {
+        "ar": "سَطْر",
+        "translit": "saṭr",
+        "meaning": "a line (of writing)"
+      },
+      {
+        "ar": "مِسْطَرَة",
+        "translit": "misṭarah",
+        "meaning": "ruler"
+      },
+      {
+        "ar": "سَيْطَرَة",
+        "translit": "sayṭarah",
+        "meaning": "control"
       }
     ],
     "sources": [
@@ -3257,6 +4873,34 @@
     ]
   },
   {
+    "letters": "ش ب ه",
+    "meaning": {
+      "en": "likeness; doubt",
+      "ar": "المماثلة، والالتباس"
+    },
+    "relatives": [
+      {
+        "ar": "شَبِيه",
+        "translit": "shabīh",
+        "meaning": "similar"
+      },
+      {
+        "ar": "شُبْهَة",
+        "translit": "shubhah",
+        "meaning": "suspicion, doubt"
+      },
+      {
+        "ar": "شِبْه",
+        "translit": "shibh",
+        "meaning": "almost, semi- (a peninsula is “almost an island”)"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
     "letters": "ش ب ك",
     "meaning": {
       "en": "interlacing and tangling together",
@@ -3279,6 +4923,18 @@
         "meaning": "retina (the eye's net)"
       }
     ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
+    "letters": "ش ذ و",
+    "meaning": {
+      "en": "a sweet scent; a little of something",
+      "ar": "الرائحة الطيبة، والقليل من الشيء"
+    },
+    "relatives": [],
     "sources": [
       "Lisān al-ʿArab",
       "Hans Wehr"
@@ -3346,6 +5002,29 @@
         "ar": "أَشْهَب",
         "translit": "ashhab",
         "meaning": "grey (of a horse, or hair)"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
+    "letters": "ش ج ر",
+    "meaning": {
+      "en": "trees; tangling together, and quarrelling",
+      "ar": "الشجر، والتشابك، والتنازع"
+    },
+    "relatives": [
+      {
+        "ar": "شِجَار",
+        "translit": "shijār",
+        "meaning": "a quarrel"
+      },
+      {
+        "ar": "شُجَيْرَة",
+        "translit": "shujayrah",
+        "meaning": "shrub (a little tree)"
       }
     ],
     "sources": [
@@ -3672,6 +5351,46 @@
     ]
   },
   {
+    "letters": "ص د ر",
+    "meaning": {
+      "en": "the chest, and the front of a thing; coming out from",
+      "ar": "الصدر ومقدّم الشيء، والخروج منه"
+    },
+    "relatives": [
+      {
+        "ar": "مَصْدَر",
+        "translit": "maṣdar",
+        "meaning": "source"
+      },
+      {
+        "ar": "تَصْدِير",
+        "translit": "taṣdīr",
+        "meaning": "exporting"
+      },
+      {
+        "ar": "صَدَرَ",
+        "translit": "ṣadara",
+        "meaning": "to come out, to be issued"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
+    "letters": "ص د ي",
+    "meaning": {
+      "en": "thirst; an echo",
+      "ar": "العطش، والصدى"
+    },
+    "relatives": [],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
     "letters": "ص ف ف",
     "meaning": {
       "en": "standing in a row",
@@ -3692,6 +5411,34 @@
         "ar": "تَصْفِيف",
         "translit": "taṣfīf",
         "meaning": "arranging; hairdressing"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
+    "letters": "ص ف ح",
+    "meaning": {
+      "en": "the broad flat side of a thing; forgiving",
+      "ar": "عُرض الشيء ووجهه، والصفح عن الذنب"
+    },
+    "relatives": [
+      {
+        "ar": "صَفْح",
+        "translit": "ṣafḥ",
+        "meaning": "forgiveness"
+      },
+      {
+        "ar": "مُصَافَحَة",
+        "translit": "muṣāfaḥah",
+        "meaning": "handshake (palm to palm)"
+      },
+      {
+        "ar": "تَصَفَّحَ",
+        "translit": "taṣaffaḥa",
+        "meaning": "to leaf through, to browse"
       }
     ],
     "sources": [
@@ -3728,6 +5475,75 @@
     ]
   },
   {
+    "letters": "ص ف ص ف",
+    "meaning": {
+      "en": "level, bare ground; the willow",
+      "ar": "الأرض المستوية، والصفصاف"
+    },
+    "relatives": [
+      {
+        "ar": "صَفْصَف",
+        "translit": "ṣafṣaf",
+        "meaning": "a bare, level plain"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
+    "letters": "ص م ت",
+    "meaning": {
+      "en": "silence",
+      "ar": "السكوت"
+    },
+    "relatives": [
+      {
+        "ar": "صَامِت",
+        "translit": "ṣāmit",
+        "meaning": "silent"
+      },
+      {
+        "ar": "صَمَتَ",
+        "translit": "ṣamata",
+        "meaning": "to fall silent"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
+    "letters": "ص و ت",
+    "meaning": {
+      "en": "sound and voice",
+      "ar": "الصوت"
+    },
+    "relatives": [
+      {
+        "ar": "تَصْوِيت",
+        "translit": "taṣwīt",
+        "meaning": "voting"
+      },
+      {
+        "ar": "صَوْتِيّ",
+        "translit": "ṣawtī",
+        "meaning": "of the voice; phonetic"
+      },
+      {
+        "ar": "صِيت",
+        "translit": "ṣīt",
+        "meaning": "fame, reputation"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
     "letters": "ص ي د",
     "meaning": {
       "en": "hunting and catching",
@@ -3750,6 +5566,18 @@
         "meaning": "trap"
       }
     ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
+    "letters": "ت ف ح",
+    "meaning": {
+      "en": "the apple",
+      "ar": "التفاح"
+    },
+    "relatives": [],
     "sources": [
       "Lisān al-ʿArab",
       "Hans Wehr"
@@ -3808,6 +5636,34 @@
     ]
   },
   {
+    "letters": "ث م ر",
+    "meaning": {
+      "en": "fruit, and what something yields",
+      "ar": "الثمر، وما ينتجه الشيء"
+    },
+    "relatives": [
+      {
+        "ar": "أَثْمَرَ",
+        "translit": "athmara",
+        "meaning": "to bear fruit"
+      },
+      {
+        "ar": "مُثْمِر",
+        "translit": "muthmir",
+        "meaning": "fruitful"
+      },
+      {
+        "ar": "اِسْتِثْمَار",
+        "translit": "istithmār",
+        "meaning": "investment"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
     "letters": "ث ر و",
     "meaning": {
       "en": "plenty and wealth",
@@ -3823,6 +5679,34 @@
         "ar": "ثَرِيّ",
         "translit": "tharī",
         "meaning": "rich"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
+    "letters": "ط ل ع",
+    "meaning": {
+      "en": "rising and coming into view",
+      "ar": "الطلوع والظهور"
+    },
+    "relatives": [
+      {
+        "ar": "طُلُوع",
+        "translit": "ṭulūʿ",
+        "meaning": "rising"
+      },
+      {
+        "ar": "مُطَالَعَة",
+        "translit": "muṭālaʿah",
+        "meaning": "reading, study"
+      },
+      {
+        "ar": "طَلِيعَة",
+        "translit": "ṭalīʿah",
+        "meaning": "vanguard"
       }
     ],
     "sources": [
@@ -3933,6 +5817,34 @@
     ]
   },
   {
+    "letters": "و ق ع",
+    "meaning": {
+      "en": "falling and happening",
+      "ar": "السقوط والحدوث"
+    },
+    "relatives": [
+      {
+        "ar": "وَاقِع",
+        "translit": "wāqiʿ",
+        "meaning": "reality"
+      },
+      {
+        "ar": "مَوْقِع",
+        "translit": "mawqiʿ",
+        "meaning": "location; website"
+      },
+      {
+        "ar": "تَوْقِيع",
+        "translit": "tawqīʿ",
+        "meaning": "signature"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
     "letters": "و ر د",
     "meaning": {
       "en": "coming down to water; the rose",
@@ -3961,6 +5873,29 @@
     ]
   },
   {
+    "letters": "و ر ق",
+    "meaning": {
+      "en": "leaves; paper",
+      "ar": "ورق الشجر، والورق للكتابة"
+    },
+    "relatives": [
+      {
+        "ar": "وَرَق",
+        "translit": "waraq",
+        "meaning": "paper"
+      },
+      {
+        "ar": "وَرَّاق",
+        "translit": "warrāq",
+        "meaning": "a copyist and bookseller"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
     "letters": "و س م",
     "meaning": {
       "en": "marking with a sign",
@@ -3981,6 +5916,57 @@
         "ar": "سِمَة",
         "translit": "simah",
         "meaning": "feature, trait"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
+    "letters": "و ش ح",
+    "meaning": {
+      "en": "a sash worn across the body",
+      "ar": "الوشاح"
+    },
+    "relatives": [
+      {
+        "ar": "وِشَاح",
+        "translit": "wishāḥ",
+        "meaning": "sash"
+      },
+      {
+        "ar": "تَوَشَّحَ",
+        "translit": "tawashshaḥa",
+        "meaning": "to put on a sash"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
+    "letters": "و ز ن",
+    "meaning": {
+      "en": "weighing",
+      "ar": "الوزن"
+    },
+    "relatives": [
+      {
+        "ar": "مِيزَان",
+        "translit": "mīzān",
+        "meaning": "scales"
+      },
+      {
+        "ar": "تَوَازُن",
+        "translit": "tawāzun",
+        "meaning": "balance"
+      },
+      {
+        "ar": "مُوَازَنَة",
+        "translit": "muwāzanah",
+        "meaning": "budget; comparison"
       }
     ],
     "sources": [
@@ -4114,6 +6100,24 @@
     ]
   },
   {
+    "letters": "ز ج ل",
+    "meaning": {
+      "en": "raised voices, in sound and song",
+      "ar": "رفع الصوت والتطريب"
+    },
+    "relatives": [
+      {
+        "ar": "زَجَّال",
+        "translit": "zajjāl",
+        "meaning": "a zajal poet"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
     "letters": "ز م ن",
     "meaning": {
       "en": "time, short or long",
@@ -4157,6 +6161,29 @@
         "ar": "اِزْرَقَّ",
         "translit": "izraqqa",
         "meaning": "to turn blue"
+      }
+    ],
+    "sources": [
+      "Lisān al-ʿArab",
+      "Hans Wehr"
+    ]
+  },
+  {
+    "letters": "ز ي ت",
+    "meaning": {
+      "en": "oil",
+      "ar": "الزيت"
+    },
+    "relatives": [
+      {
+        "ar": "زَيْت",
+        "translit": "zayt",
+        "meaning": "oil"
+      },
+      {
+        "ar": "زَيْتِيّ",
+        "translit": "zaytī",
+        "meaning": "oily; in oils (of a painting)"
       }
     ],
     "sources": [
