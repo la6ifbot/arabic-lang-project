@@ -14,8 +14,6 @@ const config: CapacitorConfig = {
   ios: {
     // The page already pads itself for the notch and home bar (viewport-fit=cover + safe-area insets).
     contentInset: 'never',
-    // Debug builds log the page's console to the device log, which CI reads (.github/workflows/ios.yml).
-    loggingBehavior: 'debug',
   },
 };
 
