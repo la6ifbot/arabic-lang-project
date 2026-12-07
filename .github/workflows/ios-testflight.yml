@@ -28,7 +28,9 @@ permissions:
 
 jobs:
   testflight:
-    runs-on: macos-26
+    # GitHub's Intel Mac: on 7 Dec its Apple-chip Macs (macos-26) were so busy that three runs in a row
+    # were cancelled after 15 minutes without getting one. No simulator is needed here, so Intel is fine.
+    runs-on: macos-15-intel
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
