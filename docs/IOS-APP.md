@@ -9,7 +9,7 @@ the phone itself. Decided 6 Dec 2026: **free first, Durar Plus later**: launch f
 | Step | What | Needs |
 | --- | --- | --- |
 | **1** | Wrap the site as an app, build it on GitHub's Mac, open it in the iPhone simulator, swipe, screenshots | Nothing (free) |
-| 2 | Apple Developer account, test on a real iPhone with TestFlight; sign-in fixed for the app (Google in a sign-in sheet, Sign in with Apple), email sign-up pointed at durar.space | Apple Developer Program, €99 a year (Lativ's call) |
+| 2 | Apple Developer account, test on a real iPhone with TestFlight (working since 7 Dec 2026, see below); sign-in fixed for the app (Google in a sign-in sheet, Sign in with Apple), email sign-up pointed at durar.space | Apple Developer Program, €99 a year (Lativ's call) |
 | 3 | App-only features, so Apple doesn't see "just a website" (guideline 4.2): works offline, daily-word notification, home-screen widget, small vibrations on swipes | — |
 | 4 | App Store listing (screenshots, English and Arabic text, privacy answers, age rating), send to Apple | — |
 | 5 | Durar Plus in the first update: quiz mode, extra collections, widget styles (to be decided) | Apple's paid apps agreement, bank and tax details, trader status (contact details shown on the EU App Store) |
@@ -35,6 +35,33 @@ the phone itself. Decided 6 Dec 2026: **free first, Durar Plus later**: launch f
   (Maestro) was tried and dropped for that reason. Swipes and sound are checked on a real iPhone
   through TestFlight (step 2); the swipe rules themselves are tested in the browser
   (tests/gestures.spec.ts). The screenshots of the app open came from runs 3, 4 and 7.
+
+## TestFlight (step 2)
+
+- `.github/workflows/ios-testflight.yml` + `scripts/ios-testflight.sh`: builds the app, signs it with
+  Lativ's Apple team (`YZNWYJ5DN3`) and uploads it to App Store Connect, where it shows up in TestFlight
+  5–30 minutes later. Start it by hand (Actions → **iOS TestFlight** → Run workflow); it also runs
+  when the app's own files change on main. Never for pull requests: it uses the API key.
+- Signing is automatic: Xcode gets the certificates and profiles from Apple with the App Store Connect
+  API key ("GitHub builds", role Admin, which cloud signing needs). The key is in the repository's
+  secrets `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID` and `APP_STORE_CONNECT_KEY` (the
+  .p8 file's text), put there by Lativ; nobody else has seen it. A new key replaces it the same way.
+- The archive is built unsigned and signed once, for the App Store, at export: signing the archive
+  itself wanted a development profile, which Apple only makes once the team has registered iPhones.
+- It runs on GitHub's **Intel** Mac (`macos-15-intel`): on 7 Dec the Apple-chip Macs were so busy
+  that three runs in a row got none. That Mac has Xcode 26.3 (iOS 26.2 SDK). **Before April 2027**
+  Apple wants apps built with Xcode 27 (warning ITMS-90725 on the first upload), which will likely
+  need the Apple-chip Mac (`macos-26`) again.
+- After the upload, a second job (`scripts/ios-testflight-status.mjs`, on Linux) asks App Store
+  Connect every 30 seconds until Apple has processed the build and the testers can install it; the
+  run is green only then, and its summary says what happened.
+- First upload: build 2612071547, 7 Dec 2026, delivered with only the ITMS-90725 warning.
+- Build numbers are the upload time in UTC (`2612071530` = 7 Dec 2026, 15:30), so each is higher than
+  the last. The version (1.0) is `MARKETING_VERSION` in the Xcode project.
+- `ITSAppUsesNonExemptEncryption = false` in Info.plist: the app only uses the system's own HTTPS, so
+  TestFlight doesn't ask about encryption for every build.
+- App Store Connect: the app is **Durar · Arabic Words** ("Durar" alone was taken); the name under the
+  icon on the phone stays Durar.
 
 ## Choices made in step 1
 
