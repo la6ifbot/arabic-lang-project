@@ -102,8 +102,8 @@ From the second test (8 Dec 2026), app only too (`<html data-app>` for styles, s
   why in Safari's engine). `Runtime.tsx` still lowers the resolution if the phone struggles.
 - **Words to learn instead of Hard words** (Lativ: "I want the user to feel it's easier to learn, not
   harder"). The book under the card gives one everyday word from each sentence
-  (`src/data/learn.json`, all 593 sentences), in a centred box: the sentence with the word marked
-  (`src/lib/hardWords.ts`), its English translation, then the word's dictionary form and meaning.
+  (`src/data/learn.json`, all 593 sentences), in a centred box (laid out as the third test below
+  describes; the word is found in its sentence by `src/lib/hardWords.ts`).
   The website keeps Hard words (`glosses.json`); the app's list loads only in the app.
   How the words were picked, so new words follow the same rules:
   1. An everyday word a learner meets often (house, water, day, big, to write), never the card's own
@@ -134,3 +134,11 @@ From the third test (build 2612082245, 9 Dec 2026):
   the kasra and yāʾ, and its small pearl looked like a letter's dot, which a learner could read as part
   of the word. In the app the line starts below the headword's lowest mark (measured with
   `actualBoundingBoxDescent`, `src/lib/cardTexture.ts`) and has no pearl.
+- **Next turns a card away the way Previous does.** A card sent away by Next (button or swipe) went to
+  the back of the queue, out of the cards drawn, so it vanished at once, while Previous's card glided
+  off to the side. In the app the turned-away card now glides off to the right (Previous's goes left),
+  then fades (`CardField.tsx` keeps it drawn for `LEAVE_MS`, `PearlCard.tsx` moves it).
+- **A plainer Words to learn window.** Lativ found the first one bad, with its "One everyday word…"
+  line. No intro line and no boxes inside the box now: for each sentence the word comes first, large,
+  with its meaning, then the sentence with the word underlined, then its English. Hans Wehr is named
+  once, at the end (`WordsDialog.tsx`, the `.learn-*` styles).
