@@ -358,10 +358,13 @@ test.describe('fallbacks & accessibility', () => {
     await expect(page.getByTestId('words-button')).toContainText('Words to learn');
     await page.getByTestId('words-button').click();
     const dialog = page.getByRole('dialog', { name: 'Words to learn' });
-    await expect(dialog).toContainText('One everyday word from each sentence');
+    // No intro line any more (Lativ, 9 Dec 2026): the word comes first, then its sentence.
+    await expect(dialog).not.toContainText('everyday');
     // ghaws has three sentences: one marked word in each (src/data/learn.json).
-    await expect(dialog.locator('mark.words-hard')).toHaveText(['أهل', 'الكتب', 'صدفاتي']);
-    await expect(dialog).toContainText('family; people (of a place)');
+    await expect(dialog.locator('mark.learn-mark')).toHaveText(['أهل', 'الكتب', 'صدفاتي']);
+    await expect(dialog.locator('.learn-word')).toHaveCount(3);
+    await expect(dialog.locator('.learn-meaning').first()).toHaveText('family; people (of a place)');
+    await expect(dialog.locator('.learn-source')).toHaveText('Meanings from Hans Wehr’s dictionary');
     await expect(dialog).toContainText('Diving for pearls was once the trade of the people of the Gulf.');
     await context.close();
   });

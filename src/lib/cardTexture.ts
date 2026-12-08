@@ -1,5 +1,6 @@
 import type { Word } from '../types';
 import { FONT_AR, FONT_EN } from './fonts';
+import { isNativeApp } from './nativeApp';
 
 /** Card proportions (width / height). Shared by the 3D mesh, the HTML fallback and exports. */
 export const CARD_ASPECT = 0.7;
@@ -118,18 +119,24 @@ export function drawCard(canvas: HTMLCanvasElement, word: Word, head?: { top: nu
     head.bottom = Math.min(1, (headBase + size * 0.45) / H);
   }
 
-  // Ornament: a hairline with a small pearl.
-  const oy = headBase + 70 * u;
+  // Ornament: a hairline with a small pearl. In the iPhone app (Lativ, 9 Dec 2026) the line sat right
+  // under deep letters (the kasra and yāʾ of هَجِير) and its pearl read as a letter's dot, so there it
+  // starts clear of the headword's lowest mark and has no pearl. App only for now; the website keeps it.
+  const app = isNativeApp();
+  const inkBottom = headBase + ctx.measureText(word.ar).actualBoundingBoxDescent;
+  const oy = app ? Math.max(headBase + 70 * u, inkBottom + 46 * u) : headBase + 70 * u;
   const grad = ctx.createLinearGradient(W * 0.3, 0, W * 0.7, 0);
   grad.addColorStop(0, 'rgba(220,240,240,0)');
   grad.addColorStop(0.5, 'rgba(220,240,240,0.55)');
   grad.addColorStop(1, 'rgba(220,240,240,0)');
   ctx.fillStyle = grad;
   ctx.fillRect(W * 0.3, oy, W * 0.4, Math.max(1, 2 * u));
-  ctx.beginPath();
-  ctx.arc(W / 2, oy + u, 7 * u, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(240,250,250,0.85)';
-  ctx.fill();
+  if (!app) {
+    ctx.beginPath();
+    ctx.arc(W / 2, oy + u, 7 * u, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(240,250,250,0.85)';
+    ctx.fill();
+  }
 
   // Body: meanings + examples, shrunk (then trimmed) until it fits.
   const top = oy + 90 * u;

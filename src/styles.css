@@ -2994,9 +2994,10 @@ a.acct-item {
 .words-src {
   font-size: 0.78rem;
 }
-/* In the iPhone app (WordsDialog.tsx): a centred box clear of the screen's sides instead of an
-   edge-to-edge sheet, every line centred, and each sentence's hard words marked in the colour of
-   their entries below. App only for now, by Lativ's choice (8 Dec 2026). */
+/* Words to learn, in the iPhone app (WordsDialog.tsx): a centred box clear of the screen's sides
+   instead of an edge-to-edge sheet. For each sentence, the word to learn first (large, with its
+   meaning), then the sentence with that word in colour and underlined, then its translation; the
+   dictionary is named once at the end. App only, by Lativ's choice (8–9 Dec 2026). */
 .modal-backdrop.words-backdrop-app {
   place-items: center;
   padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom))
@@ -3004,60 +3005,53 @@ a.acct-item {
 }
 .modal.words-modal-app {
   width: min(440px, 100%);
-  padding: 26px 18px 18px;
+  padding: 26px 20px 18px;
   border-radius: 24px;
   background:
     radial-gradient(120% 60% at 30% 0%, rgba(80, 160, 170, 0.18), transparent 70%),
     rgba(5, 24, 33, 0.97);
   text-align: center;
 }
-.words-intro {
-  margin: 6px 8px 16px;
-  color: var(--ink-soft);
-  font: 400 0.9rem/1.45 var(--font-ui);
-  text-wrap: balance;
+.learn-item {
+  padding: 18px 0 20px;
 }
-.words-modal-app .words-group {
-  padding: 14px 12px 16px;
-  border: 1px solid var(--glass-edge);
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.03);
+.learn-item + .learn-item {
+  border-top: 1px solid var(--glass-edge);
 }
-.words-modal-app .words-group + .words-group {
-  margin-top: 12px;
+.learn-word {
+  margin: 0;
+  color: var(--glow);
+  font: 500 2.1rem/1.5 var(--font-ar);
 }
-.words-modal-app .words-sentence {
-  margin: 0 0 4px;
-  font-size: 1.3rem;
-  line-height: 1.9;
-}
-.words-hard {
-  padding: 0.05em 0.22em;
-  border-radius: 7px;
-  background: rgba(127, 214, 214, 0.18);
-  box-shadow: inset 0 -2px 0 rgba(127, 214, 214, 0.7);
-  color: #fff;
-}
-.words-translation {
+.learn-meaning {
   margin: 0 0 14px;
+  color: var(--ink);
+  font: 400 1.05rem/1.4 var(--font-ui);
+}
+.learn-sentence {
+  margin: 0 0 4px;
+  color: var(--ink);
+  font: 400 1.25rem/1.8 var(--font-ar);
+}
+.learn-mark {
+  background: none;
+  color: var(--glow);
+  text-decoration: underline;
+  text-decoration-color: rgba(127, 214, 214, 0.6);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.45em;
+}
+.learn-translation {
+  margin: 0;
   color: var(--ink-soft);
   font: italic 400 1rem/1.45 var(--font-en);
   text-wrap: balance;
 }
-.words-modal-app .words-list {
-  gap: 12px;
-}
-.words-modal-app .words-item {
-  justify-items: center;
-}
-.words-modal-app .words-item dt {
-  color: var(--glow);
-  font-size: 1.4rem;
-  text-align: center;
-}
-.words-modal-app .words-item dd {
-  color: var(--ink);
-  text-align: center;
+.learn-source {
+  margin: 4px 0 0;
+  color: var(--ink-faint, var(--ink-soft));
+  font: 400 0.78rem/1.4 var(--font-ui);
+  opacity: 0.75;
 }
 .words-modal-app .modal-actions {
   justify-content: center;

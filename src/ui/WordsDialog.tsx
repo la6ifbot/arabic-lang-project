@@ -24,9 +24,10 @@ const mixed = (text: string) =>
  * grouped under the sentence they come from. The meanings follow Hans Wehr's dictionary, or Lane's
  * Lexicon for older, classical words (named on each line).
  *
- * In the iPhone app (Lativ, 8 Dec 2026) it is “Words to learn” instead: one easy, everyday word from
- * each sentence (src/lib/learnWords.ts), so learning feels easier rather than harder. It is a centred
- * box that says what it lists, and each sentence has its word marked and its English translation.
+ * In the iPhone app (Lativ, 8–9 Dec 2026) it is “Words to learn” instead: one easy, everyday word from
+ * each sentence (src/lib/learnWords.ts), so learning feels easier rather than harder. In a centred box,
+ * each sentence's word comes first with its meaning, then the sentence with the word marked, then
+ * its translation; the dictionary is named once at the end.
  */
 export default function WordsDialog() {
   const slug = useDialogs((s) => s.words)!;
@@ -54,43 +55,54 @@ export default function WordsDialog() {
       <h2 id={titleId} className="modal-title">
         {app ? 'Words to learn' : 'Hard words'}
       </h2>
-      {app && <p className="words-intro">One everyday word from each sentence, to learn as you go.</p>}
-      <div className="modal-body" data-testid="words-dialog">
-        {groups.map(({ ex, items }, i) => (
-          <section key={i} className="words-group">
-            <p className="words-sentence" lang="ar" dir="rtl">
-              {app
-                ? markHardWords(
-                    ex.ar,
-                    items.map((g) => g.w),
-                  ).map((part, k) =>
-                    part.hard ? (
-                      <mark key={k} className="words-hard">
-                        {part.text}
-                      </mark>
-                    ) : (
-                      part.text
-                    ),
-                  )
-                : ex.ar}
-            </p>
-            {app && ex.en && <p className="words-translation">{ex.en}</p>}
-            <dl className="words-list">
-              {items.map((g) => (
-                <div key={g.w} className="words-item">
-                  <dt lang="ar" dir="rtl">
-                    {g.ar}
-                  </dt>
-                  <dd>
-                    {mixed(g.en)}
-                    <span className="words-src"> · {g.src}</span>
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-        ))}
-      </div>
+      {app ? (
+        <div className="modal-body" data-testid="words-dialog">
+          {groups.map(({ ex, items }, i) => (
+            <section key={i} className="learn-item">
+              <p className="learn-word" lang="ar" dir="rtl">
+                {items[0].ar}
+              </p>
+              <p className="learn-meaning">{mixed(items[0].en)}</p>
+              <p className="learn-sentence" lang="ar" dir="rtl">
+                {markHardWords(ex.ar, [items[0].w]).map((part, k) =>
+                  part.hard ? (
+                    <mark key={k} className="learn-mark">
+                      {part.text}
+                    </mark>
+                  ) : (
+                    part.text
+                  ),
+                )}
+              </p>
+              {ex.en && <p className="learn-translation">{ex.en}</p>}
+            </section>
+          ))}
+          <p className="learn-source">Meanings from Hans Wehr’s dictionary</p>
+        </div>
+      ) : (
+        <div className="modal-body" data-testid="words-dialog">
+          {groups.map(({ ex, items }, i) => (
+            <section key={i} className="words-group">
+              <p className="words-sentence" lang="ar" dir="rtl">
+                {ex.ar}
+              </p>
+              <dl className="words-list">
+                {items.map((g) => (
+                  <div key={g.w} className="words-item">
+                    <dt lang="ar" dir="rtl">
+                      {g.ar}
+                    </dt>
+                    <dd>
+                      {mixed(g.en)}
+                      <span className="words-src"> · {g.src}</span>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          ))}
+        </div>
+      )}
       <div className="modal-actions">
         <button type="button" className="btn btn-primary" onClick={closeWords} data-autofocus>
           Back to the card
