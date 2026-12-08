@@ -1604,6 +1604,18 @@ a.acct-item {
 .turnstile > div:empty {
   display: none;
 }
+/* In the iPhone app the check runs in a frame from durar.space (src/lib/turnstile.ts): it takes no
+   room while it works quietly, and opens only when Cloudflare wants a click. */
+.turnstile-frame {
+  display: block;
+  width: min(320px, 100%);
+  height: 0;
+  border: 0;
+  background: transparent;
+}
+.turnstile-frame.open {
+  height: 72px;
+}
 .form-error {
   padding: 10px 12px;
   border-radius: 12px;

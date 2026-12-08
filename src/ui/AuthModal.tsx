@@ -14,6 +14,7 @@ import {
 import { returnUrl } from '../account/urlState';
 import { emailSignupEnabled } from '../lib/flags';
 import { TURNSTILE_MESSAGE, TurnstileError, useTurnstile } from '../lib/turnstile';
+import { isNativeApp } from '../lib/nativeApp';
 import { linkHandler } from '../lib/router';
 import { WORD_BY_SLUG } from '../lib/words';
 import { focusFirst, Modal } from './Modal';
@@ -130,6 +131,9 @@ export default function AuthModal() {
 
   const word = dialog.reasonSlug ? WORD_BY_SLUG.get(dialog.reasonSlug) : undefined;
   const showGoogle = mode === 'signin' || mode === 'signup';
+  // The iPhone app signs in with email only for now (docs/IOS-APP.md): Google refuses sign-in inside
+  // an app's web view, and an app offering Google must offer Sign in with Apple too.
+  const app = isNativeApp();
   const hasForm = mode === 'signin' || mode === 'signup' || mode === 'forgot' || mode === 'reset';
   const submitLabel = { signin: 'Sign in', signup: 'Create account', forgot: 'Send reset link', reset: 'Save new password' }[
     mode as 'signin'
@@ -170,7 +174,7 @@ export default function AuthModal() {
           <>
             <p className="modal-text">
               We sent a confirmation link to <strong>{dialog.email}</strong>. Open it to finish creating your account
-              {word ? ', and we’ll keep your pearl waiting.' : '.'}
+              {app ? ', then come back here and sign in.' : word ? ', and we’ll keep your pearl waiting.' : '.'}
             </p>
             {turnstileBox}
             <div className="modal-actions">
@@ -188,6 +192,7 @@ export default function AuthModal() {
           <>
             <p className="modal-text">
               If there’s an account for <strong>{dialog.email}</strong>, a link to choose a new password is on its way.
+              {app && ' It opens durar.space; once you’ve saved the new password, come back here and sign in.'}
             </p>
             <div className="modal-actions">
               <button type="button" className="btn btn-primary" onClick={() => setAuthMode('signin')} data-autofocus>
@@ -233,7 +238,7 @@ export default function AuthModal() {
           </>
         )}
 
-        {showGoogle && (
+        {showGoogle && !app && (
           <>
             <button
               type="button"
@@ -319,20 +324,30 @@ export default function AuthModal() {
                 <p>{error}</p>
                 {errorCode === 'email_unavailable' && (
                   <div className="form-error-help">
-                    <p>
-                      {mode === 'forgot'
-                        ? 'If you signed up with Google, just continue with Google.'
-                        : 'You can continue with Google instead.'}
-                      {CONTACT && (
-                        <>
-                          {' '}
-                          Otherwise write to <a href={`mailto:${CONTACT}`}>{CONTACT}</a> and we’ll help.
-                        </>
-                      )}
-                    </p>
-                    <button type="button" className="btn btn-google" onClick={() => run(() => auth.google(returnUrl('oauth')))} disabled={busy}>
-                      Continue with Google
-                    </button>
+                    {app ? (
+                      CONTACT && (
+                        <p>
+                          Write to <a href={`mailto:${CONTACT}`}>{CONTACT}</a> and we’ll help.
+                        </p>
+                      )
+                    ) : (
+                      <>
+                        <p>
+                          {mode === 'forgot'
+                            ? 'If you signed up with Google, just continue with Google.'
+                            : 'You can continue with Google instead.'}
+                          {CONTACT && (
+                            <>
+                              {' '}
+                              Otherwise write to <a href={`mailto:${CONTACT}`}>{CONTACT}</a> and we’ll help.
+                            </>
+                          )}
+                        </p>
+                        <button type="button" className="btn btn-google" onClick={() => run(() => auth.google(returnUrl('oauth')))} disabled={busy}>
+                          Continue with Google
+                        </button>
+                      </>
+                    )}
                   </div>
                 )}
                 {errorCode === 'email_not_confirmed' && (

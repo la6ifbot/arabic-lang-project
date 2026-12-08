@@ -1,5 +1,7 @@
 import { accountsMode } from '../account/backend';
 import { MOCK_EMAIL_KEY } from '../account/storageKeys';
+import { DEFAULT_ORIGIN } from '../../shared/site';
+import { isNativeApp } from './nativeApp';
 
 /** Client for the Pearl of the Day email endpoints (/api/*). */
 export type SubscribeResult = 'check_inbox' | 'confirmed';
@@ -31,10 +33,13 @@ function mockStore(update?: (m: Record<string, string>) => void) {
   return m;
 }
 
+/** The iPhone app has no /api of its own: it asks durar.space, which lets the app in (server/cors.ts). */
+const apiBase = () => (isNativeApp() ? DEFAULT_ORIGIN : '');
+
 async function post(path: string, body: unknown, headers: Record<string, string> = {}) {
   let res: Response;
   try {
-    res = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) });
+    res = await fetch(apiBase() + path, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) });
   } catch {
     throw new EmailApiError('network');
   }

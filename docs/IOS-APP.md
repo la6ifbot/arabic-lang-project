@@ -142,3 +142,42 @@ From the third test (build 2612082245, 9 Dec 2026):
   line. No intro line and no boxes inside the box now: for each sentence the word comes first, large,
   with its meaning, then the sentence with the word underlined, then its English. Hans Wehr is named
   once, at the end (`WordsDialog.tsx`, the `.learn-*` styles).
+
+## Sign-in in the app (9 Dec 2026)
+
+Lativ: "add the login to the app". The app now signs in to the same accounts as durar.space, so saved
+words and progress follow the diver between the app and the website.
+
+- **Email and password only, for now.** Google refuses sign-in inside an app's web view (and the
+  page would leave the app for Safari and land on the website), and App Store rule 4.8 asks an app
+  that offers Google to offer Sign in with Apple too. Both can come later, with a native sign-in
+  sheet (`AuthModal.tsx` hides Google in the app).
+- **The robot check runs on a page from durar.space.** Cloudflare's Turnstile can't run at the app's
+  address (capacitor://localhost): it needs an http(s) page on the site key's hostnames, and
+  Cloudflare's advice for apps is to show a page from your own domain. So the app's forms frame
+  `https://durar.space/app-check` (`public/app-check/`), which runs the check and hands each token to
+  the app (`src/lib/turnstile.ts`, `frameApi`). Only the app may frame that page (`vercel.json`:
+  its own rule, `frame-ancestors capacitor://localhost`); every other page still refuses all frames.
+  **The website must be deployed with this first** (merging does it), or the app's check fails.
+- **Email links open the website.** The confirmation and new-password emails link to durar.space
+  (`returnUrl` in `src/account/urlState.ts`), which opens in Safari: the link confirms the email (or
+  sets the password) there, and the diver comes back to the app and signs in. The forms say so.
+  Opening those links in the app itself (Universal Links) is a later step.
+- **The Pearl of the Day switch** asks durar.space's `/api/subscribe` (`src/lib/emailApi.ts`), which
+  lets the app read its answers, and only the app (`server/cors.ts`).
+- **Deleting the account** (which Apple requires in apps with accounts) already works in the app: it
+  goes straight to Supabase.
+
+**Lativ's one-time step** (the website has these in Vercel; the iPhone build needs its own copy).
+They are public by design (they ship in the site's JavaScript), so they go in as *variables*:
+
+1. Vercel → the project → Settings → Environment Variables: open each of `VITE_SUPABASE_URL`,
+   `VITE_SUPABASE_ANON_KEY`, `VITE_TURNSTILE_SITE_KEY`, `VITE_DATA_REGION`, `VITE_CONTACT_EMAIL`
+   (Production) and copy its value.
+2. GitHub → the repository → Settings → Secrets and variables → Actions → **Variables** tab → New
+   repository variable: the same name, the copied value. Five times.
+3. The next TestFlight build has sign-in. Without them it is built with sign-in hidden, and the run
+   says so with a warning.
+
+**Before the App Store** (not needed for TestFlight): App Store Connect → the app → App Privacy must
+list the email address (linked to the user, for app functionality) and the saved words and progress.

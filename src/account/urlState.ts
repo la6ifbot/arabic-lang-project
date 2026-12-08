@@ -10,6 +10,8 @@
  * origin is enough to sign in there.
  */
 import type { AccountUser, EmailLinkResult, UrlNotice } from './types';
+import { DEFAULT_ORIGIN } from '../../shared/site';
+import { isNativeApp } from '../lib/nativeApp';
 
 export type AuthIntent = 'verify' | 'reset' | 'oauth';
 
@@ -83,9 +85,13 @@ export function cleanAuthUrl() {
   }
 }
 
-/** Where an auth email or OAuth provider should send the visitor back to. */
+/**
+ * Where an auth email or OAuth provider should send the visitor back to. From the iPhone app that is
+ * the website: the app's own address (capacitor://localhost) can't be opened from an email, so the
+ * link opens durar.space in Safari, and the visitor comes back to the app to sign in.
+ */
 export function returnUrl(intent: AuthIntent, path = window.location.pathname): string {
-  const url = new URL(path, window.location.origin);
+  const url = new URL(path, isNativeApp() ? DEFAULT_ORIGIN : window.location.origin);
   url.searchParams.set(AUTH_PARAM, intent);
   return url.toString();
 }
