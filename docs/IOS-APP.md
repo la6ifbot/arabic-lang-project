@@ -40,8 +40,9 @@ the phone itself. Decided 6 Dec 2026: **free first, Durar Plus later**: launch f
 
 - `.github/workflows/ios-testflight.yml` + `scripts/ios-testflight.sh`: builds the app, signs it with
   Lativ's Apple team (`YZNWYJ5DN3`) and uploads it to App Store Connect, where it shows up in TestFlight
-  5–30 minutes later. Start it by hand (Actions → **iOS TestFlight** → Run workflow); it also runs
-  when the app's own files change on main. Never for pull requests: it uses the API key.
+  5–30 minutes later. **By hand only, when Lativ says so** (Actions → **iOS TestFlight** → Run
+  workflow): since 8 Dec 2026 several fixes go into one build, rather than a build for every change.
+  Never for pull requests: it uses the API key.
 - Signing is automatic: Xcode gets the certificates and profiles from Apple with the App Store Connect
   API key ("GitHub builds", role Admin, which cloud signing needs). The key is in the repository's
   secrets `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID` and `APP_STORE_CONNECT_KEY` (the
@@ -91,3 +92,14 @@ Found on Lativ's iPhone in the first TestFlight build (7 Dec 2026). Each change 
   the card high around the word's centre, which cuts off the bottom of the word; in the app it uses the
   band the transliteration and word cover (`data-head-band`, src/scene/SaveAnchor.tsx). App only for
   now, by Lativ's choice (7 Dec 2026).
+
+From the second test (8 Dec 2026), app only too (`<html data-app>` for styles, set by `markApp()`):
+
+- **The letters panel keeps 16px clear of the screen's sides.** On phones dialogs are edge-to-edge
+  sheets, but this panel floats over the card; the letters' size allows for the narrower panel.
+- **The card text is drawn at the screen's full 3×.** At the website's 2× it looked blurred on the
+  iPhone, and the sharp 2D copy (`CrispText.tsx`) didn't show there (it does in Chrome; not yet known
+  why in Safari's engine). `Runtime.tsx` still lowers the resolution if the phone struggles.
+- **The Hard words window is a centred box** that says what it lists; each sentence has its hard words
+  marked (`src/lib/hardWords.ts`) in the colour of their entries below, and its English translation.
+  Next (Lativ, 8 Dec): it becomes **Words to learn**, one easy word from each sentence.

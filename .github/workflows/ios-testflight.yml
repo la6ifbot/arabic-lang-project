@@ -1,21 +1,14 @@
 name: iOS TestFlight
 
 # Builds the iPhone app, signs it with Lativ's Apple team and sends it to TestFlight, where it appears
-# in the TestFlight app on Lativ's iPhone 5–30 minutes later (docs/IOS-APP.md). Start it by hand:
-# Actions → iOS TestFlight → Run workflow. It also runs when the app's own files change on main.
+# in the TestFlight app on Lativ's iPhone 5–30 minutes later (docs/IOS-APP.md). By hand only:
+# Actions → iOS TestFlight → Run workflow. Lativ decides when (8 Dec 2026): several fixes go into one
+# build, rather than a build for every change.
 #
 # It uses the App Store Connect API key from the repository's secrets, so it never runs for pull
-# requests: only for pushes to main and by hand, which only the repository's collaborators can do.
+# requests: only by hand, which only the repository's collaborators can do.
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'ios/**'
-      - 'capacitor.config.ts'
-      - 'scripts/ios-testflight.sh'
-      - 'scripts/ios-testflight-status.mjs'
-      - '.github/workflows/ios-testflight.yml'
 
 # One upload at a time; a newer one waits rather than cancelling one already talking to Apple.
 concurrency:

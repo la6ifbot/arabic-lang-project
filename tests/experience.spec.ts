@@ -344,6 +344,23 @@ test.describe('fallbacks & accessibility', () => {
     await expect(dialog).toBeHidden();
     await page.keyboard.press('w');
     await expect(dialog).toBeVisible();
+    // The website marks nothing in the sentence (the iPhone app does, below).
+    await expect(dialog.locator('mark')).toHaveCount(0);
+  });
+
+  test('in the iPhone app it marks the hard word in its sentence and adds the translation', async ({ browser }) => {
+    const context = await browser.newContext();
+    // What Capacitor's bridge adds inside the iPhone app (src/lib/nativeApp.ts).
+    await context.addInitScript(() => Object.assign(window, { Capacitor: { isNativePlatform: () => true } }));
+    const page = await context.newPage();
+    await page.goto('/word/ghaws');
+    await waitForScene(page);
+    await page.getByTestId('words-button').click();
+    const dialog = page.getByRole('dialog', { name: 'Hard words' });
+    await expect(dialog).toContainText('The less common words in this card’s sentences');
+    await expect(dialog.locator('mark.words-hard').first()).toHaveText('مهنة');
+    await expect(dialog).toContainText('Diving for pearls was once the trade of the people of the Gulf.');
+    await context.close();
   });
 
   test('Previous (and Backspace) brings the last word back', async ({ page }) => {
