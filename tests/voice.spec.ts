@@ -140,7 +140,7 @@ test.describe('speaker buttons, text-only view', () => {
     // What Capacitor's bridge adds inside the iPhone app (src/lib/nativeApp.ts).
     await context.addInitScript(() => Object.assign(window, { Capacitor: { isNativePlatform: () => true } }));
     const page = await context.newPage();
-    await fakeAudio(page, { seconds: 0.5 });
+    await fakeAudio(page);
     // Whether each played clip had played before, and every rewind (a set of currentTime).
     await page.addInitScript(() => {
       const w = window as unknown as { __media: { fresh: boolean[]; seeks: number } };
@@ -167,16 +167,19 @@ test.describe('speaker buttons, text-only view', () => {
       await expect(word).toHaveAttribute('data-state', 'playing');
       await expect(word).toHaveAttribute('data-state', 'idle');
     }
-    // …then stopped halfway and played again.
+    // …then cut off by the sentence's speaker, and played again. (On a slow machine the word may have
+    // ended just before the cut: either way, its next press must play a fresh copy.)
     await word.click();
     await expect(word).toHaveAttribute('data-state', 'playing');
-    await word.click();
-    await expect(word).toHaveAttribute('data-state', 'idle');
+    const sentence = textCard(page).getByTestId('speak-sentence').first();
+    await sentence.click();
+    await expect(sentence).toHaveAttribute('data-state', 'playing');
     await word.click();
     await expect(word).toHaveAttribute('data-state', 'playing');
-    expect((await played(page)).map((p) => p.src)).toEqual(Array(4).fill(`https://img.durar.space/${AUDIO.word}`));
+    const w = `https://img.durar.space/${AUDIO.word}`;
+    expect((await played(page)).map((p) => p.src)).toEqual([w, w, w, `https://img.durar.space/${AUDIO.examples[0]}`, w]);
     const media = await page.evaluate(() => (window as unknown as { __media: { fresh: boolean[]; seeks: number } }).__media);
-    expect(media).toEqual({ fresh: [true, true, true, true], seeks: 0 });
+    expect(media).toEqual({ fresh: [true, true, true, true, true], seeks: 0 });
     await context.close();
   });
 
