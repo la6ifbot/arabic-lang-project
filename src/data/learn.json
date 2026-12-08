@@ -139,7 +139,7 @@
   "qubbah": [{"ex": 0, "w": "الشمس", "ar": "شَمْس", "en": "sun", "src": "Hans Wehr"}],
   "mashrabiyyah": [{"ex": 0, "w": "الضوء", "ar": "ضَوْء", "en": "light", "src": "Hans Wehr"}],
   "ud": [{"ex": 0, "w": "بدخان", "ar": "دُخَان", "en": "smoke", "src": "Hans Wehr"}, {"ex": 1, "w": "حزينا", "ar": "حَزِين", "en": "sad", "src": "Hans Wehr"}],
-  "jabr": [{"ex": 0, "w": "كتابا", "ar": "كِتَاب", "en": "book", "src": "Hans Wehr"}],
+  "jabr": [{"ex": 0, "w": "يحتاج", "ar": "اِحْتَاجَ", "en": "to need (إلى: something)", "src": "Hans Wehr"}, {"ex": 1, "w": "كتابا", "ar": "كِتَاب", "en": "book", "src": "Hans Wehr"}],
   "kimiya": [{"ex": 0, "w": "أختي", "ar": "أُخْت", "en": "sister", "src": "Hans Wehr"}],
   "kuhl": [{"ex": 0, "w": "الأسود", "ar": "أَسْوَد", "en": "black", "src": "Hans Wehr"}],
   "qahwah": [{"ex": 0, "w": "التمر", "ar": "تَمْر", "en": "dates (the fruit)", "src": "Hans Wehr"}],

@@ -92,7 +92,7 @@
   "nafurah": [{"ex": 0, "w": "تتوسط", "ar": "تَوَسَّطَ", "en": "to be in the middle of", "src": "Hans Wehr"}, {"ex": 0, "w": "فناء", "ar": "فِنَاء", "en": "courtyard", "src": "Hans Wehr"}],
   "mashrabiyyah": [{"ex": 0, "w": "يتسلل", "ar": "تَسَلَّلَ", "en": "to slip in, creep in", "src": "Hans Wehr"}],
   "ud": [{"ex": 0, "w": "تعطر", "ar": "تَعَطَّرَ", "en": "to be perfumed", "src": "Hans Wehr"}, {"ex": 0, "w": "بدخان", "ar": "دُخَان", "en": "smoke", "src": "Hans Wehr"}, {"ex": 1, "w": "عزف", "ar": "عَزَفَ", "en": "to play (an instrument)", "src": "Hans Wehr"}, {"ex": 1, "w": "لحنا", "ar": "لَحْن", "en": "melody, tune", "src": "Hans Wehr"}],
-  "jabr": [{"ex": 0, "w": "ألف", "ar": "أَلَّفَ", "en": "to write, compose (a book)", "src": "Hans Wehr"}],
+  "jabr": [{"ex": 0, "w": "العظم", "ar": "عَظْم", "en": "bone", "src": "Hans Wehr"}, {"ex": 0, "w": "المكسور", "ar": "مَكْسُور", "en": "broken", "src": "Hans Wehr"}, {"ex": 1, "w": "ألف", "ar": "أَلَّفَ", "en": "to write, compose (a book)", "src": "Hans Wehr"}],
   "qahwah": [{"ex": 0, "w": "المضيف", "ar": "مُضِيف", "en": "host", "src": "Hans Wehr"}],
   "qutn": [{"ex": 0, "w": "الخالص", "ar": "خَالِص", "en": "pure, unmixed", "src": "Hans Wehr"}],
   "makhzan": [{"ex": 0, "w": "بأكياس", "ar": "أَكْيَاس", "en": "sacks, bags (plural of كِيس)", "src": "Hans Wehr"}, {"ex": 0, "w": "القمح", "ar": "قَمْح", "en": "wheat", "src": "Hans Wehr"}],
