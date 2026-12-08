@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { IMAGE_ORIGIN } from '../../shared/site';
 import { audioOf } from './audioKeys';
+import { isNativeApp } from './nativeApp';
 
 /**
  * Lives in the voice chunk (src/ui/Voice.tsx), which loads while the browser is idle (./voiceLoader).
@@ -48,6 +49,15 @@ export function setSlow(slow: boolean) {
 
 export const audioUrl = (key: string) => `${IMAGE_ORIGIN}/${key}`;
 
+/**
+ * In the iPhone app a clip that has played is never rewound. On Lativ's iPhone (9 Dec 2026) pressing a
+ * speaker again sometimes made the voice lag: Safari's engine can hitch when a sound is rewound and
+ * played again. So once a clip ends or is stopped, a fresh copy of it starts loading from the
+ * browser's cache (the files are cached for a year), and the next press plays that copy from the
+ * start, with no seek. The website still rewinds.
+ */
+const app = isNativeApp();
+
 /** A few recent files stay loaded, so going back to a card plays at once. */
 const cache = new Map<string, HTMLAudioElement>();
 const CACHE_SIZE = 8;
@@ -69,16 +79,27 @@ function element(key: string): HTMLAudioElement {
   return a;
 }
 
+/** Swaps a clip that has played for a fresh copy (app only, see `app`), and frees the old player. */
+function renew(key: string, old: HTMLAudioElement) {
+  old.onplaying = old.onended = old.onerror = null;
+  if (cache.get(key) === old) cache.delete(key);
+  old.removeAttribute('src');
+  old.load();
+  element(key);
+}
+
 const duck = (playing: boolean) => window.dispatchEvent(new CustomEvent('durar:voice', { detail: { playing } }));
 
 export function stop() {
   const a = current;
   if (!a) return;
+  const { key } = useVoice.getState();
   current = null;
   a.onplaying = a.onended = a.onerror = null;
   a.pause();
   duck(false);
   useVoice.setState({ phase: 'idle', key: null });
+  if (app && key) renew(key, a);
 }
 
 /**
@@ -89,7 +110,11 @@ export function play(key: string, what: string) {
   const s = useVoice.getState();
   if (s.key === key && (s.phase === 'playing' || s.phase === 'loading')) return stop();
   stop();
-  const a = element(key);
+  let a = element(key);
+  if (app && a.played.length) {
+    renew(key, a);
+    a = element(key);
+  }
   current = a;
   useVoice.setState({ key, phase: 'loading', played: true });
   const failed = () => {
@@ -110,11 +135,14 @@ export function play(key: string, what: string) {
     current = null;
     duck(false);
     useVoice.setState({ key: null, phase: 'idle' });
+    if (app) renew(key, a);
   };
   a.onerror = failed;
   a.preservesPitch = true;
-  a.defaultPlaybackRate = a.playbackRate = s.slow ? SLOW_RATE : 1;
-  a.currentTime = 0;
+  const rate = s.slow ? SLOW_RATE : 1;
+  // Only when it changes: on an iPhone setting the speed can make a short break in the sound.
+  if (!app || a.playbackRate !== rate) a.defaultPlaybackRate = a.playbackRate = rate;
+  if (!app) a.currentTime = 0;
   say(`Playing ${what}${s.slow ? ', slowly' : ''}`);
   a.play().catch(failed);
 }

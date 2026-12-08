@@ -141,4 +141,9 @@ From the third test (build 2612082245, 9 Dec 2026):
 - **A plainer Words to learn window.** Lativ found the first one bad, with its "One everyday word…"
   line. No intro line and no boxes inside the box now: for each sentence the word comes first, large,
   with its meaning, then the sentence with the word underlined, then its English. Hans Wehr is named
-  once, at the end (`WordsDialog.tsx`, the `.learn-*` styles).
+  once, at the end (`WordsDialog.tsx`, the `.learn-*` styles). The tour and the "?" help no longer say "everyday" either.
+- **Pressing a speaker again plays smoothly.** On Lativ's iPhone the voice sometimes lagged on a
+  repeat press: the app rewound the clip it had just played, and Safari's engine can hitch when a sound
+  is rewound and played again. In the app a clip is never rewound: once it ends or is stopped, a fresh
+  copy starts loading from the browser's cache, and the next press plays that copy from the start. The
+  speed is set only when it changes (`src/lib/voice.ts`; the website still rewinds).
