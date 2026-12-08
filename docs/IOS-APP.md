@@ -103,3 +103,17 @@ From the second test (8 Dec 2026), app only too (`<html data-app>` for styles, s
 - **The Hard words window is a centred box** that says what it lists; each sentence has its hard words
   marked (`src/lib/hardWords.ts`) in the colour of their entries below, and its English translation.
   Next (Lativ, 8 Dec): it becomes **Words to learn**, one easy word from each sentence.
+- **Swiping can't get stuck.** On Lativ's iPhone swiping once stopped for good (buttons still worked):
+  the page had seen a finger land but never lift, so every new touch counted as the second finger of a
+  pinch. The app forgets the fingers on record when a touch lands with no other finger down, and when
+  it is left (`src/scene/useSwipeInput.ts`).
+
+Made to feel built for the iPhone (Lativ, 8 Dec 2026: "optimise it more"):
+
+- **Haptics** (`src/lib/haptics.ts`, the official `@capacitor/haptics` plugin): a light tap when a
+  card turns, a success tap for "I know it". The plugin's code loads only in the app.
+- **Portrait only** on iPhone (Info.plist); the website still turns with the phone.
+- **Always dark** (`UIUserInterfaceStyle` Dark in Info.plist, like the site): the clock and battery stay
+  white, and the keyboard and share sheet are dark, even when the phone is in light mode.
+- **No web-page long-press behaviour**: a held finger selects no text and opens no copy menu or link
+  preview (`:root[data-app]` in styles.css, `allowsLinkPreview: false`). The search box still types.
