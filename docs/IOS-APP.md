@@ -127,3 +127,10 @@ Made to feel built for the iPhone (Lativ, 8 Dec 2026: "optimise it more"):
   white, and the keyboard and share sheet are dark, even when the phone is in light mode.
 - **No web-page long-press behaviour**: a held finger selects no text and opens no copy menu or link
   preview (`:root[data-app]` in styles.css, `allowsLinkPreview: false`). The search box still types.
+
+From the third test (build 2612082245, 9 Dec 2026):
+
+- **The line under the headword keeps clear of the word, with no pearl.** On هَجِير it sat right under
+  the kasra and yāʾ, and its small pearl looked like a letter's dot, which a learner could read as part
+  of the word. In the app the line starts below the headword's lowest mark (measured with
+  `actualBoundingBoxDescent`, `src/lib/cardTexture.ts`) and has no pearl.
