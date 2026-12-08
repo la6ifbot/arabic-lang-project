@@ -1,20 +1,27 @@
 import { useGlosses } from '../lib/fullWord';
+import { useLearnWords } from '../lib/learnWords';
+import { isNativeApp } from '../lib/nativeApp';
 import { WORD_BY_SLUG } from '../lib/words';
 import { openWords } from '../state/dialogs';
 
-/** “Words”: short meanings for the harder words in the card's sentences (only on cards that have some). */
+/**
+ * “Hard words”: short meanings for the harder words in the card's sentences (only on cards that have
+ * some). In the iPhone app, “Words to learn”: one easy word from each sentence (src/lib/learnWords.ts).
+ */
 export function WordsButton({ slug }: { slug: string }) {
   const word = WORD_BY_SLUG.get(slug);
+  const app = isNativeApp();
   const glosses = useGlosses(slug);
-  if (!word || !glosses.length) return null;
+  const learn = useLearnWords(slug, app);
+  if (!word || !(app ? learn : glosses).length) return null;
   return (
     <button
       type="button"
       className="anatomy-btn words-btn"
-      aria-label="Hard words in the sentence"
+      aria-label={app ? 'Words to learn from the sentence' : 'Hard words in the sentence'}
       aria-haspopup="dialog"
       aria-keyshortcuts="W"
-      title="Hard words (W)"
+      title={app ? 'Words to learn (W)' : 'Hard words (W)'}
       onClick={() => openWords(slug)}
       data-testid="words-button"
     >
@@ -25,7 +32,7 @@ export function WordsButton({ slug }: { slug: string }) {
       </svg>
       {/* Written on screen (Phase 0.9, decision 10): a tester looked for this without seeing the icon. */}
       <span className="words-label" aria-hidden="true">
-        Hard words
+        {app ? 'Words to learn' : 'Hard words'}
       </span>
     </button>
   );

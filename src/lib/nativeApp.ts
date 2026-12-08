@@ -17,3 +17,8 @@ export function lockAppZoom(doc: Document = document): void {
   const meta = doc.querySelector<HTMLMetaElement>('meta[name="viewport"]');
   if (meta && !meta.content.includes('user-scalable')) meta.content += ', maximum-scale=1, user-scalable=no';
 }
+
+/** Marks the page as the app (`<html data-app>`), for styles that apply inside the app only. */
+export function markApp(doc: Document = document): void {
+  doc.documentElement.dataset.app = '';
+}

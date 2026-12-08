@@ -28,6 +28,20 @@ test('touch swipe works on a phone and nothing scrolls', async ({ page }) => {
   await expect(page.getByRole('combobox')).toBeVisible();
 });
 
+test('in the iPhone app a finger whose lift never arrived doesn’t stop swiping', async ({ page }) => {
+  // What Capacitor's bridge adds inside the iPhone app (src/lib/nativeApp.ts).
+  await page.addInitScript(() => Object.assign(window, { Capacitor: { isNativePlatform: () => true } }));
+  await page.goto('/');
+  await waitForScene(page);
+  // A finger the page saw land but never saw lift: on Lativ's iPhone (8 Dec 2026) swiping then
+  // stopped for good, while the buttons still worked.
+  await page.getByTestId('scene').dispatchEvent('pointerdown', { pointerId: 77, pointerType: 'touch', isPrimary: true, button: 0 });
+  const { width, height } = page.viewportSize()!;
+  const start = await focusedSlug(page);
+  await touchSwipe(page, width * 0.25, width * 0.9, height / 2);
+  await expect(focused(page)).not.toHaveAttribute('data-slug', start);
+});
+
 test.describe('mobile save', () => {
   test('tap the pearl to save on a phone', async ({ page }) => {
     await page.addInitScript(() => {

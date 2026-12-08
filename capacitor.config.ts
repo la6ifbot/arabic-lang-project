@@ -17,6 +17,8 @@ const config: CapacitorConfig = {
     // The page itself never scrolls or bounces, like an app screen (lists inside it still scroll).
     // In the first TestFlight build it could be left zoomed and shifted (src/lib/nativeApp.ts).
     scrollEnabled: false,
+    // A held finger on a link opens no preview of the page (8 Dec 2026: no web-page behaviour).
+    allowsLinkPreview: false,
   },
 };
 

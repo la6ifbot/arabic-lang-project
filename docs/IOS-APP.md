@@ -40,8 +40,9 @@ the phone itself. Decided 6 Dec 2026: **free first, Durar Plus later**: launch f
 
 - `.github/workflows/ios-testflight.yml` + `scripts/ios-testflight.sh`: builds the app, signs it with
   Lativ's Apple team (`YZNWYJ5DN3`) and uploads it to App Store Connect, where it shows up in TestFlight
-  5–30 minutes later. Start it by hand (Actions → **iOS TestFlight** → Run workflow); it also runs
-  when the app's own files change on main. Never for pull requests: it uses the API key.
+  5–30 minutes later. **By hand only, when Lativ says so** (Actions → **iOS TestFlight** → Run
+  workflow): since 8 Dec 2026 several fixes go into one build, rather than a build for every change.
+  Never for pull requests: it uses the API key.
 - Signing is automatic: Xcode gets the certificates and profiles from Apple with the App Store Connect
   API key ("GitHub builds", role Admin, which cloud signing needs). The key is in the repository's
   secrets `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID` and `APP_STORE_CONNECT_KEY` (the
@@ -91,3 +92,38 @@ Found on Lativ's iPhone in the first TestFlight build (7 Dec 2026). Each change 
   the card high around the word's centre, which cuts off the bottom of the word; in the app it uses the
   band the transliteration and word cover (`data-head-band`, src/scene/SaveAnchor.tsx). App only for
   now, by Lativ's choice (7 Dec 2026).
+
+From the second test (8 Dec 2026), app only too (`<html data-app>` for styles, set by `markApp()`):
+
+- **The letters panel keeps 16px clear of the screen's sides.** On phones dialogs are edge-to-edge
+  sheets, but this panel floats over the card; the letters' size allows for the narrower panel.
+- **The card text is drawn at the screen's full 3×.** At the website's 2× it looked blurred on the
+  iPhone, and the sharp 2D copy (`CrispText.tsx`) didn't show there (it does in Chrome; not yet known
+  why in Safari's engine). `Runtime.tsx` still lowers the resolution if the phone struggles.
+- **Words to learn instead of Hard words** (Lativ: "I want the user to feel it's easier to learn, not
+  harder"). The book under the card gives one everyday word from each sentence
+  (`src/data/learn.json`, all 593 sentences), in a centred box: the sentence with the word marked
+  (`src/lib/hardWords.ts`), its English translation, then the word's dictionary form and meaning.
+  The website keeps Hard words (`glosses.json`); the app's list loads only in the app.
+  How the words were picked, so new words follow the same rules:
+  1. An everyday word a learner meets often (house, water, day, big, to write), never the card's own
+     word or one from its root, and never a name.
+  2. A noun, verb or adjective where the sentence has one; a little word (I, we, after, then) only when
+     it has nothing else easy.
+  3. `w` as the sentence writes it, `ar` the dictionary form with its vowels (a verb's past "he"
+     form, a noun's singular), `en` short, as Hans Wehr gives it; a plural is named in brackets.
+  4. Repeats across cards are fine: seeing a word again is how it sticks.
+- **Swiping can't get stuck.** On Lativ's iPhone swiping once stopped for good (buttons still worked):
+  the page had seen a finger land but never lift, so every new touch counted as the second finger of a
+  pinch. The app forgets the fingers on record when a touch lands with no other finger down, and when
+  it is left (`src/scene/useSwipeInput.ts`).
+
+Made to feel built for the iPhone (Lativ, 8 Dec 2026: "optimise it more"):
+
+- **Haptics** (`src/lib/haptics.ts`, the official `@capacitor/haptics` plugin): a light tap when a
+  card turns, a success tap for "I know it". The plugin's code loads only in the app.
+- **Portrait only** on iPhone (Info.plist); the website still turns with the phone.
+- **Always dark** (`UIUserInterfaceStyle` Dark in Info.plist, like the site): the clock and battery stay
+  white, and the keyboard and share sheet are dark, even when the phone is in light mode.
+- **No web-page long-press behaviour**: a held finger selects no text and opens no copy menu or link
+  preview (`:root[data-app]` in styles.css, `allowsLinkPreview: false`). The search box still types.

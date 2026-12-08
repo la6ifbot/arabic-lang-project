@@ -4,6 +4,7 @@ import { HELP_SEEN_KEY } from '../account/storageKeys';
 import { hasAuthCallback } from '../account/urlState';
 import { emailSignupEnabled } from '../lib/flags';
 import { offersFullscreen } from '../lib/fullscreen';
+import { isNativeApp } from '../lib/nativeApp';
 import { landingTopic, slugFromLocation } from '../lib/router';
 import { useVoiceModule } from '../lib/voiceLoader';
 import { openAbout, openSubscribe } from '../state/dialogs';
@@ -119,10 +120,17 @@ export function HelpBox({ ready = false, textToggle = false }: { ready?: boolean
           <li>
             Words you don’t mark simply come back on their own schedule.
           </li>
-          <li>
-            <span className="help-key">Hard words</span> in a sentence: the book under the card
-            <span className="help-kbd"> or press W</span> gives their meanings.
-          </li>
+          {isNativeApp() ? (
+            <li>
+              <span className="help-key">Words to learn</span>: the book under the card gives one everyday word from
+              each sentence, with its meaning.
+            </li>
+          ) : (
+            <li>
+              <span className="help-key">Hard words</span> in a sentence: the book under the card
+              <span className="help-kbd"> or press W</span> gives their meanings.
+            </li>
+          )}
           <li>
             <span className="help-key">Tap a pearl</span> in the background to bring it forward.
           </li>

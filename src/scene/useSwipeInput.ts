@@ -10,6 +10,7 @@ import {
   type DragMode,
   type SwipeAction,
 } from '../lib/swipeGesture';
+import { isNativeApp } from '../lib/nativeApp';
 import { gesture, MIN_ZOOM, setZoom, useDurar } from '../state/store';
 
 const isTyping = (el: EventTarget | null) =>
@@ -69,8 +70,26 @@ export function useSwipeInput(target: React.RefObject<HTMLElement | null>, onFir
     /** Rubber-band slightly past the commit point, for weight. */
     const band = (d: number, lim: number) => (Math.abs(d) > lim ? Math.sign(d) * (lim + (Math.abs(d) - lim) * 0.35) : d);
 
+    // In the iPhone app a finger's lift can go missing (Lativ, 8 Dec 2026): the page then still counted
+    // a finger on the card, every new touch became the second finger of a pinch, and swiping stopped
+    // while the buttons still worked. So the app forgets the fingers on record when it is left, and
+    // when a touch lands with no other finger down (the primary one), since any still on record are
+    // stale. App only for now, by Lativ's choice; the website keeps its code.
+    const app = isNativeApp();
+    const forgetFingers = () => {
+      fingers.clear();
+      pinch = null;
+      gesture.pinching = false;
+      pointerId = null;
+      resetDrag();
+    };
+    const hidden = () => {
+      if (document.visibilityState === 'hidden') forgetFingers();
+    };
+
     const down = (e: PointerEvent) => {
       if (e.button !== 0) return;
+      if (app && e.isPrimary && (fingers.size || pointerId !== null || pinch)) forgetFingers();
       // Controls on or over the card (e.g. Save) are taps, not the start of a swipe.
       if (e.target instanceof Element && e.target.closest('button, a, input, [role="menu"]')) return;
       if (e.pointerType === 'touch') fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -232,6 +251,7 @@ export function useSwipeInput(target: React.RefObject<HTMLElement | null>, onFir
     };
 
     el.addEventListener('pointerdown', down);
+    if (app) document.addEventListener('visibilitychange', hidden);
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
     window.addEventListener('pointercancel', cancel);
@@ -246,6 +266,7 @@ export function useSwipeInput(target: React.RefObject<HTMLElement | null>, onFir
       el.removeEventListener('gesturechange', gchange);
       gesture.pinching = false;
       el.removeEventListener('pointerdown', down);
+      document.removeEventListener('visibilitychange', hidden);
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
       window.removeEventListener('pointercancel', cancel);
