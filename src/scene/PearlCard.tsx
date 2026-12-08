@@ -22,6 +22,8 @@ const SURFACE_HOLD = 550;
 const SURFACE_END = 3600;
 /** Next / previous: the turned-away card glides aside (the way it was swiped), then back into the water. */
 const TURN_HOLD = 900;
+/** How long a card Next sent to the back of the queue stays drawn: its glide aside, then its fade. */
+export const LEAVE_MS = TURN_HOLD + 1500;
 /** “I know it”: the card rises and catches the light for this long, then sinks into the deep. */
 const RISE_MS = 700;
 
@@ -45,16 +47,21 @@ interface Sim {
 
 interface Props {
   slug: string;
-  /** Position in the rotation queue; 0 = focused, -1 = departing (sinking away), -2 = drifting. */
+  /** Position in the rotation queue; 0 = focused, -1 = departing (sinking away, or turned away by Next), -2 = drifting. */
   index: number;
   departAt?: number;
   /** Drifting slot, for known words out of the rotation. */
   drift?: number;
+  /**
+   * Turned away by Next and gone to the back of the queue, out of the drawn cards (CardField.tsx, in
+   * the app): it glides aside like Previous's card, then fades instead of settling into a slot.
+   */
+  leaving?: { at: number; dir: 1 | -1 };
   layout: Layout;
   reducedMotion: boolean;
 }
 
-export function PearlCard({ slug, index, departAt, drift, layout, reducedMotion }: Props) {
+export function PearlCard({ slug, index, departAt, drift, leaving, layout, reducedMotion }: Props) {
   const word = fullWord(slug)!;
   const gl = useThree((s) => s.gl);
   const seed = useMemo(() => hashSeed(slug), [slug]);
@@ -78,6 +85,8 @@ export function PearlCard({ slug, index, departAt, drift, layout, reducedMotion 
   indexRef.current = index;
   const driftRef = useRef(drift);
   driftRef.current = drift;
+  const leavingRef = useRef(leaving);
+  leavingRef.current = leaving;
 
   useFrame((state, rawDt) => {
     const g = group.current;
@@ -137,6 +146,18 @@ export function PearlCard({ slug, index, departAt, drift, layout, reducedMotion 
         smooth = 1.2;
       }
       opacityTarget = k < (reducedMotion ? 0.05 : 0.4) ? 1 : 0;
+    } else if (leavingRef.current) {
+      // Turned away by Next: off the side it was swiped to, as Previous's card does, then gone.
+      const since = now - leavingRef.current.at;
+      if (reducedMotion) {
+        target = { ...s.pose };
+        opacityTarget = 0;
+        smooth = 0.2;
+      } else {
+        target = layout.aside(leavingRef.current.dir);
+        opacityTarget = since < TURN_HOLD ? 1 : 0;
+        smooth = 0.45;
+      }
     } else if (idx === 0) {
       target = layout.focus();
       // Zoom only as far as this card's widest line still fits across the screen.
