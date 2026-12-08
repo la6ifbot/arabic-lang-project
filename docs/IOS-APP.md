@@ -100,9 +100,19 @@ From the second test (8 Dec 2026), app only too (`<html data-app>` for styles, s
 - **The card text is drawn at the screen's full 3×.** At the website's 2× it looked blurred on the
   iPhone, and the sharp 2D copy (`CrispText.tsx`) didn't show there (it does in Chrome; not yet known
   why in Safari's engine). `Runtime.tsx` still lowers the resolution if the phone struggles.
-- **The Hard words window is a centred box** that says what it lists; each sentence has its hard words
-  marked (`src/lib/hardWords.ts`) in the colour of their entries below, and its English translation.
-  Next (Lativ, 8 Dec): it becomes **Words to learn**, one easy word from each sentence.
+- **Words to learn instead of Hard words** (Lativ: "I want the user to feel it's easier to learn, not
+  harder"). The book under the card gives one everyday word from each sentence
+  (`src/data/learn.json`, all 593 sentences), in a centred box: the sentence with the word marked
+  (`src/lib/hardWords.ts`), its English translation, then the word's dictionary form and meaning.
+  The website keeps Hard words (`glosses.json`); the app's list loads only in the app.
+  How the words were picked, so new words follow the same rules:
+  1. An everyday word a learner meets often (house, water, day, big, to write), never the card's own
+     word or one from its root, and never a name.
+  2. A noun, verb or adjective where the sentence has one; a little word (I, we, after, then) only when
+     it has nothing else easy.
+  3. `w` as the sentence writes it, `ar` the dictionary form with its vowels (a verb's past "he"
+     form, a noun's singular), `en` short, as Hans Wehr gives it; a plural is named in brackets.
+  4. Repeats across cards are fine: seeing a word again is how it sticks.
 - **Swiping can't get stuck.** On Lativ's iPhone swiping once stopped for good (buttons still worked):
   the page had seen a finger land but never lift, so every new touch counted as the second finger of a
   pinch. The app forgets the fingers on record when a touch lands with no other finger down, and when

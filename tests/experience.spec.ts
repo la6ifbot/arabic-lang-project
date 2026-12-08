@@ -348,17 +348,20 @@ test.describe('fallbacks & accessibility', () => {
     await expect(dialog.locator('mark')).toHaveCount(0);
   });
 
-  test('in the iPhone app it marks the hard word in its sentence and adds the translation', async ({ browser }) => {
+  test('in the iPhone app it is Words to learn: one easy word marked in each sentence, with the translation', async ({ browser }) => {
     const context = await browser.newContext();
     // What Capacitor's bridge adds inside the iPhone app (src/lib/nativeApp.ts).
     await context.addInitScript(() => Object.assign(window, { Capacitor: { isNativePlatform: () => true } }));
     const page = await context.newPage();
     await page.goto('/word/ghaws');
     await waitForScene(page);
+    await expect(page.getByTestId('words-button')).toContainText('Words to learn');
     await page.getByTestId('words-button').click();
-    const dialog = page.getByRole('dialog', { name: 'Hard words' });
-    await expect(dialog).toContainText('The less common words in this card’s sentences');
-    await expect(dialog.locator('mark.words-hard').first()).toHaveText('مهنة');
+    const dialog = page.getByRole('dialog', { name: 'Words to learn' });
+    await expect(dialog).toContainText('One everyday word from each sentence');
+    // ghaws has three sentences: one marked word in each (src/data/learn.json).
+    await expect(dialog.locator('mark.words-hard')).toHaveText(['أهل', 'الكتب', 'صدفاتي']);
+    await expect(dialog).toContainText('family; people (of a place)');
     await expect(dialog).toContainText('Diving for pearls was once the trade of the people of the Gulf.');
     await context.close();
   });

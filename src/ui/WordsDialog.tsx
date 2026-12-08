@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { useFullWord, useGlosses } from '../lib/fullWord';
 import { markHardWords } from '../lib/hardWords';
+import { useLearnWords } from '../lib/learnWords';
 import { isNativeApp } from '../lib/nativeApp';
 import { WORD_BY_SLUG } from '../lib/words';
 import { closeWords, useDialogs } from '../state/dialogs';
@@ -23,17 +24,20 @@ const mixed = (text: string) =>
  * grouped under the sentence they come from. The meanings follow Hans Wehr's dictionary, or Lane's
  * Lexicon for older, classical words (named on each line).
  *
- * In the iPhone app (8 Dec 2026, app only for now) it is a centred box that says what it lists, and
- * each sentence has its hard words marked and its English translation under it.
+ * In the iPhone app (Lativ, 8 Dec 2026) it is “Words to learn” instead: one easy, everyday word from
+ * each sentence (src/lib/learnWords.ts), so learning feels easier rather than harder. It is a centred
+ * box that says what it lists, and each sentence has its word marked and its English translation.
  */
 export default function WordsDialog() {
   const slug = useDialogs((s) => s.words)!;
   const core = WORD_BY_SLUG.get(slug)!;
   const word = useFullWord(core);
-  const glosses = useGlosses(slug);
-  const titleId = useId();
-  const groups = (word.examples ?? []).map((ex, i) => ({ ex, items: glosses.filter((g) => g.ex === i) })).filter((g) => g.items.length);
   const app = isNativeApp();
+  const glosses = useGlosses(slug);
+  const learn = useLearnWords(slug, app);
+  const list = app ? learn : glosses;
+  const titleId = useId();
+  const groups = (word.examples ?? []).map((ex, i) => ({ ex, items: list.filter((g) => g.ex === i) })).filter((g) => g.items.length);
 
   return (
     <Modal
@@ -48,9 +52,9 @@ export default function WordsDialog() {
         </svg>
       </button>
       <h2 id={titleId} className="modal-title">
-        Hard words
+        {app ? 'Words to learn' : 'Hard words'}
       </h2>
-      {app && <p className="words-intro">The less common words in this card’s sentences, and what they mean.</p>}
+      {app && <p className="words-intro">One everyday word from each sentence, to learn as you go.</p>}
       <div className="modal-body" data-testid="words-dialog">
         {groups.map(({ ex, items }, i) => (
           <section key={i} className="words-group">
