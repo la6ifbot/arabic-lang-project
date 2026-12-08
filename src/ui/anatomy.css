@@ -12,6 +12,18 @@
   -webkit-backdrop-filter: none;
   transition: opacity 0.4s var(--ease-water);
 }
+/* Phones show dialogs as edge-to-edge sheets, but this panel floats over the card, so in the iPhone
+   app (html[data-app], src/lib/nativeApp.ts) it keeps the usual 16px clear of the screen's sides.
+   App only for now, by Lativ's choice (8 Dec 2026). */
+@media (max-width: 640px) {
+  :root[data-app] .modal-backdrop.anat-backdrop {
+    padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
+  }
+  /* The letters' size (below) follows the screen's width; the panel is 32px narrower here. */
+  :root[data-app] .anat-row {
+    font-size: clamp(1.8rem, calc((min(100vw, 560px) - 96px) / (var(--n, 4) * 1.15)), 4.4rem);
+  }
+}
 .anat-backdrop:has([data-closing]) {
   opacity: 0;
   transition-delay: 1.1s;

@@ -162,3 +162,44 @@ test.describe('the walk-through’s box on the word', () => {
     expect(Math.abs(light.height - (cardHeight * 0.2 + 16))).toBeLessThan(3);
   });
 });
+
+test.describe('the letters panel’s sides on a phone', () => {
+  // The panel's gaps to the screen's left and right edges, at the size of the iPhone 17 Pro.
+  async function gaps(app: boolean, browser: import('@playwright/test').Browser, slug = 'hilal') {
+    const context = await browser.newContext({ viewport: { width: 402, height: 874 }, isMobile: true, hasTouch: true });
+    // What Capacitor's bridge adds inside the iPhone app (src/lib/nativeApp.ts).
+    if (app) await context.addInitScript(() => Object.assign(window, { Capacitor: { isNativePlatform: () => true } }));
+    const page = await context.newPage();
+    await page.goto(`/word/${slug}`);
+    await waitForSea(page);
+    await page.waitForTimeout(800);
+    await page.keyboard.press('l');
+    await expect(page.getByTestId('anatomy')).toBeVisible();
+    await page.waitForTimeout(3000); // the letters have spread apart
+    const box = (await page.getByTestId('anatomy').boundingBox())!;
+    const letters = await page.getByTestId('anatomy-letter').evaluateAll((els) => {
+      const r = els.map((e) => e.getBoundingClientRect());
+      return { left: Math.min(...r.map((b) => b.left)), right: Math.max(...r.map((b) => b.right)) };
+    });
+    await context.close();
+    return { left: box.x, right: 402 - (box.x + box.width), box, letters };
+  }
+
+  test('in the iPhone app the longest word’s letters still fit inside it', async ({ browser }) => {
+    const { box, letters } = await gaps(true, browser, 'shaqaiq'); // شَقَائِق النُّعْمَان, 12 letters
+    expect(letters.left).toBeGreaterThanOrEqual(box.x);
+    expect(letters.right).toBeLessThanOrEqual(box.x + box.width);
+  });
+
+  test('in the iPhone app it stays clear of the screen’s sides', async ({ browser }) => {
+    const { left, right } = await gaps(true, browser);
+    expect(left).toBeGreaterThanOrEqual(15);
+    expect(right).toBeGreaterThanOrEqual(15);
+  });
+
+  test('on the website it still reaches the sides, as before', async ({ browser }) => {
+    const { left, right } = await gaps(false, browser);
+    expect(left).toBeLessThan(1);
+    expect(right).toBeLessThan(1);
+  });
+});
