@@ -87,7 +87,7 @@ const STEPS: Step[] = [
     id: 'buttons',
     title: 'Under the card',
     text: () =>
-      `Listen to the word, see its letters, ${isNativeApp() ? 'pick up an everyday word from its sentence with “Words to learn”' : 'look up the harder words in its sentence with “Hard words”'}, share it${accountsMode !== 'off' ? ', or keep it with the small pearl' : ''}.`,
+      `Listen to the word, see its letters, ${isNativeApp() ? 'learn a word from each of its sentences with “Words to learn”' : 'look up the harder words in its sentence with “Hard words”'}, share it${accountsMode !== 'off' ? ', or keep it with the small pearl' : ''}.`,
     target: () => box('.save-anchor .card-actions') ?? box('.card-actions-in-card'),
   },
   {

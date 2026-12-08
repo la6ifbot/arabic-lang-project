@@ -122,7 +122,7 @@ export function HelpBox({ ready = false, textToggle = false }: { ready?: boolean
           </li>
           {isNativeApp() ? (
             <li>
-              <span className="help-key">Words to learn</span>: the book under the card gives one everyday word from
+              <span className="help-key">Words to learn</span>: the book under the card shows a word to learn from
               each sentence, with its meaning.
             </li>
           ) : (
