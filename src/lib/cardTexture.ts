@@ -8,6 +8,7 @@ export const CARD_ASPECT = 0.7;
 const INK = '#f4efe3';
 const INK_SOFT = 'rgba(214, 232, 236, 0.78)';
 const INK_FAINT = 'rgba(196, 222, 228, 0.52)';
+const INK_TRANSLIT_APP = 'rgba(226, 240, 242, 0.92)';
 
 interface Line {
   text: string;
@@ -90,12 +91,21 @@ export function drawCard(canvas: HTMLCanvasElement, word: Word, head?: { top: nu
   ctx.textBaseline = 'alphabetic';
   const u = W / 900;
 
-  // Transliteration, letter-spaced like an engraved label.
+  // Transliteration, letter-spaced like an engraved label. In the iPhone app (Lativ, 9 Dec 2026) it was
+  // too small to read and its fine italic strokes went soft on the 3D card (the card is a picture the
+  // phone resizes a little), so there it is larger and brighter, and a hairline outline in its own colour
+  // gives the thin strokes a little weight (only the 500 weight is loaded; a faked bold smudges).
+  const app = isNativeApp();
   ctx.direction = 'ltr';
-  ctx.font = `italic 500 ${Math.round(42 * u)}px ${FONT_EN}`;
-  ctx.fillStyle = INK_SOFT;
-  ctx.letterSpacing = `${Math.round(3 * u)}px`;
+  ctx.font = `italic 500 ${Math.round((app ? 56 : 42) * u)}px ${FONT_EN}`;
+  ctx.fillStyle = app ? INK_TRANSLIT_APP : INK_SOFT;
+  ctx.letterSpacing = `${Math.round((app ? 2 : 3) * u)}px`;
   ctx.fillText(word.translit, W / 2, 150 * u);
+  if (app) {
+    ctx.strokeStyle = INK_TRANSLIT_APP;
+    ctx.lineWidth = 1.1 * u;
+    ctx.strokeText(word.translit, W / 2, 150 * u);
+  }
   let widest = inkWidth(ctx, word.translit);
   ctx.letterSpacing = '0px';
 
@@ -122,7 +132,6 @@ export function drawCard(canvas: HTMLCanvasElement, word: Word, head?: { top: nu
   // Ornament: a hairline with a small pearl. In the iPhone app (Lativ, 9 Dec 2026) the line sat right
   // under deep letters (the kasra and yāʾ of هَجِير) and its pearl read as a letter's dot, so there it
   // starts clear of the headword's lowest mark and has no pearl. App only for now; the website keeps it.
-  const app = isNativeApp();
   const inkBottom = headBase + ctx.measureText(word.ar).actualBoundingBoxDescent;
   const oy = app ? Math.max(headBase + 70 * u, inkBottom + 46 * u) : headBase + 70 * u;
   const grad = ctx.createLinearGradient(W * 0.3, 0, W * 0.7, 0);

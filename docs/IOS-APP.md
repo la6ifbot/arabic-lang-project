@@ -200,3 +200,9 @@ and Pearl of the Day by email: "fix these misalignments":
   window is a rounded box 12 points in from the edges and the notch, centred like Words to learn, and
   never taller than the room it has, so with the keyboard open it scrolls inside (`styles.css`,
   `:root[data-app] .modal`). The website keeps its sheet.
+- **The transliteration reads clearly.** On the هَبُوب card Lativ asked for "habūb" to be bigger, and
+  why it was blurred. It was a fine italic at about 16 points in a see-through colour, painted onto the
+  3D card as a picture that the phone resizes a little, which softens thin strokes. In the app it is a
+  third larger (56 instead of 42 per 900 of the card's width), brighter, and outlined with a hairline
+  in its own colour so its strokes keep their weight (`cardTexture.ts`; only the 500 weight of the font
+  is loaded, and a faked bold smudges). The website keeps the old size.

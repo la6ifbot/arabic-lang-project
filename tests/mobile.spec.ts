@@ -192,9 +192,10 @@ test.describe('windows in the iPhone app', () => {
     // The keyboard opens: the page shrinks to the room above it (the keyboard plugin, capacitor.config.ts).
     await page.setViewportSize({ width: 402, height: 494 });
     await box.getByLabel('Email').focus();
+    // (Once the window has settled into the smaller page.)
+    await expect.poll(async () => { const k = (await box.boundingBox())!; return k.y + k.height; }).toBeLessThanOrEqual(494 - 12 + 0.5);
     const k = (await box.boundingBox())!;
     expect(k.y).toBeGreaterThanOrEqual(12);
-    expect(k.y + k.height).toBeLessThanOrEqual(494 - 12 + 0.5);
     await expect(box.getByLabel('Email')).toBeInViewport();
   });
 
@@ -205,5 +206,40 @@ test.describe('windows in the iPhone app', () => {
     const b = (await box.boundingBox())!;
     expect(b.width).toBeGreaterThan(400);
     expect(Math.abs(874 - (b.y + b.height))).toBeLessThan(1);
+  });
+});
+
+test.describe('the card’s transliteration', () => {
+  /** How the card's picture drew “habūb”: its font size per 900 of the card's width, and whether outlined. */
+  async function drawn(page: Page, app: boolean) {
+    await page.addInitScript((app) => {
+      if (app) Object.assign(window, { Capacitor: { isNativePlatform: () => true } });
+      const seen: { op: string; size: number }[] = [];
+      Object.assign(window, { __translit: seen });
+      const P = CanvasRenderingContext2D.prototype;
+      for (const op of ['fillText', 'strokeText'] as const) {
+        const real = P[op];
+        P[op] = function (this: CanvasRenderingContext2D, text: string, ...rest: [number, number, number?]) {
+          if (text === 'habūb') seen.push({ op, size: (parseFloat(/(\d+(?:\.\d+)?)px/.exec(this.font)![1]) * 900) / this.canvas.width });
+          return real.call(this, text, ...rest);
+        };
+      }
+    }, app);
+    await page.goto('/word/habub');
+    await waitForScene(page);
+    await expect.poll(() => page.evaluate(() => (window as unknown as { __translit: unknown[] }).__translit.length)).toBeGreaterThan(0);
+    return page.evaluate(() => (window as unknown as { __translit: { op: string; size: number }[] }).__translit);
+  }
+
+  test('is larger and outlined in the iPhone app, so it reads clearly', async ({ page }) => {
+    const draws = await drawn(page, true);
+    for (const d of draws) expect(d.size).toBeGreaterThan(52);
+    expect(draws.some((d) => d.op === 'strokeText')).toBe(true);
+  });
+
+  test('is unchanged on the website', async ({ page }) => {
+    const draws = await drawn(page, false);
+    for (const d of draws) expect(d.size).toBeLessThan(46);
+    expect(draws.some((d) => d.op === 'strokeText')).toBe(false);
   });
 });
