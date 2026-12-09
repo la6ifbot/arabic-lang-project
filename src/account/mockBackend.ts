@@ -215,9 +215,12 @@ export function createMockBackend({ demo = false }: { demo?: boolean } = {}): Ba
 
   // The Turnstile tokens each request carried, newest last, so tests can check they were sent.
   const captchas: { op: Op; token: string | null }[] = [];
+  // Where the email each request sends links to, newest last.
+  const links: { op: Op; returnTo: string }[] = [];
 
   const hooks = {
     captchas: () => captchas.slice(),
+    links: () => links.slice(),
     /** Acts as the user clicking the confirmation link in their inbox. */
     verify(email: string) {
       const db = load();
@@ -279,8 +282,9 @@ export function createMockBackend({ demo = false }: { demo?: boolean } = {}): Ba
       return () => listeners.delete(cb);
     },
 
-    async signUp(email, password, _returnTo, captchaToken) {
+    async signUp(email, password, returnTo, captchaToken) {
       captchas.push({ op: 'signUp', token: captchaToken ?? null });
+      links.push({ op: 'signUp', returnTo });
       await step('signUp');
       if (password.length < 8) throw new AccountError('weak_password');
       const db = load();
@@ -337,8 +341,9 @@ export function createMockBackend({ demo = false }: { demo?: boolean } = {}): Ba
       emit('signed-out', null);
     },
 
-    async requestPasswordReset(email, _returnTo, captchaToken) {
+    async requestPasswordReset(email, returnTo, captchaToken) {
       captchas.push({ op: 'requestPasswordReset', token: captchaToken ?? null });
+      links.push({ op: 'requestPasswordReset', returnTo });
       await step('requestPasswordReset');
       const db = load();
       if (db.settings?.emailDelivery === false) throw new AccountError('email_unavailable');

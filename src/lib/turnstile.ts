@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { DEFAULT_ORIGIN } from '../../shared/site';
+import { isNativeApp } from './nativeApp';
 
 /**
  * Cloudflare Turnstile, the quiet “are you a person?” check on the subscribe, sign-up, sign-in and
@@ -13,6 +15,8 @@ declare global {
   interface Window {
     /** Test hook: overrides the build-time site key ('' turns the check off). */
     __DURAR_TURNSTILE_SITEKEY__?: string;
+    /** Test hook: where the iPhone app's check page is (normally https://durar.space/app-check). */
+    __DURAR_APP_CHECK_URL__?: string;
     turnstile?: TurnstileApi;
   }
 }
@@ -49,6 +53,64 @@ function loadScript(): Promise<TurnstileApi> {
   return loading;
 }
 
+/**
+ * In the iPhone app the page's address is capacitor://localhost, where Cloudflare's check can't run: it
+ * needs an http(s) page on one of the site key's hostnames, and Cloudflare's advice for apps is to show
+ * a page from your own domain. So the app frames https://durar.space/app-check (public/app-check/),
+ * which runs the check and hands each token over with postMessage. Same shape as window.turnstile,
+ * so useTurnstile works the same either way.
+ */
+function frameApi(url: string): TurnstileApi {
+  const target = new URL(url, window.location.href);
+  const frames = new Map<string, { frame: HTMLIFrameElement; off: () => void }>();
+  let n = 0;
+  return {
+    render(el, options) {
+      const o = options as { sitekey: string; callback(t: string): void; 'expired-callback'(): void; 'error-callback'(): boolean };
+      const src = new URL(target);
+      src.searchParams.set('sitekey', o.sitekey);
+      src.searchParams.set('origin', window.location.origin);
+      const frame = document.createElement('iframe');
+      frame.src = src.toString();
+      frame.title = 'Quick check that you’re a person';
+      frame.className = 'turnstile-frame';
+      const listen = (e: MessageEvent) => {
+        const d = e.data as { durar?: string; type?: string; token?: string } | null;
+        if (e.source !== frame.contentWindow || e.origin !== target.origin || d?.durar !== 'check') return;
+        if (d.type === 'token' && d.token) o.callback(d.token);
+        else if (d.type === 'expired') o['expired-callback']();
+        else if (d.type === 'error') o['error-callback']();
+        // Cloudflare wants a click: the frame opens for it, then closes again.
+        else if (d.type === 'show' || d.type === 'hide') frame.classList.toggle('open', d.type === 'show');
+      };
+      window.addEventListener('message', listen);
+      el.appendChild(frame);
+      const id = `frame-${++n}`;
+      frames.set(id, { frame, off: () => window.removeEventListener('message', listen) });
+      return id;
+    },
+    reset(id) {
+      frames.get(id)?.frame.contentWindow?.postMessage({ durar: 'check-reset' }, target.origin);
+    },
+    remove(id) {
+      const f = frames.get(id);
+      if (!f) return;
+      f.off();
+      f.frame.remove();
+      frames.delete(id);
+    },
+  };
+}
+
+let framed: TurnstileApi | null = null;
+
+/** Cloudflare's script on the website; the framed check page in the iPhone app. */
+function loadApi(): Promise<TurnstileApi> {
+  if (!isNativeApp()) return loadScript();
+  framed ??= frameApi(window.__DURAR_APP_CHECK_URL__ ?? `${DEFAULT_ORIGIN}/app-check`);
+  return Promise.resolve(framed);
+}
+
 /** Thrown when no token could be had; the form shows TURNSTILE_MESSAGE. */
 export class TurnstileError extends Error {}
 
@@ -65,6 +127,7 @@ const WAIT_MS = 60_000; // long enough to answer a challenge Cloudflare shows
  */
 export function useTurnstile(active: string | boolean = true) {
   const ref = useRef<HTMLDivElement>(null);
+  const api = useRef<TurnstileApi | null>(null);
   const widget = useRef<string | null>(null);
   const token = useRef<string | null>(null);
   const waiters = useRef<{ resolve: (t: string) => void; reject: (e: Error) => void }[]>([]);
@@ -80,9 +143,10 @@ export function useTurnstile(active: string | boolean = true) {
       failed.current = true;
       for (const w of waiters.current.splice(0)) w.reject(new TurnstileError('turnstile failed'));
     };
-    loadScript()
+    loadApi()
       .then((ts) => {
         if (cancelled) return;
+        api.current = ts;
         widget.current = ts.render(el, {
           sitekey: siteKey,
           appearance: 'interaction-only',
@@ -107,7 +171,7 @@ export function useTurnstile(active: string | boolean = true) {
       .catch(() => !cancelled && fail());
     return () => {
       cancelled = true;
-      if (widget.current && window.turnstile) window.turnstile.remove(widget.current);
+      if (widget.current && api.current) api.current.remove(widget.current);
       widget.current = null;
       token.current = null;
     };
@@ -118,13 +182,13 @@ export function useTurnstile(active: string | boolean = true) {
     const ready = token.current;
     if (ready) {
       token.current = null;
-      if (widget.current) window.turnstile?.reset(widget.current);
+      if (widget.current) api.current?.reset(widget.current);
       return ready;
     }
     if (failed.current && !widget.current) throw new TurnstileError('turnstile unavailable');
     if (failed.current && widget.current) {
       failed.current = false;
-      window.turnstile?.reset(widget.current);
+      api.current?.reset(widget.current);
     }
     setWaiting(true);
     try {

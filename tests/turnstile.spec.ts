@@ -85,6 +85,71 @@ test.describe('Turnstile', () => {
     expect(new Set(sent.map((c) => c.token)).size).toBe(sent.length);
   });
 
+  test('in the iPhone app: email only, the check from the framed page, and email links to durar.space', async ({ page }) => {
+    // What Capacitor's bridge adds inside the app (src/lib/nativeApp.ts). The app's pages carry no
+    // Content-Security-Policy (only Vercel sends one), and its check page (public/app-check) is framed
+    // from this test server instead of durar.space, so it lets this page frame it too.
+    await page.addInitScript(() =>
+      Object.assign(window, { Capacitor: { isNativePlatform: () => true }, __DURAR_APP_CHECK_URL__: '/app-check' }),
+    );
+    await page.route('**/word/sabr', async (r) => {
+      const res = await r.fetch();
+      const headers = { ...res.headers() };
+      delete headers['content-security-policy'];
+      await r.fulfill({ response: res, headers });
+    });
+    await page.route('**/app-check?*', async (r) => {
+      const res = await r.fetch();
+      const csp = res.headers()['content-security-policy'];
+      expect(csp).toContain('frame-ancestors capacitor://localhost');
+      await r.fulfill({ response: res, headers: { ...res.headers(), 'content-security-policy': `${csp} http://localhost:*` } });
+    });
+    await useTurnstile(page, PASSES);
+    // Cloudflare's script loads only in the check page's frame, never in the app's own page.
+    const scripts: string[] = [];
+    page.on('request', (r) => r.url().startsWith('https://challenges.cloudflare.com/') && scripts.push(r.frame() === page.mainFrame() ? 'app' : 'frame'));
+    await seed(page);
+    await openSignIn(page);
+    const d = dialog(page);
+    await expect(d.getByRole('button', { name: /Google/ })).toHaveCount(0);
+    await expect(d.getByText('or with email')).toHaveCount(0);
+    const frame = d.locator('iframe.turnstile-frame');
+    await expect(frame).toHaveAttribute('src', new RegExp(`/app-check\\?sitekey=${PASSES}&origin=http%3A%2F%2Flocalhost%3A\\d+$`));
+
+    await d.getByRole('button', { name: 'Create an account' }).click();
+    await d.getByLabel('Email').fill('new.diver@example.com');
+    await d.getByLabel('Password', { exact: true }).fill('a sea of words');
+    await d.getByRole('button', { name: 'Create account' }).click();
+    await expect(d.getByRole('heading')).toHaveText('Check your inbox');
+    await expect(d).toContainText('Open it to finish creating your account, then come back here and sign in.');
+    await page.keyboard.press('Escape');
+
+    await page.getByTestId('sign-in').click();
+    await d.getByRole('button', { name: 'Forgot your password?' }).click();
+    await d.getByLabel('Email').fill(LAYLA.email);
+    await d.getByRole('button', { name: 'Send reset link' }).click();
+    await expect(d).toContainText('It opens durar.space; once you’ve saved the new password, come back here and sign in.');
+    await d.getByRole('button', { name: 'Back to sign in' }).click();
+    await d.getByLabel('Email').fill(LAYLA.email);
+    await d.getByLabel('Password', { exact: true }).fill(LAYLA.password);
+    await d.getByRole('button', { name: 'Sign in', exact: true }).click();
+    await expect(d).toBeHidden();
+
+    // Each request carried a token from the framed check page. (Each form gets a frame of its own, a
+    // fresh page whose stand-in counts from 1 again, so here they may repeat; Cloudflare's never do.)
+    const sent = await captchas(page);
+    expect(sent.map((c) => c.op)).toEqual(['signUp', 'requestPasswordReset', 'signIn']);
+    for (const c of sent) expect(c.token).toMatch(/^stub-token-\d+$/);
+    expect(scripts.length).toBeGreaterThan(0);
+    expect(new Set(scripts)).toEqual(new Set(['frame']));
+    // The email links open the website, not the app's own address.
+    const links = await page.evaluate(() => (window as unknown as { __durarMock: { links(): { op: string; returnTo: string }[] } }).__durarMock.links());
+    expect(links).toEqual([
+      { op: 'signUp', returnTo: 'https://durar.space/word/sabr?durar=verify' },
+      { op: 'requestPasswordReset', returnTo: 'https://durar.space/word/sabr?durar=reset' },
+    ]);
+  });
+
   // The real /api/subscribe client (not the accounts mock), answered by a stub.
   plain('subscribe sends the token to /api/subscribe', async ({ page }) => {
     await useTurnstile(page, PASSES);

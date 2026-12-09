@@ -34,7 +34,25 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Build the site into the app
-        run: npm run build:ios
+        # Sign-in needs the same public settings the website gets from Vercel (the Supabase address and
+        # its public key, Cloudflare's public site key, the privacy page's region and contact). They are
+        # public by design (they ship in the site's JavaScript), so they are repository variables, not
+        # secrets: Settings → Secrets and variables → Actions → Variables (docs/IOS-APP.md). Without
+        # them the app is built with sign-in hidden, as before.
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+          VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY }}
+          VITE_DATA_REGION: ${{ vars.VITE_DATA_REGION }}
+          VITE_CONTACT_EMAIL: ${{ vars.VITE_CONTACT_EMAIL }}
+        run: |
+          if [ -z "$VITE_SUPABASE_URL" ] || [ -z "$VITE_SUPABASE_ANON_KEY" ]; then
+            echo "::warning::The Supabase variables are missing, so this build has no sign-in (docs/IOS-APP.md)."
+          fi
+          if [ -n "$VITE_SUPABASE_URL" ] && [ -z "$VITE_TURNSTILE_SITE_KEY" ]; then
+            echo "::warning::VITE_TURNSTILE_SITE_KEY is missing: Supabase will refuse sign-up and sign-in without the check."
+          fi
+          npm run build:ios
       - name: Sign and send to TestFlight
         id: upload
         timeout-minutes: 35

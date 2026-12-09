@@ -8,7 +8,8 @@ import { routeIllustrations, waitForScene } from './helpers';
  * Turnstile, and Share's image download.
  */
 const vercel = JSON.parse(readFileSync('vercel.json', 'utf8')) as { headers: { source: string; headers: { key: string; value: string }[] }[] };
-const siteWide = vercel.headers.find((h) => h.source === '/(.*)')!.headers;
+const rule = (path: string) => vercel.headers.find((h) => new RegExp(`^${h.source}$`).test(path))!.headers;
+const siteWide = rule('/');
 const csp = siteWide.find((h) => /^Content-Security-Policy(-Report-Only)?$/.test(h.key))!;
 
 async function watchViolations(page: Page) {
@@ -44,6 +45,22 @@ test('the policy covers what the checklist asks for', () => {
   for (const k of ['Strict-Transport-Security', 'Cross-Origin-Opener-Policy', 'X-Content-Type-Options', 'Referrer-Policy', 'X-Frame-Options', 'Permissions-Policy']) {
     expect(keys).toContain(k);
   }
+});
+
+test('only the iPhone app may frame the app’s check page, and nothing may frame any other page', async ({ request }) => {
+  // public/app-check: the app shows Cloudflare's check from durar.space (src/lib/turnstile.ts).
+  const check = rule('/app-check').find((h) => h.key === 'Content-Security-Policy')!.value;
+  expect(check).toContain('frame-ancestors capacitor://localhost');
+  expect(check).toContain("object-src 'none'");
+  expect(check).not.toMatch(/script-src[^;]*'unsafe-inline'/);
+  expect(rule('/app-check').map((h) => h.key)).not.toContain('X-Frame-Options');
+  for (const path of ['/', '/word/durrah', '/privacy', '/api/subscribe', '/app-checker', '/assets/x.js']) {
+    const matched = vercel.headers.filter((h) => new RegExp(`^${h.source}$`).test(path));
+    const policies = matched.flatMap((h) => h.headers).filter((h) => h.key === 'Content-Security-Policy');
+    expect(policies.map((p) => p.value), path).toEqual(path.startsWith('/app-check') ? [check] : [csp.value]);
+  }
+  expect((await request.get('/app-check')).headers()['content-security-policy']).toBe(check);
+  expect((await request.get('/app-check/check.js')).headers()['content-security-policy']).toBe(check);
 });
 
 test('the preview server sends the policy', async ({ request }) => {

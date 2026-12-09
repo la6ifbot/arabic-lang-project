@@ -9,8 +9,8 @@ import type { Word, WordDetailKey } from './src/types';
 /**
  * `vite preview` parity with Vercel: a file is served as is, /word/x serves dist/word/x/index.html
  * (clean URLs), and any other path gets dist/404.html with a 404 status (no SPA fallback). Every
- * response carries vercel.json's site-wide headers, so the browser tests run under the same
- * Content-Security-Policy as durar.space.
+ * response carries the headers of the vercel.json rules its path matches, so the browser tests run
+ * under the same Content-Security-Policy as durar.space (and /app-check under its own).
  */
 const cleanUrls = (): Plugin => ({
   name: 'durar-clean-urls',
@@ -20,10 +20,11 @@ const cleanUrls = (): Plugin => ({
     const vercel = JSON.parse(readFileSync(resolve(server.config.root, 'vercel.json'), 'utf8')) as {
       headers: { source: string; headers: { key: string; value: string }[] }[];
     };
-    const siteWide = vercel.headers.find((h) => h.source === '/(.*)')?.headers ?? [];
+    // The sources are plain regular expressions (no :params), so they match as Vercel matches them.
+    const rules = vercel.headers.map((h) => ({ match: new RegExp(`^${h.source}$`), headers: h.headers }));
     server.middlewares.use((req, res, next) => {
-      for (const { key, value } of siteWide) res.setHeader(key, value);
       const [path, query] = (req.url ?? '/').split(/\?(.*)/s);
+      for (const rule of rules) if (rule.match.test(path)) for (const { key, value } of rule.headers) res.setHeader(key, value);
       let url: string;
       try {
         url = decodeURIComponent(path);
