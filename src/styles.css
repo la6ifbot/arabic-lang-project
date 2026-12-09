@@ -2380,6 +2380,18 @@ a.acct-item {
   width: 18px;
   height: 18px;
 }
+/* The iPhone app's My Pearls (SavedPearlsPage.tsx, 9 Dec 2026): a quiet ✕ in the corner instead of a
+   dark disc over the word; the touch area stays 36 points. */
+.lib-grid-saved .lib-remove {
+  top: 2px;
+  right: 2px;
+  background: none;
+  opacity: 0.5;
+}
+.lib-grid-saved .lib-remove svg {
+  width: 14px;
+  height: 14px;
+}
 .lib-pearl:hover .lib-remove,
 .lib-remove:focus-visible {
   opacity: 1;

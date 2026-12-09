@@ -1,7 +1,7 @@
 import TITLES from '../data/topic-titles.json';
 import raw from '../data/topics.json';
 import type { Topic } from '../types';
-import { WORDS } from './words';
+import { inApp, WORDS } from './words';
 
 /** "The whole sea": every word. It is the absence of a topic, so it isn't in topics.json. */
 export const WHOLE_SEA = { en: 'The whole sea', ar: 'البحر كله' } as const;
@@ -20,7 +20,7 @@ export const isTopic = (id: unknown): id is string => typeof id === 'string' && 
 
 /** The slugs in a topic (or every slug for the whole sea), in data order. */
 export function topicSlugs(topic: string | null): string[] {
-  return WORDS.filter((w) => !topic || w.topics.includes(topic)).map((w) => w.slug);
+  return WORDS.filter((w) => (!topic || w.topics.includes(topic)) && inApp(w.slug)).map((w) => w.slug);
 }
 
 export const topicPath = (topic: string | null) => (topic ? `/sea/${topic}` : '/');

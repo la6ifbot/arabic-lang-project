@@ -115,6 +115,23 @@ They are public by design (they ship in the site's JavaScript), so they go in as
 **Before the App Store** (not needed for TestFlight): App Store Connect → the app → App Privacy must
 list the email address (linked to the user, for app functionality) and the saved words and progress.
 
+## My Pearls, and a word left out (9 Dec 2026)
+
+Lativ, after signing in on build 2612091350 ("login works perfectly"):
+
+- **My Pearls is only the saved pearls.** "Simplify the account page. What is in the deep. Just make
+  it as the saved pearls." The app's `/library` is `src/pages/SavedPearlsPage.tsx`: the words you
+  saved, newest first, each opening its card, with a quiet ✕ to let one go (and Undo). No "in the
+  deep" or "still learning", no progress dots or return dates, no sorting or topic filters. Signed out
+  it asks you to sign in; with none saved it says to tap the small pearl on a card. "Reset my
+  progress" stays in the account menu. The website keeps `LibraryPage.tsx`.
+- **زَبَرْجَد (zabarjad) is left out of the app.** "Remove this word." `inApp()` in `src/lib/words.ts`
+  keeps it out of every deck (`topicSlugs`, which also feeds the words that come back for review) and
+  out of search. It stays in the data, so the website, the daily email and the Pearl of the Day
+  schedule are unchanged (taking a word out of the data would move later days of the schedule); its
+  day there is 24 Jan 2028. A link to `/word/zabarjad` still opens it, and a saved one still shows in
+  My Pearls.
+
 ## Where the app differs from the website
 
 Found on Lativ's iPhone in the first TestFlight build (7 Dec 2026). Each change is for the app only
