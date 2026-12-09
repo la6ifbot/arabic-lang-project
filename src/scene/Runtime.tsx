@@ -1,7 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
+import { isNativeApp } from '../lib/nativeApp';
 import { sharedUniforms, STILL } from './uniforms';
+
+const app = isNativeApp();
 
 const tmp = new THREE.Vector2();
 
@@ -21,6 +24,11 @@ export function Runtime({ maxDpr }: { maxDpr: number }) {
   }, [setDpr]);
 
   useFrame(({ clock }, dt) => {
+    // The scene's <Canvas dpr={1}> puts 1× back whenever it re-renders (and when the screen's ratio
+    // changes), and only a struggling phone made this set its own again, so a fast iPhone could draw
+    // the whole sea and its cards at a third of its sharpness (Lativ, 9 Dec 2026: blurred card text).
+    // In the app the ratio chosen here always wins. The website keeps its code.
+    if (app && Math.abs(gl.getPixelRatio() - dpr.current) > 0.01) setDpr(dpr.current);
     sharedUniforms.uTime.value = STILL ? 0 : clock.elapsedTime;
     gl.getDrawingBufferSize(tmp);
     sharedUniforms.uResolution.value.copy(tmp);

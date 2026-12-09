@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { CARD_ASPECT, drawCard } from '../lib/cardTexture';
 import { rectToQuad, type Pt } from '../lib/homography';
 import { cancelIdle, whenIdle } from '../lib/idle';
+import { isNativeApp } from '../lib/nativeApp';
 import { fullWord } from '../lib/wordDetails';
 import { crispText } from '../state/anchors';
 import { gesture } from '../state/store';
@@ -44,7 +45,12 @@ export function CrispText() {
     const el = crispText.el;
     if (!el) return;
     const density = Math.min(window.devicePixelRatio || 1, MAX_DENSITY);
-    const active = density > gl.getPixelRatio() + 0.05;
+    // In the iPhone app (Lativ, 9 Dec 2026: "no blur at all") the sharp copy covers every card at rest,
+    // even when the scene is drawn at the screen's own density: the 3D card's text is a picture the
+    // phone resizes, which softens small letters. And it is drawn at the card's real size on screen,
+    // zoom included and redrawn after small changes, so it is never stretched. The website keeps its rule.
+    const app = isNativeApp();
+    const active = app || density > gl.getPixelRatio() + 0.05;
 
     // The card's text band, projected: clockwise from top-left, slightly curved like the card.
     const x = (CARD_W / 2) * SPAN * 2;
@@ -57,11 +63,11 @@ export function CrispText() {
       p.applyMatrix4(focusedCard.matrix).project(camera);
       return [((p.x + 1) / 2) * size.width, ((1 - p.y) / 2) * size.height] as Pt;
     }) as unknown as [Pt, Pt, Pt, Pt];
-    const onScreenH = Math.hypot(quad[3][0] - quad[0][0], quad[3][1] - quad[0][1]) / Math.max(gesture.zoom, 1);
+    const onScreenH = Math.hypot(quad[3][0] - quad[0][0], quad[3][1] - quad[0][1]) / (app ? 1 : Math.max(gesture.zoom, 1));
 
     const settled = active && focusedCard.focus > 0.95 && focusedCard.opacity > 0.95 && Math.abs(gesture.dragPx) < 2 && !gesture.pinching;
     // (Re)draw for a new card, or when the card's size on screen has changed a lot (rotation, bars).
-    if (settled && !state.drawing && (state.slug !== focusedCard.slug || Math.abs(onScreenH - state.height) > state.height * 0.12)) {
+    if (settled && !state.drawing && (state.slug !== focusedCard.slug || Math.abs(onScreenH - state.height) > state.height * (app ? 0.02 : 0.12))) {
       const slug = focusedCard.slug;
       const word = fullWord(slug);
       state.drawing = whenIdle(() => {

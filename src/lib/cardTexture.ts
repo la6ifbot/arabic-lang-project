@@ -118,8 +118,9 @@ export function drawCard(canvas: HTMLCanvasElement, word: Word, head?: { top: nu
     ctx.font = `600 ${size}px ${FONT_AR}`;
   }
   const headBase = 150 * u + size * 1.25;
+  // A soft glow round the word; not in the iPhone app, where Lativ wants no blur at all (9 Dec 2026).
   ctx.shadowColor = 'rgba(170, 235, 240, 0.35)';
-  ctx.shadowBlur = 24 * u;
+  ctx.shadowBlur = app ? 0 : 24 * u;
   ctx.fillStyle = INK;
   ctx.fillText(word.ar, W / 2, headBase);
   widest = Math.max(widest, inkWidth(ctx, word.ar));
