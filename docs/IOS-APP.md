@@ -250,7 +250,13 @@ the card to not have any blur at all." (Signing in worked: the screenshot shows 
   resizes, which softens small letters. It is drawn at the card's real size, zoom included, and redrawn
   after a 2% change, so a zoomed card's text is never stretched.
 - **No glow round the Arabic word** in the app: that soft halo was itself a blur.
-- While a card moves (a swipe) its text is the 3D picture for that moment, as before.
+- While a card moves (a swipe) its text is the 3D picture for that moment, as before. From build
+  2612092120 (Lativ: the text went "from blurry to clear when its touched and while it's
+  withdrawling from behind"), in the app: the sharp copy stays while a finger moves the card (it
+  follows the card's place, tilt and curve every frame), and is only swapped out when the card
+  leaves; a card coming forward reaches focus about three times sooner, and its depth blur falls
+  away early (`APP_SHARP` in src/scene/cardMaterial.ts: the blur grows with the square of the
+  distance from focus), while cards far behind stay soft.
 
 From build 2612091743 (9 Dec 2026), Lativ: choosing a sea "didn't move the card for the first time
 until i clicked on another sea".

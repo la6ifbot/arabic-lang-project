@@ -104,9 +104,14 @@ export function CrispText() {
 
     // A word lit on another card goes out once that card has gone.
     if (cardLinks.lit && cardLinks.slug !== focusedCard.slug) cardLinks.lit = null;
-    const settled = active && focusedCard.focus > 0.95 && focusedCard.opacity > 0.95 && Math.abs(gesture.dragPx) < 2 && !gesture.pinching;
-    // (Re)draw for a new card, or when the card's size on screen has changed a lot (rotation, bars).
-    if (settled && !state.drawing && (state.slug !== focusedCard.slug || Math.abs(onScreenH - state.height) > state.height * (app ? 0.02 : 0.12))) {
+    // In the app the sharp copy stays while a finger moves the card (it follows the card's place, tilt
+    // and curve every frame): Lativ saw the text go blurry the moment a card was touched (9 Dec 2026).
+    const still = app || Math.abs(gesture.dragPx) < 2;
+    const settled = active && focusedCard.focus > 0.95 && focusedCard.opacity > 0.95 && still && !gesture.pinching;
+    // (Re)draw for a new card, or when the card's size on screen has changed a lot (rotation, bars),
+    // but not for the size changing under a moving finger.
+    const resized = Math.abs(onScreenH - state.height) > state.height * (app ? 0.02 : 0.12) && !(app && gesture.dragging);
+    if (settled && !state.drawing && (state.slug !== focusedCard.slug || resized)) {
       const slug = focusedCard.slug;
       state.drawing = whenIdle(() => {
         state.drawing = 0;

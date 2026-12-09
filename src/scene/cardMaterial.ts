@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { CARD_ASPECT } from '../lib/cardTexture';
+import { isNativeApp } from '../lib/nativeApp';
 import { NOISE_GLSL, WATER_GLSL } from './glsl';
 import { sharedUniforms } from './uniforms';
 
@@ -21,6 +22,8 @@ export type CardMaterial = THREE.ShaderMaterial & {
 
 /** How much the card curves, like a sliver of shell (the sharp text overlay follows it too). */
 export const BEND = 0.035;
+/** Read once at start, like src/scene/Runtime.tsx: Capacitor's own code replaces the tests' stand-in later. */
+const APP = isNativeApp();
 
 const vertexShader = /* glsl */ `
   uniform float uTime;
@@ -86,7 +89,14 @@ const fragmentShader = /* glsl */ `
     vec2 uv = vUv + warp * 0.014 * unf;
     // Depth of field: sample blurrier mip levels the further a card is from focus. The focused
     // card leans the other way (a sharper mip), so its text reads crisply on every screen.
-    vec4 tex = texture2D(uMap, uv, unf * 3.0 - uFocus * 0.6);
+#ifdef APP_SHARP
+    // In the iPhone app a card coming to the front sheds its blur early (Lativ, 9 Dec 2026: it went
+    // "from blurry to clear"); cards far behind keep it.
+    float dof = unf * unf * 3.0;
+#else
+    float dof = unf * 3.0;
+#endif
+    vec4 tex = texture2D(uMap, uv, dof - uFocus * 0.6);
 
     vec3 V = normalize(vViewDirW);
     vec3 N = normalize(vNormalW);
@@ -160,6 +170,7 @@ export function createCardMaterial(map: THREE.Texture, seed: number): CardMateri
     },
     vertexShader,
     fragmentShader,
+    defines: APP ? { APP_SHARP: '' } : {},
     transparent: true,
     side: THREE.DoubleSide,
   }) as CardMaterial;

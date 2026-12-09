@@ -231,7 +231,8 @@ export function PearlCard({ slug, index, departAt, drift, leaving, layout, reduc
     // ---- Integrate ----------------------------------------------------------------------------
     for (const k of KEYS) s.pose[k] = smoothDamp(s.pose[k], target[k], s.vel[k], k === 's' ? smooth * 0.9 : smooth, dt);
     s.opacity += (opacityTarget - s.opacity) * (1 - Math.exp(-dt * (opacityTarget > s.opacity ? 1.6 : 2.2)));
-    s.focus += (focusTarget - s.focus) * (1 - Math.exp(-dt * 2.2));
+    // In the app a card comes into focus (and sharp) in about a third of the time (Lativ, 9 Dec 2026).
+    s.focus += (focusTarget - s.focus) * (1 - Math.exp(-dt * (APP ? 6 : 2.2)));
     s.hover += ((hovered.current && (idx > 0 || idx === -2) ? 1 : 0) - s.hover) * (1 - Math.exp(-dt * 6));
 
     g.position.set(s.pose.x, s.pose.y, s.pose.z);
