@@ -218,3 +218,19 @@ From build 2612091058 (9 Dec 2026), Lativ's screenshot of Sign in above the keyb
 - **Windows fit above the keyboard.** When the page is under 620 points tall (the keyboard is open),
   a window drops its small pearl and some top padding, and its title keeps clear of the ✕. Sign in
   then fits above an iPhone 17 Pro's keyboard without scrolling; on smaller phones it scrolls cleanly.
+
+From build 2612091350 (9 Dec 2026), Lativ, with a screenshot of the دَوَّامَة card: "I want the text on
+the card to not have any blur at all." (Signing in worked: the screenshot shows the account's initial.)
+
+- **The 3D scene keeps the phone's full sharpness.** The scene's `<Canvas dpr={1}>` puts 1× back each
+  time the app re-renders it (every new card, since App passes it fresh callbacks), and `Runtime.tsx`
+  only set its own ratio again when the phone was struggling. So on a fast iPhone the whole sea and its
+  cards were drawn at a third of the screen's sharpness after the first swipe. In the app `Runtime.tsx`
+  now puts its own ratio back on the next frame (it still lowers it, to 1.5× at least, if the phone
+  struggles).
+- **A resting card's text is always the sharp copy** (`CrispText.tsx`), drawn straight at the screen's
+  pixels, even when the scene is at the screen's own 3×: the 3D card's text is a picture the phone
+  resizes, which softens small letters. It is drawn at the card's real size, zoom included, and redrawn
+  after a 2% change, so a zoomed card's text is never stretched.
+- **No glow round the Arabic word** in the app: that soft halo was itself a blur.
+- While a card moves (a swipe) its text is the 3D picture for that moment, as before.

@@ -263,3 +263,44 @@ test.describe('the card’s transliteration', () => {
     expect(draws.some((d) => d.op === 'strokeText')).toBe(false);
   });
 });
+
+test.describe('sharp card text in the iPhone app', () => {
+  // An iPhone 17 Pro: 3× pixel density (Lativ, 9 Dec 2026: "no blur at all" on the card's text).
+  test.use({ viewport: { width: 402, height: 874 }, deviceScaleFactor: 3 });
+
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => Object.assign(window, { Capacitor: { isNativePlatform: () => true } }));
+  });
+
+  /** The 3D scene's pixels per screen point. */
+  const sceneRatio = (page: Page) =>
+    page.getByTestId('scene').locator('canvas').evaluate((c: HTMLCanvasElement) => c.width / c.clientWidth);
+  /** How far the sharp copy is stretched on screen: 1 when drawn at the card's real size. */
+  const stretch = (page: Page) =>
+    page.locator('.crisp-text').evaluate((c: HTMLCanvasElement) => (c.getBoundingClientRect().height * 3) / c.height);
+
+  test('the scene keeps its sharpness when the app redraws (a new card)', async ({ page }) => {
+    await page.goto('/word/najm');
+    await sceneSettled(page);
+    // Showing another card redraws the page, which used to put the scene back to 1×.
+    await page.keyboard.press('ArrowRight');
+    await expect(page.getByTestId('focused-word')).not.toHaveAttribute('data-slug', 'najm');
+    await page.waitForTimeout(300);
+    expect(await sceneRatio(page)).toBeGreaterThanOrEqual(1.5);
+  });
+
+  test('a resting card’s text is the sharp copy, at the card’s real size, zoomed or not', async ({ page }) => {
+    test.slow();
+    await page.goto('/word/najm');
+    await sceneSettled(page);
+    const crisp = page.locator('.crisp-text');
+    await expect.poll(() => crisp.evaluate((c) => (c as HTMLElement).style.opacity), { timeout: 15000 }).toBe('1');
+    expect(await stretch(page)).toBeCloseTo(1, 1);
+    // Zoomed in, it is drawn again at the larger size rather than stretched.
+    const { width, height } = page.viewportSize()!;
+    await pinch(page, width / 2, height / 2, 100, 125);
+    expect(Number(await page.getByTestId('scene').getAttribute('data-zoom'))).toBeGreaterThan(1.1);
+    await expect.poll(() => stretch(page), { timeout: 15000 }).toBeCloseTo(1, 1);
+    await expect.poll(() => crisp.evaluate((c) => (c as HTMLElement).style.opacity), { timeout: 15000 }).toBe('1');
+  });
+});
