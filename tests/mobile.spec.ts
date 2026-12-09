@@ -163,3 +163,47 @@ test.describe('pinch zoom', () => {
     });
   });
 });
+
+test.describe('windows in the iPhone app', () => {
+  test.use({ viewport: { width: 402, height: 874 } });
+
+  async function openSignIn(page: Page, app: boolean) {
+    await page.addInitScript((app) => {
+      // What Capacitor's bridge adds inside the app (src/lib/nativeApp.ts); the accounts mock, for Sign in.
+      if (app) Object.assign(window, { Capacitor: { isNativePlatform: () => true } });
+      Object.assign(window, { __DURAR_MOCK__: true, __DURAR_TURNSTILE_SITEKEY__: '' });
+    }, app);
+    await page.goto('/');
+    await waitForScene(page);
+    await page.getByTestId('sign-in').click();
+    const box = page.getByRole('dialog');
+    await expect(box).toBeVisible();
+    await page.waitForTimeout(1000); // the window's rise
+    return box;
+  }
+
+  test('float clear of the screen’s edges, and fit above the keyboard', async ({ page }) => {
+    const box = await openSignIn(page, true);
+    const b = (await box.boundingBox())!;
+    expect(b.x).toBeGreaterThanOrEqual(12);
+    expect(402 - (b.x + b.width)).toBeGreaterThanOrEqual(12);
+    expect(874 - (b.y + b.height)).toBeGreaterThanOrEqual(12);
+    expect(await box.evaluate((el) => getComputedStyle(el).borderBottomLeftRadius)).toBe('28px');
+    // The keyboard opens: the page shrinks to the room above it (the keyboard plugin, capacitor.config.ts).
+    await page.setViewportSize({ width: 402, height: 494 });
+    await box.getByLabel('Email').focus();
+    const k = (await box.boundingBox())!;
+    expect(k.y).toBeGreaterThanOrEqual(12);
+    expect(k.y + k.height).toBeLessThanOrEqual(494 - 12 + 0.5);
+    await expect(box.getByLabel('Email')).toBeInViewport();
+  });
+
+  test('the website keeps its sheet along the bottom edge', async ({ page }) => {
+    const box = await openSignIn(page, false);
+    // (Within a pixel, once the window's rise has settled.)
+    await expect.poll(async () => (await box.boundingBox())!.x).toBeLessThan(1);
+    const b = (await box.boundingBox())!;
+    expect(b.width).toBeGreaterThan(400);
+    expect(Math.abs(874 - (b.y + b.height))).toBeLessThan(1);
+  });
+});

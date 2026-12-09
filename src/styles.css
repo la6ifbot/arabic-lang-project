@@ -1740,6 +1740,23 @@ a.acct-item {
   }
 }
 
+/* In the iPhone app (Lativ, 9 Dec 2026) a window is never a sheet glued to the bottom edge: its border
+   ran down the screen's sides and round its curved corners, out of line with them. Every window floats
+   as a rounded box clear of the edges and the notch, centred like Words to learn, and is never taller
+   than the room it has, so when the keyboard opens (the page then ends at its top, capacitor.config.ts)
+   the box sits above it and scrolls inside. :where keeps these weaker than the words window's own. */
+:where(:root[data-app]) .modal-backdrop {
+  place-items: center;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom))
+    max(12px, env(safe-area-inset-left));
+}
+:where(:root[data-app]) .modal {
+  width: min(440px, 100%);
+  max-height: calc(100dvh - max(12px, env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom)));
+  border-radius: 28px;
+  padding-bottom: 22px;
+}
+
 @media (max-width: 640px) {
   .ctrl span {
     display: none;
