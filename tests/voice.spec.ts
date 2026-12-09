@@ -135,6 +135,54 @@ test.describe('speaker buttons, text-only view', () => {
     await expect(page.locator('[data-testid=speak-word][data-state=playing]')).toHaveCount(0);
   });
 
+  test('in the iPhone app pressing again plays a fresh copy from the start, never a rewound one', async ({ browser }) => {
+    const context = await browser.newContext();
+    // What Capacitor's bridge adds inside the iPhone app (src/lib/nativeApp.ts).
+    await context.addInitScript(() => Object.assign(window, { Capacitor: { isNativePlatform: () => true } }));
+    const page = await context.newPage();
+    await fakeAudio(page);
+    // Whether each played clip had played before, and every rewind (a set of currentTime).
+    await page.addInitScript(() => {
+      const w = window as unknown as { __media: { fresh: boolean[]; seeks: number } };
+      w.__media = { fresh: [], seeks: 0 };
+      const play = HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play = function (this: HTMLMediaElement) {
+        w.__media.fresh.push(this.played.length === 0);
+        return play.call(this);
+      };
+      const time = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'currentTime')!;
+      Object.defineProperty(HTMLMediaElement.prototype, 'currentTime', {
+        ...time,
+        set(this: HTMLMediaElement, v: number) {
+          w.__media.seeks++;
+          time.set!.call(this, v);
+        },
+      });
+    });
+    await openTextView(page);
+    const word = textCard(page).getByTestId('speak-word');
+    // Played to the end twice…
+    for (let i = 0; i < 2; i++) {
+      await word.click();
+      await expect(word).toHaveAttribute('data-state', 'playing');
+      await expect(word).toHaveAttribute('data-state', 'idle');
+    }
+    // …then cut off by the sentence's speaker, and played again. (On a slow machine the word may have
+    // ended just before the cut: either way, its next press must play a fresh copy.)
+    await word.click();
+    await expect(word).toHaveAttribute('data-state', 'playing');
+    const sentence = textCard(page).getByTestId('speak-sentence').first();
+    await sentence.click();
+    await expect(sentence).toHaveAttribute('data-state', 'playing');
+    await word.click();
+    await expect(word).toHaveAttribute('data-state', 'playing');
+    const w = `https://img.durar.space/${AUDIO.word}`;
+    expect((await played(page)).map((p) => p.src)).toEqual([w, w, w, `https://img.durar.space/${AUDIO.examples[0]}`, w]);
+    const media = await page.evaluate(() => (window as unknown as { __media: { fresh: boolean[]; seeks: number } }).__media);
+    expect(media).toEqual({ fresh: [true, true, true, true, true], seeks: 0 });
+    await context.close();
+  });
+
   test('axe finds nothing with the speakers showing and one failed', async ({ page }) => {
     await fakeAudio(page, { fail: true });
     await openTextView(page);

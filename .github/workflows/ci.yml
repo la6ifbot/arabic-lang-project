@@ -119,8 +119,9 @@ jobs:
 
   build-and-test:
     runs-on: ubuntu-latest
-    # The browser tests take 13–17 minutes under software WebGL, and setup 1–8 minutes.
-    timeout-minutes: 30
+    # The browser tests take 13–17 minutes under software WebGL, and setup 1–8 minutes. By 8 Dec 2026
+    # whole runs took 24–28 minutes, and one with two retried failures was cut off at 30, so 40.
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
