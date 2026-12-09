@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { onNavigate, slugFromPath, topicFromPath } from '../lib/router';
 import { prefersReducedMotion } from '../lib/device';
+import { isNativeApp } from '../lib/nativeApp';
 import { topicSlugs } from '../lib/topics';
 import { TODAY, WORD_BY_SLUG } from '../lib/words';
 import { MAX_ZOOM, MIN_ZOOM, ZOOM_FIT } from '../lib/zoom';
@@ -118,6 +119,9 @@ export function topicOrder(topic: string | null): string[] {
   return [first, ...shuffled.filter((s) => s !== first)];
 }
 
+// Read once at start: Capacitor's own code replaces the test's stand-in later (src/scene/CrispText.tsx).
+const APP = isNativeApp();
+
 export const useDurar = create<DurarState>((set, get) => ({
   order: initialOrder(null),
   topic: null,
@@ -208,14 +212,20 @@ export const useDurar = create<DurarState>((set, get) => ({
     const { order, departures, topic: current } = get();
     if (topic === current) return;
     const now = performance.now();
-    const next = topicOrder(topic);
+    let next = topicOrder(topic);
+    // In the app, choosing a sea always brings a new card up. Today's pearl leads both the whole sea
+    // and its own topics, so with it on screen the card stayed and the choice looked lost (Lativ, 9 Dec
+    // 2026). When the card on screen would lead the new sea, that sea's next card rises instead; the
+    // card goes to the back of the order and Previous brings it back.
+    const stays = APP && next[0] === order[0] && next.length > 1;
+    if (stays) next = [...next.slice(1), next[0]];
     // Every card on screen that isn't staying sinks away; the topic's first pearl rises.
     const leaving = (sceneCards.visible.length ? sceneCards.visible : order.slice(0, 1)).filter((s) => !next.slice(0, 12).includes(s));
     set({
       topic,
       switchedAt: now,
       order: next,
-      history: [],
+      history: stays ? [order[0]] : [],
       known: null,
       turn: null,
       // Reduced motion: no rise from the deep; the new cards fade in where they belong.
