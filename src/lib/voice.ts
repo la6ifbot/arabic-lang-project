@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { IMAGE_ORIGIN } from '../../shared/site';
 import { audioOf } from './audioKeys';
 import { isNativeApp } from './nativeApp';
+import { spreadTimes } from './readingTimes';
 
 /**
  * Lives in the voice chunk (src/ui/Voice.tsx), which loads while the browser is idle (./voiceLoader).
@@ -109,6 +110,8 @@ export interface ReadingDetail extends Sentence {
 
 /** Lights each word a moment before it's heard, which reads as "on time". */
 const LEAD_MS = 60;
+/** The quiet at the end of a sentence's audio, left out when sharing time among its last words. */
+const TAIL_MS = 300;
 const timings = new Map<string, Promise<{ n: number; t: (number | null)[] } | null>>();
 
 /** A sentence's word timings (`<hash>.words.json` beside its audio), or null without them. */
@@ -144,6 +147,10 @@ function readAlong(a: HTMLAudioElement, key: string, sentence: Sentence) {
       word = w;
       window.dispatchEvent(new CustomEvent<ReadingDetail>('durar:reading', { detail: { ...sentence, n, word: w } }));
     };
+    // Words Polly gave no start get theirs from the time around them (./readingTimes), once the
+    // audio's length is known; the last words end a little before it (the clip's closing silence).
+    let starts: readonly (number | null)[] = t;
+    let spread = false;
     const tick = () => {
       if (current !== a) {
         if (lighting === a) {
@@ -152,9 +159,13 @@ function readAlong(a: HTMLAudioElement, key: string, sentence: Sentence) {
         }
         return;
       }
+      if (!spread && Number.isFinite(a.duration) && a.duration > 0) {
+        starts = spreadTimes(t, a.duration * 1000 - TAIL_MS);
+        spread = true;
+      }
       const ms = a.currentTime * 1000 + LEAD_MS;
       let w = -1;
-      t.forEach((s, i) => {
+      starts.forEach((s, i) => {
         if (s !== null && s <= ms) w = i;
       });
       if (w !== word && !a.paused) tell(w);

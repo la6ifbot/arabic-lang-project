@@ -364,7 +364,8 @@ test.describe('word links in the iPhone app', () => {
 
   test('while the sentence is read aloud, each word lights in turn with its counterpart, then the light goes out', async ({ page }) => {
     test.slow();
-    // The audio host, faked: a minute of silence, and word timings for the 4 Arabic words. The clock the
+    // The audio host, faked: a minute of silence, and word timings for the 4 Arabic words, القصيدة without
+    // its own (as Polly does for a word with the article: it starts halfway, at 600 ms). The clock the
     // light follows (the audio's currentTime) is set by the test, step by step: here the 3D scene is drawn
     // in software and the page can freeze for seconds, so real time would skip words.
     const wav = (seconds: number) => {
@@ -386,7 +387,7 @@ test.describe('word links in the iPhone app', () => {
     };
     await page.route('https://img.durar.space/audio/**', (route) =>
       route.request().url().endsWith('.words.json')
-        ? route.fulfill({ json: { n: 4, t: [0, 600, 1200, 1800] }, headers: { 'access-control-allow-origin': '*' } })
+        ? route.fulfill({ json: { n: 4, t: [0, null, 1200, 1800] }, headers: { 'access-control-allow-origin': '*' } })
         : route.fulfill({ body: wav(60), headers: { 'content-type': 'audio/wav' } }),
     );
     await page.addInitScript(() => {

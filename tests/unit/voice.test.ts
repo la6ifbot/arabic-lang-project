@@ -3,6 +3,7 @@ import words from '../../src/data/words.json';
 import { fullWord } from '../../src/lib/wordDetails';
 import { SENTENCE_RATE, VOICE, speech, speechSsml, timesKey, wordAudio, wordSpeech, wordTimes, type SpeechMark } from '../../shared/audio';
 import { cost, speechJobs, spotCheck, timesJobs } from '../../scripts/voice.mjs';
+import { spreadTimes } from '../../src/lib/readingTimes';
 import { sayError, validateWords } from '../../scripts/lib/word-schema.mjs';
 import { rowsToWords, wordsToRows } from '../../scripts/lib/sheet.mjs';
 import topics from '../../src/data/topics.json';
@@ -86,6 +87,16 @@ describe('word timings (the app lights the word being read)', () => {
     const split = { ...m[1], time: 700, start: m[1].start + 2, value: Buffer.from(sp.ssml).subarray(m[1].start + 2, m[1].end).toString() };
     const sentence = { time: 0, type: 'sentence', start: 0, end: 1, value: '<' };
     expect(wordTimes(sp.ssml, sp.text, [sentence, m[0], m[1], split, m[3]])).toEqual({ n: 4, t: [6, 480, null, 1500] });
+  });
+
+  test('in the app, words Polly said with the word before them share the time around them', () => {
+    // As on the host: الْقَصِيدَةُ and الدِّيوَانْ had no mark of their own (said with the word before).
+    expect(spreadTimes([25, null, 1065, null], 2000)).toEqual([25, 545, 1065, 1533]);
+    expect(spreadTimes([25, null, null, 1523, 1773], 3000)).toEqual([25, 524, 1024, 1523, 1773]);
+    expect(spreadTimes([null, 400, 900], 1500)).toEqual([200, 400, 900]);
+    expect(spreadTimes([25, 480, 1010, 1500], 2000)).toEqual([25, 480, 1010, 1500]);
+    // An end before the last known start (a short clip): the words after it start with it.
+    expect(spreadTimes([25, 900, null], 500)).toEqual([25, 900, 900]);
   });
 
   test('marks that spell nothing are paired in order when the counts agree, else the sentence has no light', () => {

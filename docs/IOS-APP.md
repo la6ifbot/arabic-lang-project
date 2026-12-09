@@ -291,4 +291,10 @@ stopped. The website plays sentences as before.
 - **The app follows the audio's own clock** (`readAlong` in src/lib/voice.ts), so the slow voice
   lights the words slowly too, and sends a `durar:reading` event at each new word;
   src/scene/CrispText.tsx lights it on the card (`readWord` in src/lib/sentenceLinks.ts).
+- **Some words have no start of their own.** Polly says a word beginning with the article together
+  with the word before it ("kāna l-ghawṣu"), one mark for both, so in the first files only about 1
+  sentence in 6 had a start for every word. The app shares the time between the known starts around
+  such a word evenly, up to the end of the audio for the last ones (src/lib/readingTimes.ts), so the
+  files didn't need making again. One sentence (amir's first) didn't match at all and plays without
+  the light.
 - A sentence without timings, or edited since its audio was made, plays without the light.

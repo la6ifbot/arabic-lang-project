@@ -93,8 +93,10 @@ export interface SpeechMark {
 
 /**
  * The file's content: `n`, the number of words in the spoken text (split at spaces, like the card),
- * and `t`, each word's start in milliseconds (null where Polly marked none); `t` is null when the
- * marks couldn't be matched to the words, so the sentence plays without the light.
+ * and `t`, each word's start in milliseconds, null where Polly marked none: it says a word starting
+ * with the article together with the word before it, one mark for both (the app shares out the time,
+ * src/lib/readingTimes.ts). `t` is null when the marks couldn't be matched to the words, so the
+ * sentence plays without the light.
  */
 export interface WordTimes {
   n: number;
