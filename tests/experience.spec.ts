@@ -391,7 +391,8 @@ test.describe('fallbacks & accessibility', () => {
     await expect(speakers.first()).toHaveAccessibleName('Play the word أَهْل');
     await speakers.first().click();
     await expect(speakers.first()).toHaveAttribute('data-state', /loading|playing/);
-    expect(asked).toContain(speech({ ar: 'أَهْل' }).key);
+    // The button shows "loading" before the browser asks for the file: wait for the request.
+    await expect.poll(() => asked).toContain(speech({ ar: 'أَهْل' }).key);
     await context.close();
   });
 
