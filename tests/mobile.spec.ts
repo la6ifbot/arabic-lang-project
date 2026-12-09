@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
-import { focused, focusedSlug, waitForScene } from './helpers';
+import topics from '../src/data/topics.json' with { type: 'json' };
+import { focused, focusedSlug, today, waitForScene } from './helpers';
 
 async function touchSwipe(page: Page, fromX: number, toX: number, y: number) {
   const cdp = await page.context().newCDPSession(page);
@@ -369,5 +370,30 @@ test.describe('word links in the iPhone app', () => {
     await expect.poll(() => crisp.evaluate((c) => (c as HTMLElement).style.opacity), { timeout: 15000 }).toBe('1');
     await expect(crisp).not.toHaveAttribute('data-words');
     await expect(crisp).not.toHaveAttribute('data-lit');
+  });
+});
+
+test.describe('choosing a sea in the iPhone app', () => {
+  // Lativ, 9 Dec 2026: with today's pearl on screen, choosing a sea it leads (the whole sea, or its own
+  // topic) left the card where it was, so the choice looked lost until a second sea was chosen.
+  test('with today’s pearl on screen, the whole sea brings a new card up; Previous brings the pearl back', async ({ page }) => {
+    const pearl = today();
+    // The app reopens on the sea chosen last time, with today's pearl first even when it isn't in it.
+    const remembered = topics.find((t) => !pearl.topics.includes(t.id))!.id;
+    await page.addInitScript((topic) => {
+      localStorage.setItem('durar-topic', topic);
+      Object.assign(window, { Capacitor: { isNativePlatform: () => true } });
+    }, remembered);
+    await page.goto('/');
+    await waitForScene(page);
+    await expect(focused(page)).toHaveAttribute('data-slug', pearl.slug);
+
+    await page.getByTestId('topic-picker').getByRole('button', { name: /Part of the sea/ }).tap();
+    await page.getByRole('menuitemradio', { name: 'The whole sea' }).tap();
+    await expect(page.getByTestId('topic-picker').getByRole('button', { name: /Part of the sea/ })).toContainText('The whole sea');
+    await expect(focused(page)).not.toHaveAttribute('data-slug', pearl.slug);
+
+    await page.getByTestId('btn-previous').tap();
+    await expect(focused(page)).toHaveAttribute('data-slug', pearl.slug);
   });
 });

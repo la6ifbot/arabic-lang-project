@@ -252,6 +252,16 @@ the card to not have any blur at all." (Signing in worked: the screenshot shows 
 - **No glow round the Arabic word** in the app: that soft halo was itself a blur.
 - While a card moves (a swipe) its text is the 3D picture for that moment, as before.
 
+From build 2612091743 (9 Dec 2026), Lativ: choosing a sea "didn't move the card for the first time
+until i clicked on another sea".
+
+- **Choosing a sea always brings a new card up.** Today's pearl leads the whole sea and its own topics,
+  and the app reopens on the last sea with today's pearl first even when it isn't in it. So with the
+  pearl on screen, choosing the whole sea (or the pearl's topic) left the same card there and the
+  choice looked lost. Now, when the card on screen would lead the new sea, that sea's next card rises
+  instead; the card goes to the back of the order, and Previous brings it back (`setTopic` in
+  src/state/store.ts). The website keeps today's pearl in place.
+
 ## Word links (9 Dec 2026)
 
 Lativ: "I want that when a user tap on a word in the english or the arabic sentence, it highlights the
