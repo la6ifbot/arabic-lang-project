@@ -8,6 +8,7 @@ import { mayHaveWebGL2, pickQuality, prefersReducedMotion } from './lib/device';
 import { loadCardFonts } from './lib/fonts';
 import { isFullscreen, offersFullscreen, takeInstallHint, toggleFullscreen } from './lib/fullscreen';
 import { cancelIdle, whenIdle } from './lib/idle';
+import { isNativeApp } from './lib/nativeApp';
 import { loadedVoice, useVoiceModule, withVoice } from './lib/voiceLoader';
 import { WORD_BY_SLUG } from './lib/words';
 import { linkHandler, syncUrl, useRoute } from './lib/router';
@@ -38,6 +39,8 @@ import { useCardZone } from './ui/useCardZone';
 const Experience = lazy(() => import('./scene/Experience').then((m) => ({ default: m.Experience })));
 // Pages and dialogs that most visits never open are their own small chunks too.
 const LibraryPage = lazy(() => import('./pages/LibraryPage'));
+// The iPhone app's My Pearls is only the saved pearls (Lativ, 9 Dec 2026).
+const SavedPearlsPage = lazy(() => import('./pages/SavedPearlsPage'));
 const DeepPage = lazy(() => import('./pages/DeepPage'));
 const PrivacyPage = lazy(() => import('./pages/PrivacyPage'));
 const CreditsPage = lazy(() => import('./pages/CreditsPage'));
@@ -111,7 +114,11 @@ export function App() {
       ) : (
         <Suspense fallback={<div className="page-loading" aria-hidden="true" />}>
           {route.name === 'library' ? (
-            <LibraryPage />
+            isNativeApp() ? (
+              <SavedPearlsPage />
+            ) : (
+              <LibraryPage />
+            )
           ) : route.name === 'deep' ? (
             <DeepPage />
           ) : route.name === 'privacy' ? (

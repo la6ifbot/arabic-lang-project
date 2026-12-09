@@ -2,6 +2,7 @@
 // load on demand from ./wordDetails, so the first-paint bundle doesn't grow with the word count.
 import raw from '../data/words.json?core';
 import { pearlOfTheDay } from '../../shared/pearlOfTheDay';
+import { isNativeApp } from './nativeApp';
 import type { WordCore } from '../types';
 
 export const WORDS: WordCore[] = raw;
@@ -9,6 +10,14 @@ export const WORD_BY_SLUG: ReadonlyMap<string, WordCore> = new Map(WORDS.map((w)
 
 /** Today's Pearl of the Day (Amsterdam calendar day), fixed for this visit. */
 export const TODAY = pearlOfTheDay(WORDS);
+
+/**
+ * Words the iPhone app leaves out of its cards and search (Lativ, 9 Dec 2026: زَبَرْجَد). They stay in
+ * the data, so the website, the daily email and the Pearl of the Day schedule are unchanged (zabarjad's
+ * day there is 24 Jan 2028), and a saved one still shows in My Pearls.
+ */
+const APP_HIDDEN: ReadonlySet<string> = new Set(['zabarjad']);
+export const inApp = (slug: string) => !(APP_HIDDEN.has(slug) && typeof window !== 'undefined' && isNativeApp());
 
 const AR_MARKS = /[ؐ-ًؚ-ٰٟۖ-ۭـ]/g;
 const ARABIC = /[؀-ۿ]/;
@@ -85,6 +94,7 @@ export function searchWords(query: string, limit = 7): WordCore[] {
   }
 
   return scored
+    .filter((s) => inApp(s.word.slug))
     .sort((a, b) => b.score - a.score || a.word.translit.length - b.word.translit.length)
     .slice(0, limit)
     .map((s) => s.word);
