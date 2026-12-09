@@ -7,10 +7,12 @@
 //   • `npm run voice -- --only=durrah,bahr` (with the Polly key set) saves those words' audio to
 //     .voice/ to listen to locally.
 // To remake one word's audio (a bad take), give it "say": { "take": 2 } in words.json; see docs/CONTENT.md.
+// Each sentence also gets its word timings beside its audio (<hash>.words.json, shared/audio.ts
+// `wordTimes`): the iPhone app lights the word being read. Polly bills them like audio, per character.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { AUDIO_REGION, VOICE, VOICE_PICKED, wordSpeech } from '../shared/audio.ts';
+import { AUDIO_REGION, VOICE, VOICE_PICKED, timesKey, wordSpeech, wordTimes } from '../shared/audio.ts';
 import { IMAGE_ORIGIN } from '../shared/site.ts';
 import { checkOnHost, headOnHost, pool, putOnce, s3 } from './lib/image-host.mjs';
 
@@ -29,6 +31,16 @@ export function speechJobs(words) {
     s.examples.forEach((sp, i) => add(sp, `example ${i + 1}`));
   }
   return [...seen.values()];
+}
+
+/**
+ * Every sentence's word timings (shared/audio.ts `wordTimes`): [{ key, ssml, text, chars, slug, what }],
+ * keyed beside the sentence's audio. Polly bills them like audio, per character (Lativ agreed, 9 Dec 2026).
+ */
+export function timesJobs(words) {
+  return speechJobs(words)
+    .filter((j) => j.what.startsWith('example'))
+    .map((j) => ({ ...j, key: timesKey(j.key) }));
 }
 
 /** What a voice tends to misread in a headword (decision 3), tested on the vowelled spelling. */
@@ -61,18 +73,28 @@ async function polly() {
   if (!accessKeyId || !secretAccessKey) return null;
   const { PollyClient, SynthesizeSpeechCommand } = await import('@aws-sdk/client-polly');
   const client = new PollyClient({ region: AUDIO_REGION, credentials: { accessKeyId, secretAccessKey } });
-  return async (ssml) => {
+  const ask = async (ssml, format) => {
     const r = await client.send(
       new SynthesizeSpeechCommand({
         Engine: VOICE.engine,
         VoiceId: VOICE.name,
-        OutputFormat: 'mp3',
-        SampleRate: VOICE.engine === 'neural' ? '24000' : '22050',
+        OutputFormat: format,
         TextType: 'ssml',
         Text: ssml,
+        ...(format === 'json' ? { SpeechMarkTypes: ['word'] } : { SampleRate: VOICE.engine === 'neural' ? '24000' : '22050' }),
       }),
     );
     return Buffer.from(await r.AudioStream.transformToByteArray());
+  };
+  return {
+    synth: (ssml) => ask(ssml, 'mp3'),
+    /** Polly's word speech marks for the same SSML: one JSON object per line. */
+    marks: async (ssml) =>
+      (await ask(ssml, 'json'))
+        .toString('utf8')
+        .split('\n')
+        .filter((l) => l.trim())
+        .map((l) => JSON.parse(l)),
   };
 }
 
@@ -80,7 +102,9 @@ async function main() {
   const args = process.argv.slice(2);
   const only = args.find((a) => a.startsWith('--only='))?.slice(7).split(',');
   const words = JSON.parse(readFileSync(join(ROOT, 'src/data/words.json'), 'utf8'));
-  const jobs = speechJobs(only ? words.filter((w) => only.includes(w.slug)) : words);
+  const chosen = only ? words.filter((w) => only.includes(w.slug)) : words;
+  const jobs = speechJobs(chosen);
+  const timed = timesJobs(chosen);
   const total = jobs.reduce((n, j) => n + j.chars, 0);
   console.log(`voice: ${VOICE.name} (${VOICE.engine}), ${jobs.length} files, ${total} characters (about $${cost(total).toFixed(2)} to make them all).`);
 
@@ -108,41 +132,55 @@ async function main() {
   }
 
   if (args.includes('--check')) {
-    const { missing, noCors } = await checkOnHost(jobs.map((j) => j.key));
-    if (noCors.length) console.warn(`voice: ${noCors.length} file(s) are served without CORS headers (fine for <audio>).`);
+    const all = [...jobs, ...timed];
+    const { missing, noCors } = await checkOnHost(all.map((j) => j.key));
+    // The word timings are fetched by the app's page, which needs the host's CORS headers.
+    if (noCors.length) console.warn(`voice: ${noCors.length} file(s) are served without CORS headers (fine for <audio>, not for the word timings).`);
     if (missing.length) {
-      const byKey = new Map(jobs.map((j) => [j.key, j]));
+      const byKey = new Map(all.map((j) => [j.key, j]));
       console.error(`voice: ${missing.length} file(s) missing on the host, e.g.:`);
       for (const k of missing.slice(0, 10)) console.error(`  ${byKey.get(k).slug} (${byKey.get(k).what}): ${k}`);
       console.error('CI makes them with `npm run voice -- --upload` once the POLLY_AWS_* secrets are set.');
       process.exit(1);
     }
-    console.log('voice: every word and sentence has audio.');
+    console.log('voice: every word and sentence has audio, and every sentence its word timings.');
     return;
   }
 
-  const synth = await polly();
-  if (!synth) {
+  const p = await polly();
+  if (!p) {
     console.warn('voice: no Polly key (POLLY_AWS_ACCESS_KEY_ID / POLLY_AWS_SECRET_ACCESS_KEY); nothing made.');
     return;
   }
+  const times = async (j) => {
+    const t = wordTimes(j.ssml, j.text, await p.marks(j.ssml));
+    if (!t.t) console.warn(`voice: ${j.slug} (${j.what}): Polly's word marks don't match its words; it plays without the light.`);
+    return JSON.stringify(t);
+  };
 
   if (args.includes('--upload')) {
-    const { missing } = await headOnHost(jobs.map((j) => j.key));
+    const { missing } = await headOnHost([...jobs, ...timed].map((j) => j.key));
     const todo = jobs.filter((j) => missing.includes(j.key));
+    const todoTimes = timed.filter((j) => missing.includes(j.key));
     const client = await s3();
     let chars = 0;
     await pool(todo, 4, async (j) => {
-      await putOnce(client, j.key, await synth(j.ssml), 'audio/mpeg');
+      await putOnce(client, j.key, await p.synth(j.ssml), 'audio/mpeg');
       chars += j.chars;
     });
-    console.log(`voice: made ${todo.length} file(s), ${chars} characters billed (about $${cost(chars).toFixed(4)}).`);
+    await pool(todoTimes, 4, async (j) => {
+      await putOnce(client, j.key, await times(j), 'application/json');
+      chars += j.chars;
+    });
+    console.log(`voice: made ${todo.length} audio and ${todoTimes.length} word-timing file(s), ${chars} characters billed (about $${cost(chars).toFixed(4)}).`);
     return;
   }
 
   mkdirSync(OUT, { recursive: true });
-  for (const j of jobs) writeFileSync(join(OUT, `${j.slug}-${j.what.replace(' ', '')}.mp3`), await synth(j.ssml));
-  console.log(`voice: saved ${jobs.length} file(s) to .voice/`);
+  const name = (j) => `${j.slug}-${j.what.replace(' ', '')}`;
+  for (const j of jobs) writeFileSync(join(OUT, `${name(j)}.mp3`), await p.synth(j.ssml));
+  for (const j of timed) writeFileSync(join(OUT, `${name(j)}.words.json`), await times(j));
+  console.log(`voice: saved ${jobs.length} audio and ${timed.length} word-timing file(s) to .voice/`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

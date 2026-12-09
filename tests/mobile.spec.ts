@@ -363,6 +363,74 @@ test.describe('word links in the iPhone app', () => {
     await expect.poll(() => crisp.getAttribute('data-lit'), { timeout: 15000 }).toBe('');
   });
 
+  test('while the sentence is read aloud, each word lights in turn with its counterpart, then the light goes out', async ({ page }) => {
+    test.slow();
+    // The audio host, faked: a minute of silence, and word timings for the 4 Arabic words, القصيدة without
+    // its own (as Polly does for a word with the article: it starts halfway, at 600 ms). The clock the
+    // light follows (the audio's currentTime) is set by the test, step by step: here the 3D scene is drawn
+    // in software and the page can freeze for seconds, so real time would skip words.
+    const wav = (seconds: number) => {
+      const n = Math.round(8000 * seconds);
+      const b = Buffer.alloc(44 + n * 2);
+      b.write('RIFF', 0);
+      b.writeUInt32LE(36 + n * 2, 4);
+      b.write('WAVEfmt ', 8);
+      b.writeUInt32LE(16, 16);
+      b.writeUInt16LE(1, 20);
+      b.writeUInt16LE(1, 22);
+      b.writeUInt32LE(8000, 24);
+      b.writeUInt32LE(16000, 28);
+      b.writeUInt16LE(2, 32);
+      b.writeUInt16LE(16, 34);
+      b.write('data', 36);
+      b.writeUInt32LE(n * 2, 40);
+      return b;
+    };
+    await page.route('https://img.durar.space/audio/**', (route) =>
+      route.request().url().endsWith('.words.json')
+        ? route.fulfill({ json: { n: 4, t: [0, null, 1200, 1800] }, headers: { 'access-control-allow-origin': '*' } })
+        : route.fulfill({ body: wav(60), headers: { 'content-type': 'audio/wav' } }),
+    );
+    await page.addInitScript(() => {
+      Object.assign(window, { Capacitor: { isNativePlatform: () => true } });
+      const w = window as unknown as { __t?: number };
+      const real = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'currentTime')!;
+      Object.defineProperty(HTMLMediaElement.prototype, 'currentTime', {
+        get(this: HTMLMediaElement) {
+          return w.__t ?? real.get!.call(this);
+        },
+        set(this: HTMLMediaElement, v: number) {
+          real.set!.call(this, v);
+        },
+      });
+    });
+    const at = (seconds: number) => page.evaluate((t) => Object.assign(window, { __t: t }), seconds);
+    await page.goto('/word/durrah');
+    await sceneSettled(page);
+    const crisp = page.locator('.crisp-text');
+    await expect.poll(() => crisp.evaluate((c) => (c as HTMLElement).style.opacity), { timeout: 15000 }).toBe('1');
+    // On phones the sentence's speaker shows once something has played: the word first.
+    await page.getByTestId('speak-word').first().tap();
+    await at(0);
+    const sentence = page.getByTestId('speak-sentence').first();
+    await sentence.tap();
+    await expect(sentence).toHaveAttribute('data-state', 'playing');
+    // “هذه القصيدة درة الديوان.”: هذه = This, القصيدة = poem, درة = is the pearl, الديوان = of the whole collection.
+    const steps: [number, string][] = [
+      [0, '0|0|0'],
+      [0.7, '0|1|1'],
+      [1.3, '0|2|2,3,4'],
+      [2, '0|3|5,6,7,8'],
+    ];
+    for (const [t, lit] of steps) {
+      await at(t);
+      await expect.poll(() => crisp.getAttribute('data-lit'), { timeout: 15000 }).toBe(lit);
+    }
+    // Stopped (a second tap on its speaker; an ended sentence is the same), the light goes out.
+    await sentence.tap();
+    await expect.poll(() => crisp.getAttribute('data-lit'), { timeout: 15000 }).toBe('');
+  });
+
   test('the website’s card has no word links', async ({ page }) => {
     await page.goto('/word/durrah');
     await sceneSettled(page);
