@@ -223,9 +223,13 @@ test.describe('windows in the iPhone app', () => {
     const box = await openSignIn(page, false);
     // (Within a pixel, once the window's rise has settled.)
     await expect.poll(async () => (await box.boundingBox())!.x).toBeLessThan(1);
-    const b = (await box.boundingBox())!;
-    expect(b.width).toBeGreaterThan(400);
-    expect(Math.abs(874 - (b.y + b.height))).toBeLessThan(1);
+    expect((await box.boundingBox())!.width).toBeGreaterThan(400);
+    await expect
+      .poll(async () => {
+        const b = (await box.boundingBox())!;
+        return Math.abs(874 - (b.y + b.height));
+      })
+      .toBeLessThan(1);
   });
 });
 
@@ -302,5 +306,68 @@ test.describe('sharp card text in the iPhone app', () => {
     expect(Number(await page.getByTestId('scene').getAttribute('data-zoom'))).toBeGreaterThan(1.1);
     await expect.poll(() => stretch(page), { timeout: 15000 }).toBeCloseTo(1, 1);
     await expect.poll(() => crisp.evaluate((c) => (c as HTMLElement).style.opacity), { timeout: 15000 }).toBe('1');
+  });
+});
+
+/**
+ * Where a word of the resting card's sentences is on screen: its centre on the sharp copy
+ * (`data-words`, e.g. "ar0.2" = example 0's third Arabic word), through the copy's 3D transform.
+ */
+async function sentenceWordAt(page: Page, word: string) {
+  return page.locator('.crisp-text').evaluate((el: HTMLCanvasElement, word) => {
+    const hit = (el.dataset.words ?? '').split(' ').find((w) => w.startsWith(`${word}@`));
+    if (!hit) throw new Error(`no ${word} in ${el.dataset.words}`);
+    const [fx, fy] = hit.split('@')[1].split(',').map(Number);
+    const ratio = el.width / parseFloat(el.style.width);
+    const p = new DOMMatrix(getComputedStyle(el).transform).transformPoint(new DOMPoint((fx * el.width) / ratio, (fy * el.height) / ratio));
+    const box = el.offsetParent!.getBoundingClientRect();
+    return { x: box.left + p.x / p.w, y: box.top + p.y / p.w };
+  }, word);
+}
+
+test.describe('word links in the iPhone app', () => {
+  // Lativ, 9 Dec 2026: a tap on a word of a card's sentence, in the Arabic or the English, lights its
+  // counterpart in the other language.
+  test.use({ viewport: { width: 402, height: 874 }, deviceScaleFactor: 3 });
+
+  test('a tapped sentence word lights with its counterpart, and goes out on a second tap or a new card', async ({ page }) => {
+    test.slow();
+    await page.addInitScript(() => Object.assign(window, { Capacitor: { isNativePlatform: () => true } }));
+    await page.goto('/word/durrah');
+    await sceneSettled(page);
+    const crisp = page.locator('.crisp-text');
+    await expect.poll(() => crisp.evaluate((c) => (c as HTMLElement).style.opacity), { timeout: 15000 }).toBe('1');
+    await expect(crisp).toHaveAttribute('data-lit', '');
+    // “هذه القصيدة درة الديوان.” — “This poem is the pearl of the whole collection.”
+    // درة (the third Arabic word) is “is the pearl”.
+    let at = await sentenceWordAt(page, 'ar0.2');
+    await page.mouse.click(at.x, at.y);
+    await expect(crisp).toHaveAttribute('data-lit', '0|2|2,3,4');
+    // “collection.” is الديوان, with “of the whole”.
+    at = await sentenceWordAt(page, 'en0.8');
+    await page.mouse.click(at.x, at.y);
+    await expect(crisp).toHaveAttribute('data-lit', '0|3|5,6,7,8');
+    // A second tap on a lit word puts the light out; the card stays put.
+    at = await sentenceWordAt(page, 'en0.6');
+    await page.mouse.click(at.x, at.y);
+    await expect(crisp).toHaveAttribute('data-lit', '');
+    await expect(page.getByTestId('focused-word')).toHaveAttribute('data-slug', 'durrah');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    // Lit, then the next card: the light doesn't follow.
+    at = await sentenceWordAt(page, 'ar0.1');
+    await page.mouse.click(at.x, at.y);
+    await expect(crisp).toHaveAttribute('data-lit', '0|1|1');
+    await page.keyboard.press('ArrowRight');
+    await expect(page.getByTestId('focused-word')).not.toHaveAttribute('data-slug', 'durrah');
+    await expect.poll(() => crisp.getAttribute('data-lit'), { timeout: 15000 }).toBe('');
+  });
+
+  test('the website’s card has no word links', async ({ page }) => {
+    await page.goto('/word/durrah');
+    await sceneSettled(page);
+    const crisp = page.locator('.crisp-text');
+    await expect.poll(() => crisp.evaluate((c) => (c as HTMLElement).style.opacity), { timeout: 15000 }).toBe('1');
+    await expect(crisp).not.toHaveAttribute('data-words');
+    await expect(crisp).not.toHaveAttribute('data-lit');
   });
 });

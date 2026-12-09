@@ -1,6 +1,7 @@
 import type { Word } from '../types';
 import { FONT_AR, FONT_EN } from './fonts';
 import { isNativeApp } from './nativeApp';
+import type { LitWords, SentenceWord, Side } from './sentenceLinks';
 
 /** Card proportions (width / height). Shared by the 3D mesh, the HTML fallback and exports. */
 export const CARD_ASPECT = 0.7;
@@ -9,6 +10,9 @@ const INK = '#f4efe3';
 const INK_SOFT = 'rgba(214, 232, 236, 0.78)';
 const INK_FAINT = 'rgba(196, 222, 228, 0.52)';
 const INK_TRANSLIT_APP = 'rgba(226, 240, 242, 0.92)';
+/** A lit sentence word (the iPhone app's word links, src/lib/sentenceLinks.ts): pale gold on a soft gold band. */
+const INK_LIT = '#ffe2a3';
+const LIT_BAND = 'rgba(236, 196, 120, 0.26)';
 
 interface Line {
   text: string;
@@ -17,6 +21,8 @@ interface Line {
   size: number;
   rtl: boolean;
   gapBefore: number;
+  /** A line of an example sentence: which example and side, and the sentence's number of its first word. */
+  sentence?: { ex: number; side: Side; first: number };
 }
 
 function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
@@ -44,12 +50,22 @@ function layoutBody(
 ): Line[] {
   const maxW = W * 0.8;
   const out: Line[] = [];
-  const push = (text: string, size: number, font: string, color: string, rtl: boolean, gapBefore: number) => {
+  const push = (
+    text: string,
+    size: number,
+    font: string,
+    color: string,
+    rtl: boolean,
+    gapBefore: number,
+    sentence?: { ex: number; side: Side },
+  ) => {
     ctx.font = font.replace('{s}', `${size}px`);
     ctx.direction = rtl ? 'rtl' : 'ltr';
-    wrap(ctx, text, maxW).forEach((t, i) =>
-      out.push({ text: t, font: ctx.font, color, size, rtl, gapBefore: i === 0 ? gapBefore : 0 }),
-    );
+    let first = 0;
+    wrap(ctx, text, maxW).forEach((t, i) => {
+      out.push({ text: t, font: ctx.font, color, size, rtl, gapBefore: i === 0 ? gapBefore : 0, sentence: sentence && { ...sentence, first } });
+      first += t.split(' ').length;
+    });
   };
 
   const s = (n: number) => Math.round(n * scale * (W / 900));
@@ -59,8 +75,8 @@ function layoutBody(
   if (secondary.length) push(secondary.join('; '), s(36), `italic 500 {s} ${FONT_EN}`, INK_SOFT, false, s(10));
 
   word.examples.slice(0, maxExamples).forEach((ex, i) => {
-    push(ex.ar, e(52), `400 {s} ${FONT_AR}`, INK, true, s(i === 0 ? 70 : 46));
-    push(ex.en, e(33), `italic 500 {s} ${FONT_EN}`, INK_SOFT, false, e(12));
+    push(ex.ar, e(52), `400 {s} ${FONT_AR}`, INK, true, s(i === 0 ? 70 : 46), { ex: i, side: 'ar' });
+    push(ex.en, e(33), `italic 500 {s} ${FONT_EN}`, INK_SOFT, false, e(12), { ex: i, side: 'en' });
     if (ex.source) push(`— ${ex.source}`, s(26), `500 {s} ${FONT_EN}`, INK_FAINT, false, s(4));
   });
   return out;
@@ -74,15 +90,52 @@ function inkWidth(ctx: CanvasRenderingContext2D, text: string) {
 
 const blockHeight = (lines: Line[]) => lines.reduce((h, l) => h + l.gapBefore + l.size * 1.45, 0);
 
+/** Where each word of a centred line sits (pixels, left to right on the canvas), its font and direction set. */
+function wordSpans(ctx: CanvasRenderingContext2D, l: Line, cx: number) {
+  const words = l.text.split(' ');
+  const total = ctx.measureText(l.text).width;
+  let before = 0;
+  return words.map((w, k) => {
+    const width = ctx.measureText(w).width;
+    // Right to left for Arabic: the first word is at the right end.
+    const x0 = l.rtl ? cx + total / 2 - before - width : cx - total / 2 + before;
+    before = ctx.measureText(words.slice(0, k + 1).join(' ') + ' ').width;
+    return { text: w, i: l.sentence!.first + k, x0, x1: x0 + width };
+  });
+}
+
+/** A rounded band behind lit words (no `roundRect`: older iPhones lack it). */
+function band(ctx: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number) {
+  const r = Math.min((y1 - y0) / 2, (x1 - x0) / 2);
+  ctx.beginPath();
+  ctx.moveTo(x0 + r, y0);
+  ctx.arcTo(x1, y0, x1, y1, r);
+  ctx.arcTo(x1, y1, x0, y1, r);
+  ctx.arcTo(x0, y1, x0, y0, r);
+  ctx.arcTo(x0, y0, x1, y0, r);
+  ctx.closePath();
+  ctx.fillStyle = LIT_BAND;
+  ctx.fill();
+}
+
+/**
+ * The iPhone app's word links: `words` receives the box of every example-sentence word as drawn, and
+ * the words in `lit` are drawn lit (src/lib/sentenceLinks.ts). The website never passes these.
+ */
+export interface CardLinks {
+  words?: SentenceWord[];
+  lit?: LitWords | null;
+}
+
 /**
  * Draws a word card's text (no background — the shader paints the pearl body) onto a canvas.
  * Arabic is shaped by the browser's text engine (connected letterforms, diacritics) with
  * `direction = 'rtl'`, then uploaded as a texture so it takes part in the scene's lighting.
  * Returns the widest line's width as a fraction of the card width (how far a pinch can zoom).
  * `head`, when given, receives the band the transliteration and headword cover, as fractions of the
- * card's height from the top (a tap there unthreads the word).
+ * card's height from the top (a tap there unthreads the word). `links`: see CardLinks.
  */
-export function drawCard(canvas: HTMLCanvasElement, word: Word, head?: { top: number; bottom: number }): number {
+export function drawCard(canvas: HTMLCanvasElement, word: Word, head?: { top: number; bottom: number }, links?: CardLinks): number {
   const W = canvas.width;
   const H = canvas.height;
   const ctx = canvas.getContext('2d')!;
@@ -169,12 +222,50 @@ export function drawCard(canvas: HTMLCanvasElement, word: Word, head?: { top: nu
     }
   }
   let y = top + Math.max(0, (bottom - top - blockHeight(lines)) * 0.28);
+  if (links?.words) links.words.length = 0;
   for (const l of lines) {
     y += l.gapBefore + l.size * 1.45;
     ctx.font = l.font;
     ctx.direction = l.rtl ? 'rtl' : 'ltr';
+    const base = y - l.size * 0.4;
+    const sentence = links && l.sentence;
+    const spans = sentence ? wordSpans(ctx, l, W / 2) : [];
+    const litOnes = sentence && links.lit?.ex === sentence.ex ? links.lit[sentence.side] : [];
+    const lit = spans.filter((s) => litOnes.includes(s.i));
+    if (lit.length) {
+      // One band per run of lit words, kept inside the line's own height.
+      const m = ctx.measureText(l.text);
+      const pad = l.size * 0.14;
+      const top = Math.max(base - m.actualBoundingBoxAscent - pad, y - l.size * 1.45);
+      const bottom = Math.min(base + m.actualBoundingBoxDescent + pad, y);
+      const runs = [...lit].sort((a, b) => a.i - b.i).reduce<{ i: number; x0: number; x1: number }[]>((acc, s) => {
+        const last = acc[acc.length - 1];
+        if (last && s.i === last.i + 1) Object.assign(last, { i: s.i, x0: Math.min(last.x0, s.x0), x1: Math.max(last.x1, s.x1) });
+        else acc.push({ i: s.i, x0: s.x0, x1: s.x1 });
+        return acc;
+      }, []);
+      // Out to under half a space each side, so a band never reaches the next word.
+      for (const r of runs) band(ctx, r.x0 - l.size * 0.11, top, r.x1 + l.size * 0.11, bottom);
+    }
     ctx.fillStyle = l.color;
-    ctx.fillText(l.text, W / 2, y - l.size * 0.4);
+    ctx.fillText(l.text, W / 2, base);
+    ctx.fillStyle = INK_LIT;
+    for (const s of lit) ctx.fillText(s.text, (s.x0 + s.x1) / 2, base);
+    if (sentence && links.words) {
+      // Each word's box: the line's height, and out to halfway across the spaces either side.
+      const space = ctx.measureText(' ').width / 2;
+      for (const s of spans) {
+        links.words.push({
+          ex: sentence.ex,
+          side: sentence.side,
+          i: s.i,
+          x0: (s.x0 - space) / W,
+          x1: (s.x1 + space) / W,
+          y0: (y - l.size * 1.45 - l.gapBefore / 2) / H,
+          y1: y / H,
+        });
+      }
+    }
     widest = Math.max(widest, inkWidth(ctx, l.text));
   }
   return widest / W;
