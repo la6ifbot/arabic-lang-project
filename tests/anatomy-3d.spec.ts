@@ -129,28 +129,47 @@ test.describe('“tap the word” glow and hint', () => {
 
 test.describe('the walk-through’s box on the word', () => {
   // The light box and the band the transliteration and headword cover, both in page pixels.
-  async function onTheWord(app: boolean, browser: import('@playwright/test').Browser, phone = false) {
+  type OnTheWord = { light: { x: number; y: number; width: number; height: number }; bandTop: number; bandBottom: number; cardHeight: number };
+
+  /**
+   * The walk-through's box on its word step, measured once `arrived` says it has reached the word. The
+   * box glides there from the whole card, then follows the card every frame; with several 3D pages
+   * drawing at once (CI) the page updates seldom and it gets there late, so a fixed wait measured the
+   * box still round the whole card. If it never arrives, the checks below fail on the last reading.
+   */
+  async function onTheWord(app: boolean, browser: import('@playwright/test').Browser, arrived: (m: OnTheWord) => boolean, phone = false) {
     // phone: the size of the iPhone 17 Pro it was seen on.
     const size = phone ? { viewport: { width: 402, height: 874 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 } : {};
     const context = await browser.newContext({ storageState: { cookies: [], origins: [] }, ...size });
-    // What Capacitor's bridge adds inside the iPhone app (src/lib/nativeApp.ts).
-    if (app) await context.addInitScript(() => Object.assign(window, { Capacitor: { isNativePlatform: () => true } }));
-    const page = await context.newPage();
-    await page.goto('/');
-    await waitForSea(page);
-    await page.getByTestId('tour-next').click();
-    await expect(page.getByTestId('tour')).toHaveAttribute('data-step', 'word');
-    await page.waitForTimeout(1200); // the card settles; the box follows it every frame
-    const light = (await page.locator('.tour-light').boundingBox())!;
-    const [bandTop, bandBottom] = (await page.locator('.save-anchor').getAttribute('data-head-band'))!.split(',').map(Number);
-    const [, cardTop, , cardBottom] = (await page.locator('.save-anchor').getAttribute('data-card'))!.split(',').map(Number);
-    await context.close();
-    return { light, bandTop, bandBottom, cardHeight: cardBottom - cardTop };
+    try {
+      // What Capacitor's bridge adds inside the iPhone app (src/lib/nativeApp.ts).
+      if (app) await context.addInitScript(() => Object.assign(window, { Capacitor: { isNativePlatform: () => true } }));
+      const page = await context.newPage();
+      await page.goto('/');
+      await waitForSea(page);
+      await page.getByTestId('tour-next').click();
+      await expect(page.getByTestId('tour')).toHaveAttribute('data-step', 'word');
+      const measure = async (): Promise<OnTheWord> => {
+        const light = (await page.locator('.tour-light').boundingBox())!;
+        const [bandTop, bandBottom] = (await page.locator('.save-anchor').getAttribute('data-head-band'))!.split(',').map(Number);
+        const [, cardTop, , cardBottom] = (await page.locator('.save-anchor').getAttribute('data-card'))!.split(',').map(Number);
+        return { light, bandTop, bandBottom, cardHeight: cardBottom - cardTop };
+      };
+      let m = await measure();
+      for (const end = Date.now() + 20000; !arrived(m) && Date.now() < end; m = await measure()) await page.waitForTimeout(250);
+      return m;
+    } finally {
+      await context.close();
+    }
   }
+
+  const framesWord = ({ light, bandTop, bandBottom }: OnTheWord) =>
+    light.y <= bandTop && light.y + light.height >= bandBottom && light.height < bandBottom - bandTop + 30;
+  const fifthOfCard = ({ light, cardHeight }: OnTheWord) => Math.abs(light.height - (cardHeight * 0.2 + 16)) < 3;
 
   for (const phone of [false, true]) {
     test(`in the iPhone app it frames the whole word${phone ? ' (iPhone size)' : ''}`, async ({ browser }) => {
-      const { light, bandTop, bandBottom } = await onTheWord(true, browser, phone);
+      const { light, bandTop, bandBottom } = await onTheWord(true, browser, framesWord, phone);
       expect(light.y).toBeLessThanOrEqual(bandTop);
       expect(light.y + light.height).toBeGreaterThanOrEqual(bandBottom);
       expect(light.height).toBeLessThan(bandBottom - bandTop + 30);
@@ -158,7 +177,7 @@ test.describe('the walk-through’s box on the word', () => {
   }
 
   test('on the website it keeps its box (a fifth of the card high)', async ({ browser }) => {
-    const { light, cardHeight } = await onTheWord(false, browser);
+    const { light, cardHeight } = await onTheWord(false, browser, fifthOfCard);
     expect(Math.abs(light.height - (cardHeight * 0.2 + 16))).toBeLessThan(3);
   });
 });
