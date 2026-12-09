@@ -3,7 +3,8 @@ import { join, resolve, sep } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import { deepFlag, emailSignupFlag } from './shared/flags';
 import { canonicalOrigin } from './shared/site';
-import { audioLookup } from './shared/audio';
+import { audioLookup, speech } from './shared/audio';
+import { transliterate } from './shared/translit';
 import type { Word, WordDetailKey } from './src/types';
 
 /**
@@ -82,11 +83,28 @@ export const splitWords = (): Plugin => ({
     return JSON.stringify(part ? Object.fromEntries(words.map((w) => [w.slug, details(w)])) : words.map(pick));
   },
 });
+
+/**
+ * `learn.json?app`: the iPhone app's Words to learn (src/lib/learnWords.ts), each word with how to say
+ * it in English letters (`tr`, shared/translit.ts) and the key of its audio (`audio`, made by
+ * scripts/voice.mjs like a headword's). Lativ, 9 Dec 2026: a way to pronounce each word.
+ */
+export const learnWords = (): Plugin => ({
+  name: 'durar-learn-words',
+  enforce: 'pre',
+  load(id) {
+    const [path, query = ''] = id.replace(/\\/g, '/').split('?');
+    if (query !== 'app' || !path.endsWith('/src/data/learn.json')) return null;
+    const lists = JSON.parse(readFileSync(path, 'utf8')) as Record<string, { ar: string }[]>;
+    const say = (g: { ar: string }) => ({ ...g, tr: transliterate(g.ar), audio: speech({ ar: g.ar }).key });
+    return JSON.stringify(Object.fromEntries(Object.entries(lists).map(([slug, list]) => [slug, list.map(say)])));
+  },
+});
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), cleanUrls(), slimTopics(), splitWords()],
+  plugins: [react(), tailwindcss(), cleanUrls(), slimTopics(), splitWords(), learnWords()],
   define: {
     __EMAIL_SIGNUP__: JSON.stringify(emailSignupFlag(process.env)),
     __DEEP__: JSON.stringify(deepFlag(process.env)),

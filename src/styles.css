@@ -3097,6 +3097,22 @@ a.acct-item {
   color: var(--glow);
   font: 500 2.1rem/1.5 var(--font-ar);
 }
+/* The word with its speaker beside it (on the word's right: it reads right to left), centred together. */
+.learn-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.learn-speak {
+  margin-inline-end: -10px;
+}
+/* How to say it, in English letters (like the card's transliteration). */
+.learn-say {
+  margin: -6px 0 4px;
+  color: var(--ink-soft);
+  font: italic 400 1.05rem/1.4 var(--font-en);
+}
 .learn-meaning {
   margin: 0 0 14px;
   color: var(--ink);

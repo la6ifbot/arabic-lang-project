@@ -17,3 +17,9 @@ declare module '*/words.json?audio' {
   const audio: import('./types').AudioLookup;
   export default audio;
 }
+
+/** The iPhone app's Words to learn with how to say each (vite.config.ts, learnWords). Import only from src/lib/learnWords.ts. */
+declare module '*/learn.json?app' {
+  const lists: Record<string, import('./lib/learnWords').LearnWord[]>;
+  export default lists;
+}

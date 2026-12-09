@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { focused, focusedSlug, today, trackErrors, waitForScene } from './helpers';
+import { speech } from '../shared/audio';
+import { focused, focusedSlug, silentWav, today, trackErrors, waitForScene } from './helpers';
 
 test.describe('immersive scene', () => {
   test('opens on the first pearl with no errors and no scrolling', async ({ page }) => {
@@ -366,6 +367,31 @@ test.describe('fallbacks & accessibility', () => {
     await expect(dialog.locator('.learn-meaning').first()).toHaveText('family; people (of a place)');
     await expect(dialog.locator('.learn-source')).toHaveText('Meanings from Hans Wehr’s dictionary');
     await expect(dialog).toContainText('Diving for pearls was once the trade of the people of the Gulf.');
+    await context.close();
+  });
+
+  test('in the iPhone app each word to learn says how it sounds: English letters, and a speaker', async ({ browser }) => {
+    // Lativ, 9 Dec 2026: "needs to have a way to pronounce" each word. The audio host is faked.
+    const context = await browser.newContext();
+    const asked: string[] = [];
+    await context.route('https://img.durar.space/audio/**', (route) => {
+      asked.push(new URL(route.request().url()).pathname.slice(1));
+      return route.fulfill({ body: silentWav(1), headers: { 'content-type': 'audio/wav' } });
+    });
+    await context.addInitScript(() => Object.assign(window, { Capacitor: { isNativePlatform: () => true } }));
+    const page = await context.newPage();
+    await page.goto('/word/ghaws');
+    await waitForScene(page);
+    await page.getByTestId('words-button').click();
+    const dialog = page.getByRole('dialog', { name: 'Words to learn' });
+    // أَهْل, كِتَاب, صَدَفَة
+    await expect(dialog.getByTestId('learn-say')).toHaveText(['ahl', 'kitāb', 'ṣadafah']);
+    const speakers = dialog.getByTestId('speak-learn');
+    await expect(speakers).toHaveCount(3);
+    await expect(speakers.first()).toHaveAccessibleName('Play the word أَهْل');
+    await speakers.first().click();
+    await expect(speakers.first()).toHaveAttribute('data-state', /loading|playing/);
+    expect(asked).toContain(speech({ ar: 'أَهْل' }).key);
     await context.close();
   });
 
