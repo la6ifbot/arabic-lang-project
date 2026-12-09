@@ -44,6 +44,8 @@ export interface Speech {
   ssml: string;
   /** Characters Polly bills (the text inside the tags). */
   chars: number;
+  /** The text it reads (the vowelled `say.ar` when there is one). */
+  text: string;
 }
 
 interface Spoken {
@@ -57,20 +59,77 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
  * The SSML for a headword or sentence. Hala and Zayd are Gulf Arabic voices that read Modern
  * Standard Arabic inside <lang xml:lang="arb">; for Zeina (Standard Arabic already) it changes nothing.
  */
-export function speechSsml({ ar, say }: Spoken, rate?: string): { ssml: string; chars: number } {
+export function speechSsml({ ar, say }: Spoken, rate?: string): { ssml: string; chars: number; text: string } {
   const text = say?.ar ?? ar;
   const spoken = say?.ipa ? `<phoneme alphabet="ipa" ph="${esc(say.ipa)}">${esc(text)}</phoneme>` : esc(text);
   const inner = rate ? `<prosody rate="${rate}">${spoken}</prosody>` : spoken;
-  return { ssml: `<speak><lang xml:lang="arb">${inner}</lang></speak>`, chars: text.length };
+  return { ssml: `<speak><lang xml:lang="arb">${inner}</lang></speak>`, chars: text.length, text };
 }
 
 export function speech(item: Spoken, voice: Voice = VOICE, rate?: string): Speech {
-  const { ssml, chars } = speechSsml(item, rate);
+  const { ssml, chars, text } = speechSsml(item, rate);
   const hash = createHash('sha256')
     .update(JSON.stringify([AUDIO_VERSION, voice.id, voice.engine, ssml, item.say?.take ?? 0]))
     .digest('hex')
     .slice(0, 12);
-  return { key: `audio/${voice.id}/${hash}.mp3`, ssml, chars };
+  return { key: `audio/${voice.id}/${hash}.mp3`, ssml, chars, text };
+}
+
+/**
+ * When each word of a sentence starts in its audio (Lativ, 9 Dec 2026: in the iPhone app the word
+ * being read lights up). Made from Polly's word "speech marks" for the very SSML the audio was made
+ * from, and kept beside it on the host: `<hash>.words.json` next to `<hash>.mp3`.
+ */
+export const timesKey = (audioKey: string) => audioKey.replace(/\.mp3$/, '.words.json');
+
+/** One of Polly's word speech marks: `start`/`end` are byte offsets in the input. */
+export interface SpeechMark {
+  time: number;
+  type: string;
+  start: number;
+  end: number;
+  value: string;
+}
+
+/**
+ * The file's content: `n`, the number of words in the spoken text (split at spaces, like the card),
+ * and `t`, each word's start in milliseconds (null where Polly marked none); `t` is null when the
+ * marks couldn't be matched to the words, so the sentence plays without the light.
+ */
+export interface WordTimes {
+  n: number;
+  t: (number | null)[] | null;
+}
+
+/**
+ * Matches Polly's word marks to the words of `text` (the spoken text inside `ssml`). Each mark's bytes
+ * must spell its word in the SSML, or in the text alone (whichever Polly counted in); failing both,
+ * marks and words are paired in order when there are as many of each.
+ */
+export function wordTimes(ssml: string, text: string, marks: SpeechMark[]): WordTimes {
+  const words = [...text.matchAll(/\S+/g)].map((m) => ({
+    from: Buffer.byteLength(text.slice(0, m.index)),
+    to: Buffer.byteLength(text.slice(0, m.index + m[0].length)),
+  }));
+  const said = marks.filter((m) => m.type === 'word');
+  const n = words.length;
+  const spoken = esc(text);
+  const at = ssml.indexOf(spoken);
+  for (const [input, offset] of [
+    [ssml, at < 0 ? -1 : Buffer.byteLength(ssml.slice(0, at))],
+    [spoken, 0],
+  ] as const) {
+    if (offset < 0) continue;
+    const bytes = Buffer.from(input);
+    if (!said.length || !said.every((m) => bytes.subarray(m.start, m.end).toString() === m.value)) continue;
+    const t: (number | null)[] = words.map(() => null);
+    for (const m of said) {
+      const i = words.findIndex((w) => m.start - offset >= w.from && m.start - offset < w.to);
+      if (i >= 0 && t[i] === null) t[i] = m.time;
+    }
+    return { n, t };
+  }
+  return { n, t: said.length === n ? said.map((m) => m.time) : null };
 }
 
 interface AudioWord extends Spoken {

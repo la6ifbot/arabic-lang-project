@@ -99,10 +99,31 @@ export const litKey = (lit: LitWords | null) => (lit ? `${lit.ex}|${lit.ar.join(
 export function tapCard(slug: string, examples: readonly { ar: string; en: string }[], x: number, y: number) {
   const hit = cardLinks.drawn === slug ? wordAt(cardLinks.words, x, y) : undefined;
   const lit = cardLinks.slug === slug ? cardLinks.lit : null;
+  reading = false;
   cardLinks.slug = slug;
   if (!hit || !examples[hit.ex] || (lit && lit.ex === hit.ex && lit[hit.side].includes(hit.i))) {
     cardLinks.lit = null;
     return;
   }
   cardLinks.lit = linkedWords(links?.[slug]?.[hit.ex], examples[hit.ex], hit.ex, hit.side, hit.i);
+}
+
+/** True while the light shows the word being read (not a tapped one). */
+let reading = false;
+
+/**
+ * The reading light (Lativ, 9 Dec 2026): while the app reads a card's sentence aloud, word `word` of
+ * example `ex` (of `n` words as spoken) lights with its counterpart, like a tapped one; -1 puts the
+ * light out when the sentence ends. A sentence edited since its audio was made (`n` differs) stays dark.
+ */
+export function readWord(slug: string, examples: readonly { ar: string; en: string }[], ex: number, n: number, word: number) {
+  const sentence = examples[ex];
+  if (word < 0 || !sentence || count(sentence.ar) !== n) {
+    if (reading && cardLinks.slug === slug) cardLinks.lit = null;
+    reading = false;
+    return;
+  }
+  reading = true;
+  cardLinks.slug = slug;
+  cardLinks.lit = linkedWords(links?.[slug]?.[ex], sentence, ex, 'ar', word);
 }

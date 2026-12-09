@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import words from '../../src/data/words.json';
 import { fullWord } from '../../src/lib/wordDetails';
-import { SENTENCE_RATE, VOICE, speech, speechSsml, wordAudio, wordSpeech } from '../../shared/audio';
-import { cost, speechJobs, spotCheck } from '../../scripts/voice.mjs';
+import { SENTENCE_RATE, VOICE, speech, speechSsml, timesKey, wordAudio, wordSpeech, wordTimes, type SpeechMark } from '../../shared/audio';
+import { cost, speechJobs, spotCheck, timesJobs } from '../../scripts/voice.mjs';
 import { sayError, validateWords } from '../../scripts/lib/word-schema.mjs';
 import { rowsToWords, wordsToRows } from '../../scripts/lib/sheet.mjs';
 import topics from '../../src/data/topics.json';
@@ -53,6 +53,46 @@ describe('audio keys (shared/audio.ts)', () => {
     }
     // The whole set stays far under the $5 check-in line (decision 1).
     expect(cost(jobs.reduce((n, j) => n + j.chars, 0), 'neural')).toBeLessThan(1);
+  });
+});
+
+describe('word timings (the app lights the word being read)', () => {
+  // durrah's first sentence, read from its vowelled copy: هَذِهِ الْقَصِيدَةُ دُرَّةُ الدِّيوَانْ.
+  const sp = speech(durrah.examples[0], VOICE, SENTENCE_RATE);
+  const words = [...sp.text.matchAll(/\S+/g)];
+  /** Polly-style marks, with byte offsets counted in `input`, which holds the text at `at`. */
+  const marks = (input: string, times: number[]): SpeechMark[] =>
+    words.map((m, i) => {
+      const start = Buffer.byteLength(input.slice(0, input.indexOf(sp.text) + m.index!));
+      const value = m[0].replace(/[.،]$/, ''); // Polly leaves the full stop out of the word
+      return { time: times[i], type: 'word', start, end: start + Buffer.byteLength(value), value };
+    });
+
+  test('sit beside each sentence’s audio, one file per sentence', () => {
+    expect(timesKey(sp.key)).toBe(sp.key.replace('.mp3', '.words.json'));
+    const jobs = timesJobs(WORDS);
+    expect(jobs).toHaveLength(speechJobs(WORDS).filter((j) => j.what.startsWith('example')).length);
+    expect(jobs.find((j) => j.slug === 'durrah' && j.what === 'example 1')!.key).toBe(timesKey(sp.key));
+  });
+
+  test('match Polly’s marks to the words, whether it counts bytes in the SSML or in the text', () => {
+    expect(words).toHaveLength(4);
+    expect(wordTimes(sp.ssml, sp.text, marks(sp.ssml, [6, 480, 1010, 1500]))).toEqual({ n: 4, t: [6, 480, 1010, 1500] });
+    expect(wordTimes(sp.ssml, sp.text, marks(sp.text, [6, 480, 1010, 1500]))).toEqual({ n: 4, t: [6, 480, 1010, 1500] });
+  });
+
+  test('a word Polly gave no mark is null; a word it split keeps its first mark; other marks are ignored', () => {
+    const m = marks(sp.ssml, [6, 480, 1010, 1500]);
+    const split = { ...m[1], time: 700, start: m[1].start + 2, value: Buffer.from(sp.ssml).subarray(m[1].start + 2, m[1].end).toString() };
+    const sentence = { time: 0, type: 'sentence', start: 0, end: 1, value: '<' };
+    expect(wordTimes(sp.ssml, sp.text, [sentence, m[0], m[1], split, m[3]])).toEqual({ n: 4, t: [6, 480, null, 1500] });
+  });
+
+  test('marks that spell nothing are paired in order when the counts agree, else the sentence has no light', () => {
+    const odd = marks(sp.ssml, [6, 480, 1010, 1500]).map((m) => ({ ...m, start: m.start + 1000, end: m.end + 1000 }));
+    expect(wordTimes(sp.ssml, sp.text, odd)).toEqual({ n: 4, t: [6, 480, 1010, 1500] });
+    expect(wordTimes(sp.ssml, sp.text, odd.slice(1))).toEqual({ n: 4, t: null });
+    expect(wordTimes(sp.ssml, sp.text, [])).toEqual({ n: 4, t: null });
   });
 });
 

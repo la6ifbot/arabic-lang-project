@@ -1,6 +1,6 @@
 import { createPortal } from 'react-dom';
 import { audioOf } from '../lib/audioKeys';
-import { play, setSlow, useVoice } from '../lib/voice';
+import { play, setSlow, useVoice, type Sentence } from '../lib/voice';
 import { WORD_BY_SLUG } from '../lib/words';
 
 // The voice chunk: everything here loads while the browser is idle (src/lib/voiceLoader.ts), so
@@ -14,7 +14,7 @@ export { playWord, prefetchWord, stop } from '../lib/voice';
 export function Speaker({ slug, example, what = 'the sentence', className }: { slug: string; example?: number; what?: string; className?: string }) {
   const a = audioOf(slug);
   if (example === undefined) return <SpeakButton audio={a?.word} what={`the word ${WORD_BY_SLUG.get(slug)?.ar ?? ''}`} kind="word" className={className} />;
-  return <SpeakButton audio={a?.examples[example]} what={what} kind="sentence" className={className} />;
+  return <SpeakButton audio={a?.examples[example]} what={what} kind="sentence" className={className} sentence={{ slug, ex: example }} />;
 }
 
 /** A speaker button for one headword or sentence (Phase 0.8, decision 4). */
@@ -23,11 +23,14 @@ function SpeakButton({
   what,
   kind,
   className = '',
+  sentence,
 }: {
   audio: string | undefined;
   what: string;
   kind: 'word' | 'sentence';
   className?: string;
+  /** For a sentence: which card and example it is (the app's reading light). */
+  sentence?: Sentence;
 }) {
   const phase = useVoice((s) => (s.key === audio ? s.phase : 'idle'));
   if (!audio) return null;
@@ -42,7 +45,7 @@ function SpeakButton({
         aria-keyshortcuts={kind === 'word' ? 'P' : 'Shift+P'}
         aria-busy={phase === 'loading' || undefined}
         title={`${label} (${kind === 'word' ? 'P' : 'Shift+P'})`}
-        onClick={() => play(audio, what)}
+        onClick={() => play(audio, what, sentence)}
         onPointerDown={(e) => e.stopPropagation()}
         data-testid={`speak-${kind}`}
       >

@@ -273,3 +273,22 @@ counter part of the other language."
   them, and lists the sentence. Link meaning to meaning: an Arabic word with all the English words
   that translate it (its "the", "of", "to" included), one link per Arabic word or phrase. Until a
   sentence's links match its word counts again, the app lights only the tapped word.
+
+## The reading light (9 Dec 2026)
+
+Lativ: "when a user decides to read a sentence it highlights which word is being read". In the app,
+while a card's sentence plays (its speaker, or Shift+P), the word being read lights in gold with its
+English counterpart, as if tapped (Word links above); the light goes out when the sentence ends or is
+stopped. The website plays sentences as before.
+
+- **The timings are Polly's.** `npm run voice -- --upload` (the images job in CI) asks Amazon Polly for
+  each sentence's word "speech marks" from the same SSML as its audio, and keeps them beside it on
+  img.durar.space as `<hash>.words.json`: `{"n": words, "t": [ms each word starts]}`
+  (`wordTimes` in shared/audio.ts matches the marks to the words, split at spaces like the card).
+  Polly bills them like audio, per character: about $0.54 for the first 594 sentences, agreed by
+  Lativ (9 Dec 2026); a new or edited sentence costs a fraction of a cent. `--check` fails if any
+  sentence lacks them.
+- **The app follows the audio's own clock** (`readAlong` in src/lib/voice.ts), so the slow voice
+  lights the words slowly too, and sends a `durar:reading` event at each new word;
+  src/scene/CrispText.tsx lights it on the card (`readWord` in src/lib/sentenceLinks.ts).
+- A sentence without timings, or edited since its audio was made, plays without the light.

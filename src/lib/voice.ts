@@ -90,6 +90,80 @@ function renew(key: string, old: HTMLAudioElement) {
 
 const duck = (playing: boolean) => window.dispatchEvent(new CustomEvent('durar:voice', { detail: { playing } }));
 
+/** A card's sentence: word `slug`'s example `ex`. */
+export interface Sentence {
+  slug: string;
+  ex: number;
+}
+
+/**
+ * The reading light (Lativ, 9 Dec 2026), in the iPhone app only: while a card's sentence plays, a
+ * `durar:reading` event names the word being read, `word` counted from 0 in the spoken text of `n`
+ * words (-1: none, the sentence has ended). src/scene/CrispText.tsx lights it on the card. The
+ * timings are Polly's, made with the audio (shared/audio.ts `wordTimes`).
+ */
+export interface ReadingDetail extends Sentence {
+  n: number;
+  word: number;
+}
+
+/** Lights each word a moment before it's heard, which reads as "on time". */
+const LEAD_MS = 60;
+const timings = new Map<string, Promise<{ n: number; t: (number | null)[] } | null>>();
+
+/** A sentence's word timings (`<hash>.words.json` beside its audio), or null without them. */
+function wordStarts(key: string) {
+  let p = timings.get(key);
+  if (!p) {
+    p = fetch(audioUrl(key.replace(/\.mp3$/, '.words.json')))
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: unknown) => {
+        const v = j as { n?: unknown; t?: unknown } | null;
+        return v && typeof v.n === 'number' && Array.isArray(v.t) ? { n: v.n, t: v.t as (number | null)[] } : null;
+      })
+      .catch(() => {
+        timings.delete(key); // offline: tried again next time
+        return null;
+      });
+    timings.set(key, p);
+  }
+  return p;
+}
+
+/** The clip the light follows: a sentence played again takes it over, and only it puts the light out. */
+let lighting: HTMLAudioElement | null = null;
+
+/** Follows `a` while it plays, telling the card which word is being read. */
+function readAlong(a: HTMLAudioElement, key: string, sentence: Sentence) {
+  void wordStarts(key).then((times) => {
+    if (!times || current !== a) return;
+    lighting = a;
+    const { n, t } = times;
+    let word = -1;
+    const tell = (w: number) => {
+      word = w;
+      window.dispatchEvent(new CustomEvent<ReadingDetail>('durar:reading', { detail: { ...sentence, n, word: w } }));
+    };
+    const tick = () => {
+      if (current !== a) {
+        if (lighting === a) {
+          lighting = null;
+          if (word >= 0) tell(-1);
+        }
+        return;
+      }
+      const ms = a.currentTime * 1000 + LEAD_MS;
+      let w = -1;
+      t.forEach((s, i) => {
+        if (s !== null && s <= ms) w = i;
+      });
+      if (w !== word && !a.paused) tell(w);
+      requestAnimationFrame(tick);
+    };
+    tick();
+  });
+}
+
 export function stop() {
   const a = current;
   if (!a) return;
@@ -104,9 +178,9 @@ export function stop() {
 
 /**
  * Plays `key`; `what` names it for the live region ("the word دُرَّة"). Pressing the button that is
- * playing stops it.
+ * playing stops it. `sentence`: which card sentence it is, for the app's reading light.
  */
-export function play(key: string, what: string) {
+export function play(key: string, what: string, sentence?: Sentence) {
   const s = useVoice.getState();
   if (s.key === key && (s.phase === 'playing' || s.phase === 'loading')) return stop();
   stop();
@@ -145,17 +219,19 @@ export function play(key: string, what: string) {
   if (!app) a.currentTime = 0;
   say(`Playing ${what}${s.slow ? ', slowly' : ''}`);
   a.play().catch(failed);
+  if (app && sentence) readAlong(a, key, sentence);
 }
 
 /** Loads the focused card's audio (headword and first sentence), so the first press plays at once. */
 export function prefetchWord(slug: string) {
   const a = audioOf(slug);
   if (a) [a.word, ...a.examples.slice(0, 1)].forEach(element);
+  if (app && a?.examples[0]) void wordStarts(a.examples[0]);
 }
 
 /** P / Shift+P: plays a word's headword or first sentence. */
 export function playWord(slug: string, ar: string, sentence: boolean) {
   const a = audioOf(slug);
   const key = sentence ? a?.examples[0] : a?.word;
-  if (key) play(key, sentence ? 'the example sentence' : `the word ${ar}`);
+  if (key) play(key, sentence ? 'the example sentence' : `the word ${ar}`, sentence ? { slug, ex: 0 } : undefined);
 }

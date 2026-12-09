@@ -5,7 +5,8 @@ import { CARD_ASPECT, drawCard } from '../lib/cardTexture';
 import { rectToQuad, type Pt } from '../lib/homography';
 import { cancelIdle, whenIdle } from '../lib/idle';
 import { isNativeApp } from '../lib/nativeApp';
-import { cardLinks, litKey, loadSentenceLinks } from '../lib/sentenceLinks';
+import { cardLinks, litKey, loadSentenceLinks, readWord } from '../lib/sentenceLinks';
+import type { ReadingDetail } from '../lib/voice';
 import { fullWord } from '../lib/wordDetails';
 import { crispText } from '../state/anchors';
 import { gesture } from '../state/store';
@@ -61,7 +62,14 @@ export function CrispText() {
 
   useEffect(() => {
     if (APP) loadSentenceLinks().catch(() => {});
+    // The reading light (src/lib/voice.ts): the word being read lights on its card, redrawn below.
+    const onReading = (e: Event) => {
+      const { slug, ex, n, word } = (e as CustomEvent<ReadingDetail>).detail;
+      readWord(slug, fullWord(slug)?.examples ?? [], ex, n, word);
+    };
+    if (APP) window.addEventListener('durar:reading', onReading);
     return () => {
+      window.removeEventListener('durar:reading', onReading);
       const el = crispText.el;
       if (el) el.style.opacity = '0';
       focusedCard.ink = 1;
