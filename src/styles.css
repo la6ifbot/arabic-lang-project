@@ -1757,6 +1757,39 @@ a.acct-item {
   padding-bottom: 22px;
 }
 
+/* The window's pearly edge was a layer laid over the box (.modal::before), and when a window scrolled
+   to fit above the keyboard the layer scrolled with the text: a stray curved line ran through it
+   (Lativ's screenshot of Sign in, 9 Dec 2026). In the app the edge is the box's own border, painted by
+   its background, which stays put while the content scrolls. */
+:root[data-app] .modal {
+  --modal-fill: rgba(6, 28, 38, 0.92);
+  border-color: transparent;
+  background:
+    radial-gradient(120% 60% at 30% 0%, rgba(80, 160, 170, 0.18), transparent 70%) padding-box,
+    linear-gradient(var(--modal-fill), var(--modal-fill)) padding-box,
+    linear-gradient(rgba(6, 28, 38, 0.5), rgba(6, 28, 38, 0.5)) border-box,
+    conic-gradient(from 210deg, #f6d8ff, #c8fff4, #fff4d8, #d8e8ff, #ffd8ec, #c8fff4, #f6d8ff) border-box;
+}
+:root[data-app] .modal.words-modal-app {
+  --modal-fill: rgba(5, 24, 33, 0.97);
+}
+:root[data-app] .modal::before {
+  display: none;
+}
+/* With the keyboard open (the page then ends at its top) a window drops its small pearl and some of its
+   top padding, so Sign in fits above the keyboard without scrolling; the title keeps clear of the ✕. */
+@media (max-height: 620px) {
+  :root[data-app] .modal {
+    padding-top: 18px;
+  }
+  :root[data-app] .modal-pearl {
+    display: none;
+  }
+  :root[data-app] .modal-title {
+    padding: 0 30px;
+  }
+}
+
 @media (max-width: 640px) {
   .ctrl span {
     display: none;

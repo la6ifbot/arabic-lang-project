@@ -197,6 +197,26 @@ test.describe('windows in the iPhone app', () => {
     const k = (await box.boundingBox())!;
     expect(k.y).toBeGreaterThanOrEqual(12);
     await expect(box.getByLabel('Email')).toBeInViewport();
+    // Compact above the keyboard: no small pearl, and the ✕ stays in sight.
+    await expect(box.locator('.modal-pearl')).toBeHidden();
+    await expect(box.getByRole('button', { name: 'Close' })).toBeInViewport({ ratio: 1 });
+  });
+
+  test('keep their pearly edge on the box when they scroll', async ({ page }) => {
+    // The edge was a layer over the box that scrolled with the text, leaving a stray curved line
+    // through it (Lativ's screenshot, 9 Dec 2026). Now it is the box's border, painted by its background.
+    const box = await openSignIn(page, true);
+    await page.setViewportSize({ width: 402, height: 380 });
+    await expect.poll(() => box.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+    await box.evaluate((el) => (el.scrollTop = el.scrollHeight));
+    const look = await box.evaluate((el) => ({
+      layer: getComputedStyle(el, '::before').display,
+      background: getComputedStyle(el).backgroundImage,
+      clip: getComputedStyle(el).backgroundClip,
+    }));
+    expect(look.layer).toBe('none');
+    expect(look.background).toContain('conic-gradient');
+    expect(look.clip.split(',').pop()!.trim()).toBe('border-box');
   });
 
   test('the website keeps its sheet along the bottom edge', async ({ page }) => {

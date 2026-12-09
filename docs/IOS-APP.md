@@ -193,8 +193,9 @@ and Pearl of the Day by email: "fix these misalignments":
 - **The keyboard no longer covers a window.** The app had nothing that made room for the keyboard,
   so it slid over the sign-in and email forms and hid the field being typed in. The official keyboard
   plugin (`@capacitor/keyboard` 8.0.6, `resize: 'native'` in `capacitor.config.ts`) now shrinks the
-  page to the space above the keyboard, and the window sits there. The keyboard's ▲ ▼ ✓ bar stays:
-  its ✓ is how a form's keyboard closes.
+  page to the space above the keyboard, and the window sits there. The plugin also hides the
+  keyboard's ▲ ▼ ✓ bar (its default, seen in build 2612091058); the keyboard closes with its return key
+  or a tap outside the field, and iOS's Passwords bar still shows.
 - **Windows float clear of the screen's edges.** On phones a window was a sheet glued to the bottom
   edge, so its border ran down the screen's sides and round its curved corners. In the app every
   window is a rounded box 12 points in from the edges and the notch, centred like Words to learn, and
@@ -206,3 +207,14 @@ and Pearl of the Day by email: "fix these misalignments":
   third larger (56 instead of 42 per 900 of the card's width), brighter, and outlined with a hairline
   in its own colour so its strokes keep their weight (`cardTexture.ts`; only the 500 weight of the font
   is loaded, and a faked bold smudges). The website keeps the old size.
+
+From build 2612091058 (9 Dec 2026), Lativ's screenshot of Sign in above the keyboard:
+
+- **The window's pearly edge stays on the box.** Sign in was a little too tall for the room above the
+  keyboard, so it scrolled, and its edge (a layer laid over the box, `.modal::before`) scrolled with
+  the text: a stray curved line ran through the privacy note, and the ✕ and pearl went out of sight.
+  In the app the edge is now the box's own border, painted by its background (a dimmed conic gradient
+  in the border box), which stays put while the content scrolls.
+- **Windows fit above the keyboard.** When the page is under 620 points tall (the keyboard is open),
+  a window drops its small pearl and some top padding, and its title keeps clear of the ✕. Sign in
+  then fits above an iPhone 17 Pro's keyboard without scrolling; on smaller phones it scrolls cleanly.
