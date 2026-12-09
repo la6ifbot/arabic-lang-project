@@ -206,7 +206,9 @@ export function drawCard(canvas: HTMLCanvasElement, word: Word, head?: { top: nu
   const bottom = H - 110 * u;
   let lines: Line[] = [];
   let fit = { scale: 0.72, maxEx: 1 };
-  outer: for (let maxEx = 3; maxEx >= 1; maxEx--) {
+  // In the iPhone app only the first sentence, the one its speaker reads (Lativ, 9 Dec 2026: "only keep
+  // one ... the one which already has a sound"); it then grows into the room the others left.
+  outer: for (let maxEx = app ? 1 : 3; maxEx >= 1; maxEx--) {
     for (let scale = 1; scale >= 0.72; scale -= 0.04) {
       lines = layoutBody(ctx, word, W, scale, maxEx);
       fit = { scale, maxEx };

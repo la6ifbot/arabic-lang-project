@@ -439,6 +439,18 @@ test.describe('word links in the iPhone app', () => {
     await expect(crisp).not.toHaveAttribute('data-words');
     await expect(crisp).not.toHaveAttribute('data-lit');
   });
+
+  test('a card shows only its first sentence, the one its speaker reads', async ({ page }) => {
+    // Lativ, 9 Dec 2026: "only keep one ... the one which already has a sound". ghaws has three.
+    await page.addInitScript(() => Object.assign(window, { Capacitor: { isNativePlatform: () => true } }));
+    await page.goto('/word/ghaws');
+    await sceneSettled(page);
+    const crisp = page.locator('.crisp-text');
+    await expect.poll(() => crisp.evaluate((c) => (c as HTMLElement).style.opacity), { timeout: 15000 }).toBe('1');
+    const words = (await crisp.getAttribute('data-words'))!.split(' ');
+    expect(words.some((w) => w.startsWith('ar0.')) && words.some((w) => w.startsWith('en0.'))).toBe(true);
+    expect(words.filter((w) => !/^(ar|en)0\./.test(w))).toEqual([]);
+  });
 });
 
 test.describe('choosing a sea in the iPhone app', () => {
