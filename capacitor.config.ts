@@ -20,6 +20,15 @@ const config: CapacitorConfig = {
     // A held finger on a link opens no preview of the page (8 Dec 2026: no web-page behaviour).
     allowsLinkPreview: false,
   },
+  plugins: {
+    // The official keyboard plugin (9 Dec 2026): when the keyboard opens, the page shrinks to the
+    // space above it, so a window with a form (sign-in, Pearl of the Day by email) sits above the
+    // keyboard instead of under it. Without it the keyboard covered the field being typed in.
+    Keyboard: {
+      resize: 'native',
+      style: 'DARK',
+    },
+  },
 };
 
 export default config;

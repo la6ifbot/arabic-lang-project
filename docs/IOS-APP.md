@@ -186,3 +186,17 @@ From the third test (build 2612082245, 9 Dec 2026):
   is rewound and played again. In the app a clip is never rewound: once it ends or is stopped, a fresh
   copy starts loading from the browser's cache, and the next press plays that copy from the start. The
   speed is set only when it changes (`src/lib/voice.ts`; the website still rewinds).
+
+From the fourth test (build 2612090825, 9 Dec 2026), Lativ's screenshots of Sign in, What is Durar?
+and Pearl of the Day by email: "fix these misalignments":
+
+- **The keyboard no longer covers a window.** The app had nothing that made room for the keyboard,
+  so it slid over the sign-in and email forms and hid the field being typed in. The official keyboard
+  plugin (`@capacitor/keyboard` 8.0.6, `resize: 'native'` in `capacitor.config.ts`) now shrinks the
+  page to the space above the keyboard, and the window sits there. The keyboard's ▲ ▼ ✓ bar stays:
+  its ✓ is how a form's keyboard closes.
+- **Windows float clear of the screen's edges.** On phones a window was a sheet glued to the bottom
+  edge, so its border ran down the screen's sides and round its curved corners. In the app every
+  window is a rounded box 12 points in from the edges and the notch, centred like Words to learn, and
+  never taller than the room it has, so with the keyboard open it scrolls inside (`styles.css`,
+  `:root[data-app] .modal`). The website keeps its sheet.
