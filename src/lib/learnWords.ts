@@ -5,14 +5,23 @@
 import { useEffect, useState } from 'react';
 import type { Gloss } from './wordDetails';
 
-type Lists = Record<string, Gloss[]>;
+/**
+ * A word to learn as the app gets it (vite.config.ts, learnWords), with a way to say it (Lativ,
+ * 9 Dec 2026): `tr`, the word in English letters, and `audio`, its recording's key.
+ */
+export interface LearnWord extends Gloss {
+  tr: string;
+  audio: string;
+}
+
+type Lists = Record<string, LearnWord[]>;
 let lists: Lists | null = null;
 let loading: Promise<Lists> | null = null;
 
 /** Loads the list once; a failed load is retried. */
 export function loadLearnWords(): Promise<Lists> {
-  loading ??= import('../data/learn.json').then(
-    (m) => (lists = m.default as Lists),
+  loading ??= import('../data/learn.json?app').then(
+    (m) => (lists = m.default),
     (e: unknown) => {
       loading = null;
       throw e;
@@ -22,7 +31,7 @@ export function loadLearnWords(): Promise<Lists> {
 }
 
 /** A word's words to learn, one per example sentence, once loaded; nothing when not `enabled`. */
-export function useLearnWords(slug: string, enabled: boolean): Gloss[] {
+export function useLearnWords(slug: string, enabled: boolean): LearnWord[] {
   const [, setLoaded] = useState(lists !== null);
   useEffect(() => {
     if (enabled && !lists) loadLearnWords().then(() => setLoaded(true), () => {});

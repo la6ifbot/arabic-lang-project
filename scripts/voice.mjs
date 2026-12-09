@@ -9,10 +9,11 @@
 // To remake one word's audio (a bad take), give it "say": { "take": 2 } in words.json; see docs/CONTENT.md.
 // Each sentence also gets its word timings beside its audio (<hash>.words.json, shared/audio.ts
 // `wordTimes`): the iPhone app lights the word being read. Polly bills them like audio, per character.
+// The iPhone app's words to learn (src/data/learn.json) get audio too, read like a headword (`learnJobs`).
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { AUDIO_REGION, VOICE, VOICE_PICKED, timesKey, wordSpeech, wordTimes } from '../shared/audio.ts';
+import { AUDIO_REGION, VOICE, VOICE_PICKED, speech, timesKey, wordSpeech, wordTimes } from '../shared/audio.ts';
 import { IMAGE_ORIGIN } from '../shared/site.ts';
 import { checkOnHost, headOnHost, pool, putOnce, s3 } from './lib/image-host.mjs';
 
@@ -30,6 +31,21 @@ export function speechJobs(words) {
     add(s.word, 'word');
     s.examples.forEach((sp, i) => add(sp, `example ${i + 1}`));
   }
+  return [...seen.values()];
+}
+
+/**
+ * Every word to learn's audio (the iPhone app's Words to learn, src/data/learn.json; Lativ, 9 Dec 2026:
+ * a way to say each word), read like a headword: [{ key, ssml, chars, text, slug, what }]. A word
+ * read the same as another file shares it.
+ */
+export function learnJobs(learn) {
+  const seen = new Map();
+  for (const [slug, list] of Object.entries(learn))
+    for (const g of list) {
+      const sp = speech({ ar: g.ar });
+      if (!seen.has(sp.key)) seen.set(sp.key, { ...sp, slug, what: `learn ${g.ex + 1}` });
+    }
   return [...seen.values()];
 }
 
@@ -103,7 +119,11 @@ async function main() {
   const only = args.find((a) => a.startsWith('--only='))?.slice(7).split(',');
   const words = JSON.parse(readFileSync(join(ROOT, 'src/data/words.json'), 'utf8'));
   const chosen = only ? words.filter((w) => only.includes(w.slug)) : words;
-  const jobs = speechJobs(chosen);
+  const learn = JSON.parse(readFileSync(join(ROOT, 'src/data/learn.json'), 'utf8'));
+  const headwordsAndSentences = speechJobs(chosen);
+  const made = new Set(headwordsAndSentences.map((j) => j.key));
+  const learnt = learnJobs(only ? Object.fromEntries(only.map((s) => [s, learn[s] ?? []])) : learn).filter((j) => !made.has(j.key));
+  const jobs = [...headwordsAndSentences, ...learnt];
   const timed = timesJobs(chosen);
   const total = jobs.reduce((n, j) => n + j.chars, 0);
   console.log(`voice: ${VOICE.name} (${VOICE.engine}), ${jobs.length} files, ${total} characters (about $${cost(total).toFixed(2)} to make them all).`);

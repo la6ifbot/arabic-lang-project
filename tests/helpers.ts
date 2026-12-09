@@ -2,6 +2,25 @@ import { expect, type BrowserContext, type Page } from '@playwright/test';
 
 export const focused = (page: Page) => page.getByTestId('focused-word');
 
+/** A mono 8 kHz WAV of `seconds` of silence, for a faked audio host. */
+export function silentWav(seconds: number) {
+  const n = Math.round(8000 * seconds);
+  const b = Buffer.alloc(44 + n * 2);
+  b.write('RIFF', 0);
+  b.writeUInt32LE(36 + n * 2, 4);
+  b.write('WAVEfmt ', 8);
+  b.writeUInt32LE(16, 16);
+  b.writeUInt16LE(1, 20);
+  b.writeUInt16LE(1, 22);
+  b.writeUInt32LE(8000, 24);
+  b.writeUInt32LE(16000, 28);
+  b.writeUInt16LE(2, 32);
+  b.writeUInt16LE(16, 34);
+  b.write('data', 36);
+  b.writeUInt32LE(n * 2, 40);
+  return b;
+}
+
 export async function focusedSlug(page: Page) {
   return (await focused(page).getAttribute('data-slug')) ?? '';
 }

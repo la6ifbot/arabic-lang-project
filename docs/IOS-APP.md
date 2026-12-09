@@ -308,3 +308,18 @@ stopped. The website plays sentences as before.
   files didn't need making again. One sentence (amir's first) didn't match at all and plays without
   the light.
 - A sentence without timings, or edited since its audio was made, plays without the light.
+
+## Saying the words to learn (9 Dec 2026)
+
+Lativ: Words to learn "needs to have a way to pronounce" each word; both a speaker and English letters.
+In the app, each word to learn has a speaker beside it (the same voice, read like a headword) and,
+under it, how to say it in English letters, in the headwords' style ("qaṣīdah", "al ʿarabiyyah").
+
+- **English letters are worked out, not typed.** `transliterate` in shared/translit.ts turns the
+  fully vowelled word into the site's style; it spells all 497 headwords exactly as their own
+  `translit` (tests/unit/translit.test.ts), and every word to learn was read through by eye.
+- **The audio** is made by `npm run voice -- --upload` like a headword's (`learnJobs` in
+  scripts/voice.mjs); a word to learn read the same as a headword shares its file. The first run made
+  331 new files, about $0.03 (agreed by Lativ, 9 Dec 2026).
+- The app gets both with the list: vite.config.ts (`learnWords`) serves `learn.json?app`, each word
+  with `tr` and `audio`. A new word to learn needs nothing more: CI makes its audio.

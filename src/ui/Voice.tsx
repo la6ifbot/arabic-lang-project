@@ -17,7 +17,10 @@ export function Speaker({ slug, example, what = 'the sentence', className }: { s
   return <SpeakButton audio={a?.examples[example]} what={what} kind="sentence" className={className} sentence={{ slug, ex: example }} />;
 }
 
-/** A speaker button for one headword or sentence (Phase 0.8, decision 4). */
+/**
+ * A speaker button for one headword or sentence (Phase 0.8, decision 4), or, in the iPhone app's Words
+ * to learn, one word to learn (`learn`: a word's icon, no shortcut key).
+ */
 function SpeakButton({
   audio,
   what,
@@ -27,7 +30,7 @@ function SpeakButton({
 }: {
   audio: string | undefined;
   what: string;
-  kind: 'word' | 'sentence';
+  kind: 'word' | 'sentence' | 'learn';
   className?: string;
   /** For a sentence: which card and example it is (the app's reading light). */
   sentence?: Sentence;
@@ -35,6 +38,8 @@ function SpeakButton({
   const phase = useVoice((s) => (s.key === audio ? s.phase : 'idle'));
   if (!audio) return null;
   const label = `Play ${what}`;
+  const keys = kind === 'word' ? 'P' : kind === 'sentence' ? 'Shift+P' : undefined;
+  const sound = kind !== 'sentence';
   return (
     <span className={`speak speak-${kind} ${className}`} lang="en" dir="ltr">
       <button
@@ -42,17 +47,17 @@ function SpeakButton({
         className="speak-btn"
         data-state={phase}
         aria-label={label}
-        aria-keyshortcuts={kind === 'word' ? 'P' : 'Shift+P'}
+        aria-keyshortcuts={keys}
         aria-busy={phase === 'loading' || undefined}
-        title={`${label} (${kind === 'word' ? 'P' : 'Shift+P'})`}
+        title={keys ? `${label} (${keys})` : label}
         onClick={() => play(audio, what, sentence)}
         onPointerDown={(e) => e.stopPropagation()}
         data-testid={`speak-${kind}`}
       >
         <svg viewBox="0 0 32 32" aria-hidden="true">
           <circle className="speak-ring" cx="16" cy="16" r="10.5" />
-          <path className="speak-cone" d={kind === 'word' ? 'M10.5 14h2.6l3.6-3v10l-3.6-3h-2.6z' : 'M9.5 14h2.4l3.4-2.8v9.6l-3.4-2.8h-2.4z'} />
-          {kind === 'word' ? (
+          <path className="speak-cone" d={sound ? 'M10.5 14h2.6l3.6-3v10l-3.6-3h-2.6z' : 'M9.5 14h2.4l3.4-2.8v9.6l-3.4-2.8h-2.4z'} />
+          {sound ? (
             <>
               <path className="speak-wave speak-wave-1" d="M19 13.4a3.6 3.6 0 0 1 0 5.2" />
               <path className="speak-wave speak-wave-2" d="M21.2 11.4a6.6 6.6 0 0 1 0 9.2" />
@@ -73,6 +78,11 @@ function SpeakButton({
       )}
     </span>
   );
+}
+
+/** The speaker for a word to learn (the iPhone app's Words to learn): `audio` is its recording's key. */
+export function LearnSpeaker({ audio, ar }: { audio: string; ar: string }) {
+  return <SpeakButton audio={audio} what={`the word ${ar}`} kind="learn" className="learn-speak" />;
 }
 
 /** Slow voice: the same audio at 0.75×, remembered on this device. */

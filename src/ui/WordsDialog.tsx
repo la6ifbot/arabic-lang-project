@@ -1,8 +1,9 @@
 import { useId } from 'react';
 import { useFullWord, useGlosses } from '../lib/fullWord';
 import { markHardWords } from '../lib/hardWords';
-import { useLearnWords } from '../lib/learnWords';
+import { useLearnWords, type LearnWord } from '../lib/learnWords';
 import { isNativeApp } from '../lib/nativeApp';
+import { useVoiceModule } from '../lib/voiceLoader';
 import { WORD_BY_SLUG } from '../lib/words';
 import { closeWords, useDialogs } from '../state/dialogs';
 import { Modal } from './Modal';
@@ -26,8 +27,9 @@ const mixed = (text: string) =>
  *
  * In the iPhone app (Lativ, 8–9 Dec 2026) it is “Words to learn” instead: one easy, everyday word from
  * each sentence (src/lib/learnWords.ts), so learning feels easier rather than harder. In a centred box,
- * each sentence's word comes first with its meaning, then the sentence with the word marked, then
- * its translation; the dictionary is named once at the end.
+ * each sentence's word comes first with its speaker and how to say it in English letters (Lativ, 9 Dec
+ * 2026), then its meaning, the sentence with the word marked and its translation; the dictionary is
+ * named once at the end.
  */
 export default function WordsDialog() {
   const slug = useDialogs((s) => s.words)!;
@@ -36,6 +38,8 @@ export default function WordsDialog() {
   const app = isNativeApp();
   const glosses = useGlosses(slug);
   const learn = useLearnWords(slug, app);
+  const voice = useVoiceModule();
+  const Say = app ? voice?.LearnSpeaker : undefined;
   const list = app ? learn : glosses;
   const titleId = useId();
   const groups = (word.examples ?? []).map((ex, i) => ({ ex, items: list.filter((g) => g.ex === i) })).filter((g) => g.items.length);
@@ -59,8 +63,14 @@ export default function WordsDialog() {
         <div className="modal-body" data-testid="words-dialog">
           {groups.map(({ ex, items }, i) => (
             <section key={i} className="learn-item">
-              <p className="learn-word" lang="ar" dir="rtl">
-                {items[0].ar}
+              <div className="learn-head">
+                <p className="learn-word" lang="ar" dir="rtl">
+                  {items[0].ar}
+                </p>
+                {Say && <Say audio={(items[0] as LearnWord).audio} ar={items[0].ar} />}
+              </div>
+              <p className="learn-say" lang="ar-Latn" data-testid="learn-say">
+                {(items[0] as LearnWord).tr}
               </p>
               <p className="learn-meaning">{mixed(items[0].en)}</p>
               <p className="learn-sentence" lang="ar" dir="rtl">
