@@ -308,6 +308,12 @@ stopped. The website plays sentences as before.
   files didn't need making again. One sentence (amir's first) didn't match at all and plays without
   the light.
 - A sentence without timings, or edited since its audio was made, plays without the light.
+- **The app fetches the timings through iOS, not the page** (`getJson` in src/lib/voice.ts, with
+  Capacitor's built-in HTTP). In build 2612092120 the light never came on: the page needs the host's
+  CORS header, and CloudFront keeps one copy of each file per edge server whatever the asker's origin,
+  so a copy first fetched without an origin (here, by checks of the files on 9 Dec 2026) has no CORS
+  header and blocks the page. A native request needs no CORS. The images share this weakness (a fix
+  for later: a CloudFront response headers policy that always adds the header).
 
 ## Saying the words to learn (9 Dec 2026)
 
