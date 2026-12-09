@@ -6,6 +6,8 @@ import { openAnatomy } from '../state/dialogs';
 import { noteWordTap } from '../lib/wordTap';
 import { acquireCardTexture, releaseCardTexture } from './texturePool';
 import { fullWord } from '../lib/wordDetails';
+import { isNativeApp } from '../lib/nativeApp';
+import { tapCard } from '../lib/sentenceLinks';
 import { depthOf } from '../progress/queue';
 import { useProgress } from '../state/progress';
 import { EXIT_MS, gesture, MAX_ZOOM, setMaxZoom, setPan, useDurar } from '../state/store';
@@ -28,6 +30,7 @@ export const LEAVE_MS = TURN_HOLD + 1500;
 const RISE_MS = 700;
 
 const KEYS = ['x', 'y', 'z', 'rx', 'ry', 'rz', 's'] as const;
+const APP = isNativeApp();
 const GLINT_MS = 1150;
 
 /** Live pose of the focused card, read by the scene to pin HTML controls (e.g. Save) to it. */
@@ -276,12 +279,13 @@ export function PearlCard({ slug, index, departAt, drift, leaving, layout, reduc
   const onClick = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation();
     if (e.delta > 8 || indexRef.current === -1) return;
-    // The focused card: a tap on its headword unthreads it into its letters.
+    // The focused card: a tap on its headword unthreads it into its letters. In the iPhone app a tap
+    // on a word of its sentences lights that word and its counterpart in the other language.
     if (indexRef.current === 0) {
       if (onHeadword(e.uv, texture.userData.head) && (sim.current?.focus ?? 0) > 0.6) {
         noteWordTap();
         openAnatomy(slug);
-      }
+      } else if (APP && e.uv) tapCard(slug, word.examples, e.uv.x, 1 - e.uv.y);
       return;
     }
     useDurar.getState().surface(slug);

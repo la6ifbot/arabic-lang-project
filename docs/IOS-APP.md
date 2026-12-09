@@ -234,3 +234,25 @@ the card to not have any blur at all." (Signing in worked: the screenshot shows 
   after a 2% change, so a zoomed card's text is never stretched.
 - **No glow round the Arabic word** in the app: that soft halo was itself a blur.
 - While a card moves (a swipe) its text is the 3D picture for that moment, as before.
+
+## Word links (9 Dec 2026)
+
+Lativ: "I want that when a user tap on a word in the english or the arabic sentence, it highlights the
+counter part of the other language."
+
+- **A tap on a word of a card's sentence lights it and its counterpart** in the other language: a soft
+  gold band behind the words and gold letters, drawn into the resting card's sharp copy
+  (`CrispText.tsx`, `drawCard`'s `links`). Tapping درة in هذه القصيدة درة الديوان lights "is the pearl";
+  tapping "collection" lights الديوان with "of the whole collection". A tap on a lit word, or anywhere
+  else on the card, puts the light out; a new card starts unlit. A tap on the Arabic headword still
+  unthreads it into its letters. The website's card is unchanged.
+- **The links** are in `src/data/sentence-links.json` (all 594 sentences, made by hand), which loads
+  only in the app (`src/lib/sentenceLinks.ts`). Each sentence is one string: its word counts, Arabic
+  then English, then groups of linked words, as word numbers counted from 0 with the words split at
+  spaces. `"4/9 0:0 1:1 2:2,3,4 3:5,6,7,8"` is هذه القصيدة درة الديوان. / This poem is the pearl of the
+  whole collection.: هذه = This, القصيدة = poem, درة = is the pearl, الديوان. = of the whole
+  collection. A word with no counterpart (a few little words such as "is") is left out and lights alone.
+- **A new or edited sentence needs its links.** `tests/unit/sentenceLinks.test.ts` fails until it has
+  them, and lists the sentence. Link meaning to meaning: an Arabic word with all the English words
+  that translate it (its "the", "of", "to" included), one link per Arabic word or phrase. Until a
+  sentence's links match its word counts again, the app lights only the tapped word.

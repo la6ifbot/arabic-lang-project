@@ -5,6 +5,7 @@ import { CARD_ASPECT, drawCard } from '../lib/cardTexture';
 import { rectToQuad, type Pt } from '../lib/homography';
 import { cancelIdle, whenIdle } from '../lib/idle';
 import { isNativeApp } from '../lib/nativeApp';
+import { cardLinks, litKey, loadSentenceLinks } from '../lib/sentenceLinks';
 import { fullWord } from '../lib/wordDetails';
 import { crispText } from '../state/anchors';
 import { gesture } from '../state/store';
@@ -18,7 +19,35 @@ const MAX_DENSITY = 3;
 const SPAN = 0.4;
 
 const pts = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
-const state = { slug: '', height: 0, drawing: 0, shown: 0 };
+const state = { slug: '', height: 0, drawing: 0, shown: 0, lit: '' };
+/** In the iPhone app: settled when the scene loads (like Runtime.tsx), so it can't change mid-visit. */
+const APP = isNativeApp();
+
+/** Draws the focused card's text into the sharp copy, `onScreenH` points tall at `density`. */
+function draw(el: HTMLCanvasElement, slug: string, onScreenH: number, density: number, app: boolean) {
+  const word = fullWord(slug);
+  if (!word) return;
+  const h = Math.min(4096, Math.round(onScreenH * density));
+  el.height = h;
+  el.width = Math.round(h * CARD_ASPECT);
+  el.style.width = `${el.width / density}px`;
+  el.style.height = `${h / density}px`;
+  // In the app, its sentence words can be tapped: they're lit here, and their boxes kept for the tap.
+  const lit = app && cardLinks.slug === slug ? cardLinks.lit : null;
+  const words = app ? cardLinks.words : undefined;
+  drawCard(el, word, undefined, app ? { words, lit } : undefined);
+  if (app) {
+    cardLinks.drawn = slug;
+    // Mirrored for the tests: what's lit, and each word's centre as fractions of the card.
+    el.dataset.lit = litKey(lit);
+    el.dataset.words = cardLinks.words
+      .map((w) => `${w.side}${w.ex}.${w.i}@${((w.x0 + w.x1) / 2).toFixed(3)},${((w.y0 + w.y1) / 2).toFixed(3)}`)
+      .join(' ');
+  }
+  state.slug = slug;
+  state.height = onScreenH;
+  state.lit = litKey(lit);
+}
 
 /**
  * Sharp text on high-density phones (an iPhone's 3×, a Galaxy's 3.5×) without raising the whole 3D
@@ -30,16 +59,16 @@ const state = { slug: '', height: 0, drawing: 0, shown: 0 };
 export function CrispText() {
   const gl = useThree((s) => s.gl);
 
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    if (APP) loadSentenceLinks().catch(() => {});
+    return () => {
       const el = crispText.el;
       if (el) el.style.opacity = '0';
       focusedCard.ink = 1;
       state.slug = '';
       cancelIdle(state.drawing);
-    },
-    [],
-  );
+    };
+  }, []);
 
   useFrame(({ camera, size }, rawDt) => {
     const el = crispText.el;
@@ -49,7 +78,7 @@ export function CrispText() {
     // even when the scene is drawn at the screen's own density: the 3D card's text is a picture the
     // phone resizes, which softens small letters. And it is drawn at the card's real size on screen,
     // zoom included and redrawn after small changes, so it is never stretched. The website keeps its rule.
-    const app = isNativeApp();
+    const app = APP;
     const active = app || density > gl.getPixelRatio() + 0.05;
 
     // The card's text band, projected: clockwise from top-left, slightly curved like the card.
@@ -65,24 +94,19 @@ export function CrispText() {
     }) as unknown as [Pt, Pt, Pt, Pt];
     const onScreenH = Math.hypot(quad[3][0] - quad[0][0], quad[3][1] - quad[0][1]) / (app ? 1 : Math.max(gesture.zoom, 1));
 
+    // A word lit on another card goes out once that card has gone.
+    if (cardLinks.lit && cardLinks.slug !== focusedCard.slug) cardLinks.lit = null;
     const settled = active && focusedCard.focus > 0.95 && focusedCard.opacity > 0.95 && Math.abs(gesture.dragPx) < 2 && !gesture.pinching;
     // (Re)draw for a new card, or when the card's size on screen has changed a lot (rotation, bars).
     if (settled && !state.drawing && (state.slug !== focusedCard.slug || Math.abs(onScreenH - state.height) > state.height * (app ? 0.02 : 0.12))) {
       const slug = focusedCard.slug;
-      const word = fullWord(slug);
       state.drawing = whenIdle(() => {
         state.drawing = 0;
-        if (!word || focusedCard.slug !== slug) return;
-        const h = Math.min(4096, Math.round(onScreenH * density));
-        const canvas = el as HTMLCanvasElement;
-        canvas.height = h;
-        canvas.width = Math.round(h * CARD_ASPECT);
-        canvas.style.width = `${canvas.width / density}px`;
-        canvas.style.height = `${h / density}px`;
-        drawCard(canvas, word);
-        state.slug = slug;
-        state.height = onScreenH;
+        if (focusedCard.slug === slug) draw(el, slug, onScreenH, density, app);
       });
+    } else if (app && !state.drawing && state.slug === focusedCard.slug && state.lit !== litKey(cardLinks.slug === state.slug ? cardLinks.lit : null)) {
+      // A tapped sentence word lights at once: drawn again now, not when the phone is next idle.
+      draw(el, state.slug, state.height, density, app);
     }
 
     // Never shows one word's text over the next card, not even for a frame.
