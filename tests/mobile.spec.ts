@@ -509,6 +509,22 @@ test.describe('the iPhone app’s menus in Arabic', () => {
     await expect(page.getByTestId('lang-button')).toHaveText('ع');
   });
 
+  test('the walk-through is in Arabic too', async ({ page }) => {
+    // Lativ, build 2612100649: "The guided tour is still in english even when aravic is selected".
+    await page.addInitScript(app);
+    await page.goto('/');
+    await waitForScene(page);
+    await page.getByTestId('help-button').tap();
+    await page.getByTestId('tour-open').tap();
+    const bubble = page.getByTestId('tour').getByRole('dialog');
+    await expect(bubble).toHaveAttribute('dir', 'rtl');
+    await expect(bubble.getByRole('heading')).toContainText('كلمة واحدة، لؤلؤة واحدة');
+    await expect(page.getByTestId('tour-next')).toHaveText('التالي');
+    await expect(page.getByTestId('tour-skip')).toHaveText('تخطَّ');
+    await page.getByTestId('tour-next').tap();
+    await expect(bubble.getByRole('heading')).toContainText('انظر إلى حروفها');
+  });
+
   test('the website has no language button and stays in English', async ({ page }) => {
     await page.goto('/');
     await waitForScene(page);
