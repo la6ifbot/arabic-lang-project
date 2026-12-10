@@ -358,6 +358,15 @@ under it, how to say it in English letters, in the headwords' style ("qaṣīdah
 - The app gets both with the list: vite.config.ts (`learnWords`) serves `learn.json?app`, each word
   with `tr` and `audio`. A new word to learn needs nothing more: CI makes its audio.
 
+## The save pearl in the card's corner (10 Dec 2026)
+
+Lativ, of the row under the card: "Optimize this bar. Move the saving peral inside the card on the top
+right." In the app the save pearl sits inside the focused card's top-right corner: a second anchor,
+`.corner-anchor` (App.tsx), that src/scene/SaveAnchor.tsx pins to that point every frame and fades with
+the card while it moves, like the row. The row keeps both speakers (the sentence's always shown, as it
+starts the reading light), Letters, Words to learn and Share, closer together and with no divider,
+no wider than the card. The website keeps the pearl in its row.
+
 ## One sentence per card (9 Dec 2026)
 
 Lativ: "some cards have 2 sentences. i want to only keep one ... the one which already has a sound".

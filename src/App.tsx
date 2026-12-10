@@ -12,7 +12,7 @@ import { isNativeApp } from './lib/nativeApp';
 import { loadedVoice, useVoiceModule, withVoice } from './lib/voiceLoader';
 import { WORD_BY_SLUG } from './lib/words';
 import { linkHandler, syncUrl, useRoute } from './lib/router';
-import { crispText, saveAnchor } from './state/anchors';
+import { cornerAnchor, crispText, saveAnchor } from './state/anchors';
 import { loadAnatomy, openAnatomy, openWords, useDialogs } from './state/dialogs';
 import { startProgress } from './state/progress';
 import { useDurar } from './state/store';
@@ -20,6 +20,7 @@ import { loadTour, useTour } from './state/tour';
 import { introduceLandingTopic } from './state/topicIntro';
 import { AccountMenu } from './ui/AccountMenu';
 import { CardActions } from './ui/CardActions';
+import { SaveButton } from './ui/SaveButton';
 import { FullscreenButton } from './ui/FullscreenButton';
 import { HelpBox } from './ui/HelpBox';
 import { LangButton } from './ui/LangButton';
@@ -83,6 +84,9 @@ class SceneBoundary extends Component<{ fallback: ReactNode; onError: () => void
 }
 
 const NO_WEBGL = 'Your browser can’t show the 3D sea right now, so here is the quiet, text-only version.';
+
+/** The iPhone app (read once at start, like src/scene/Runtime.tsx). */
+const APP = isNativeApp();
 
 export function App() {
   const route = useRoute((s) => s.route);
@@ -290,7 +294,20 @@ function Sea() {
               saveAnchor.el = el;
             }}
           >
-            <CardActions slug={focused} speakers />
+            <CardActions slug={focused} speakers save={!APP} />
+          </div>
+        )}
+        {use3D && APP && (
+          // The app's save pearl, inside the card's top-right corner (Lativ, 10 Dec 2026: "Move the saving
+          // peral inside the card on the top right"); src/scene/SaveAnchor.tsx keeps it there.
+          <div
+            className="corner-anchor"
+            data-visible="false"
+            ref={(el) => {
+              cornerAnchor.el = el;
+            }}
+          >
+            <SaveButton slug={focused} />
           </div>
         )}
         {use3D && <WordTapHint />}
