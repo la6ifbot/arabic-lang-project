@@ -329,3 +329,10 @@ under it, how to say it in English letters, in the headwords' style ("qaṣīdah
   331 new files, about $0.03 (agreed by Lativ, 9 Dec 2026).
 - The app gets both with the list: vite.config.ts (`learnWords`) serves `learn.json?app`, each word
   with `tr` and `audio`. A new word to learn needs nothing more: CI makes its audio.
+
+## One sentence per card (9 Dec 2026)
+
+Lativ: "some cards have 2 sentences. i want to only keep one ... the one which already has a sound".
+In the app a card shows only its first sentence, the one its speaker reads (`drawCard` in
+src/lib/cardTexture.ts tries one sentence before shrinking), and it grows into the room the others
+left. The website still shows up to three. Words to learn still lists a word from every sentence.
