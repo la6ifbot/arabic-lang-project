@@ -123,9 +123,12 @@ login".
 
 - **In Arabic, right to left:** the “?” menu (the app's own list, with no keyboard hints), “What is
   Durar?”, the account menu and its “Sign in” button, the sea menu's “عن …” item, and the sign-in
-  window with its error messages. The cards, the walk-through, the buttons under the card, Words to
-  learn and My Pearls stay in English; names of English buttons stay English inside the Arabic text
-  (“وزرّ Previous …”). The website is always English.
+  window with its error messages. From build 2612100649 (Lativ: "The guided tour is still in english
+  even when aravic is selected") also the walk-through and the one-time “tap the word” hint. The
+  cards, the buttons under the card and their drag labels, Words to learn and My Pearls stay in
+  English; names of English buttons stay English inside the Arabic text (“وزرّ Previous …”), each
+  kept in one piece (`<bdi>`, or Unicode isolates in plain strings) so the words stay in order. The
+  website is always English.
 - **Which language:** the iPhone's, at first. The app now declares English and Arabic
   (`CFBundleLocalizations` in ios/App/App/Info.plist), so iOS tells the page the phone's language,
   and the iPhone's Settings app gains a Language choice for Durar. A small **ع / EN** button beside

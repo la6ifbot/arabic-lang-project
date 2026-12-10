@@ -2,6 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { accountsMode } from '../account/backend';
 import { hasCoarsePointer } from '../lib/anatomyTeach';
 import { isNativeApp } from '../lib/nativeApp';
+import { useT, useUiDir, useUiLang } from '../lib/uiLang';
 import { noteWordHinted } from '../lib/wordTap';
 import { endTour } from '../state/tour';
 import { focusables } from './Modal';
@@ -51,7 +52,12 @@ interface Step {
   text: (tap: string) => string;
   target: () => Box | null;
   demo?: boolean;
+  /** The step in the app's Arabic (src/lib/uiLang.ts; Lativ, 10 Dec 2026: it stayed English). */
+  ar: { title: string; text: string };
 }
+
+/** An English button name inside Arabic text, kept in one piece (Unicode isolates), so the words stay in order. */
+const en = (name: string) => `\u2068${name}\u2069`;
 
 const STEPS: Step[] = [
   {
@@ -59,12 +65,14 @@ const STEPS: Step[] = [
     title: 'One word, one pearl',
     text: () => 'Each card is one Arabic word, with what it means and a sentence that uses it.',
     target: cardBox,
+    ar: { title: 'كلمة واحدة، لؤلؤة واحدة', text: 'كل بطاقة كلمة عربية واحدة، مع معناها وجملة تستعملها.' },
   },
   {
     id: 'word',
     title: 'See its letters',
     text: (tap) => `${tap} the big Arabic word to see its letters, one by one.`,
     target: wordBox,
+    ar: { title: 'انظر إلى حروفها', text: 'اضغط على الكلمة العربية الكبيرة لترى حروفها، حرفًا حرفًا.' },
   },
   {
     id: 'swipe',
@@ -82,6 +90,10 @@ const STEPS: Step[] = [
       }, b);
     },
     demo: true,
+    ar: {
+      title: 'قلّب الصفحات',
+      text: `اسحب يمينًا للكلمة التالية ويسارًا للعودة، كصفحات كتاب عربي. تعرف الكلمة؟ اسحبها للأعلى فتغوص في الأعماق. وأزرار ${en('Previous')} و${en('I know it')} و${en('Next')} في الأسفل تفعل الشيء نفسه.`,
+    },
   },
   {
     id: 'buttons',
@@ -89,12 +101,21 @@ const STEPS: Step[] = [
     text: () =>
       `Listen to the word, see its letters, ${isNativeApp() ? 'learn a word from each of its sentences with “Words to learn”' : 'look up the harder words in its sentence with “Hard words”'}, share it${accountsMode !== 'off' ? ', or keep it with the small pearl' : ''}.`,
     target: () => box('.save-anchor .card-actions') ?? box('.card-actions-in-card'),
+    // Arabic is the app's only (Words to learn); the small pearl comes with accounts.
+    ar: {
+      title: 'تحت البطاقة',
+      text: `استمع إلى الكلمة، وانظر إلى حروفها، وتعلّم كلمةً من كل جملة مع «${en('Words to learn')}»، وشاركها${accountsMode !== 'off' ? '، أو احتفظ بها باللؤلؤة الصغيرة' : ''}.`,
+    },
   },
   {
     id: 'topics',
     title: 'Choose a part of the sea',
     text: (tap) => `Water, sky, flowers and more. ${tap} the “?” at the top any time for help and settings.`,
     target: () => box('.topics-button'),
+    ar: {
+      title: 'اختر جزءًا من البحر',
+      text: 'الماء والسماء والزهور وغيرها. اضغط على «؟» في الأعلى في أي وقت للمساعدة والإعدادات.',
+    },
   },
 ];
 
@@ -120,6 +141,9 @@ export default function Tour() {
   const textId = useId();
   const tap = hasCoarsePointer() ? 'Tap' : 'Click';
   const s = STEPS[step];
+  const t = useT();
+  const ar = useUiLang((x) => x.lang === 'ar');
+  const dir = useUiDir();
   const last = step === STEPS.length - 1;
 
   // Holds the page: no shortcuts, swipes or other hints while it runs; focus comes back after.
@@ -225,6 +249,7 @@ export default function Tour() {
         aria-labelledby={titleId}
         aria-describedby={textId}
         style={{ translate: `${left}px ${top}px`, width }}
+        {...dir}
       >
         <p className="tour-count" aria-hidden="true">
           {STEPS.map((x, i) => (
@@ -233,34 +258,35 @@ export default function Tour() {
         </p>
         <h2 id={titleId} className="tour-title">
           <span className="sr-only">
-            Step {step + 1} of {STEPS.length}:{' '}
+            {t(`Step ${step + 1} of ${STEPS.length}: `, `الخطوة ${step + 1} من ${STEPS.length}: `)}
           </span>
-          {s.title}
+          {ar ? s.ar.title : s.title}
         </h2>
         <p id={textId} className="tour-text">
-          {s.text(tap)}
+          {ar ? s.ar.text : s.text(tap)}
         </p>
         {s.demo && (
-          <div className="tour-demo" aria-hidden="true">
-            <span className="tour-demo-up">↑ I know it</span>
-            <span className="tour-demo-side">← previous</span>
+          // Arrows on the screen: left stays left in Arabic too.
+          <div className="tour-demo" aria-hidden="true" dir="ltr">
+            <span className="tour-demo-up">{t('↑ I know it', '↑ أعرفها')}</span>
+            <span className="tour-demo-side">{t('← previous', '← السابقة')}</span>
             <span className="tour-demo-card" />
-            <span className="tour-demo-side">next →</span>
+            <span className="tour-demo-side">{t('next →', 'التالية →')}</span>
           </div>
         )}
         <div className="tour-actions">
           {!last && (
             <button type="button" className="tour-skip" onClick={endTour} data-testid="tour-skip">
-              Skip
+              {t('Skip', 'تخطَّ')}
             </button>
           )}
           {step > 0 && (
             <button type="button" className="tour-btn" onClick={() => go(step - 1)} data-testid="tour-back">
-              Back
+              {t('Back', 'السابق')}
             </button>
           )}
           <button ref={next} type="button" className="tour-btn tour-next" onClick={() => go(step + 1)} data-testid="tour-next">
-            {last ? 'Start' : 'Next'}
+            {last ? t('Start', 'ابدأ') : t('Next', 'التالي')}
           </button>
         </div>
       </div>

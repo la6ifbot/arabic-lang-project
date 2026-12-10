@@ -1,4 +1,5 @@
 import { WORD_TAP_KEY } from '../account/storageKeys';
+import { tNow } from './uiLang';
 
 /**
  * Showing that the Arabic word on the card can be tapped (it unthreads into its letters): a gentle
@@ -54,7 +55,7 @@ export function noteWordHinted() {
   if (!s.hinted) write({ ...s, hinted: true });
 }
 
-/** The hint, in the words of the pointer in use: a finger taps, a mouse clicks. */
+/** The hint, in the words of the pointer in use: a finger taps, a mouse clicks; in the app's Arabic too (src/lib/uiLang.ts). */
 export function wordHint(coarsePointer: boolean): string {
-  return `${coarsePointer ? 'Tap' : 'Click'} the word to see its letters`;
+  return tNow(`${coarsePointer ? 'Tap' : 'Click'} the word to see its letters`, 'اضغط على الكلمة لترى حروفها');
 }
