@@ -26,6 +26,8 @@ export function Modal({
   className = '',
   backdropClassName = '',
   style,
+  dir,
+  lang,
 }: {
   labelledBy: string;
   describedBy?: string;
@@ -34,6 +36,9 @@ export function Modal({
   className?: string;
   backdropClassName?: string;
   style?: CSSProperties;
+  /** A window in the app's Arabic (src/lib/uiLang.ts `useUiDir`): right to left. */
+  dir?: 'rtl';
+  lang?: string;
 }) {
   const panel = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
@@ -91,6 +96,8 @@ export function Modal({
         tabIndex={-1}
         className={`modal ${className}`}
         style={style}
+        dir={dir}
+        lang={lang}
       >
         {children}
       </div>

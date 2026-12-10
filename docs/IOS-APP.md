@@ -115,6 +115,25 @@ They are public by design (they ship in the site's JavaScript), so they go in as
 **Before the App Store** (not needed for TestFlight): App Store Connect → the app → App Privacy must
 list the email address (linked to the user, for app functionality) and the saved words and progress.
 
+## Menus in Arabic (10 Dec 2026)
+
+Lativ (9 Dec 2026): "add arabic langague to the menus and help and bout durar in arabic", then, of
+the options: the iPhone's language "is cool. But its not really visible", and "Just the menus and
+login".
+
+- **In Arabic, right to left:** the “?” menu (the app's own list, with no keyboard hints), “What is
+  Durar?”, the account menu and its “Sign in” button, the sea menu's “عن …” item, and the sign-in
+  window with its error messages. The cards, the walk-through, the buttons under the card, Words to
+  learn and My Pearls stay in English; names of English buttons stay English inside the Arabic text
+  (“وزرّ Previous …”). The website is always English.
+- **Which language:** the iPhone's, at first. The app now declares English and Arabic
+  (`CFBundleLocalizations` in ios/App/App/Info.plist), so iOS tells the page the phone's language,
+  and the iPhone's Settings app gains a Language choice for Durar. A small **ع / EN** button beside
+  “?” (src/ui/LangButton.tsx; the search bar is a little narrower) switches, remembered on the phone.
+- **How it's written:** each text sits beside its English in the code, `t('Sign in', 'تسجيل الدخول')`
+  (`useT` in src/lib/uiLang.ts), so a wording can be fixed in place; account errors in
+  src/account/errors.ts (`MESSAGES_AR`). Lativ to read the Arabic through.
+
 ## My Pearls, and a word left out (9 Dec 2026)
 
 Lativ, after signing in on build 2612091350 ("login works perfectly"):

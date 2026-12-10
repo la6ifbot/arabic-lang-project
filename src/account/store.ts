@@ -7,6 +7,7 @@ import { friendlyMessage } from './errors';
 import { PENDING_SAVE_KEY } from './storageKeys';
 import type { AccountUser, AuthChange, Backend, SubscriptionStatus, UrlNotice } from './types';
 import { cleanAuthUrl, hasAuthCallback, isEmailLink, readAuthUrl } from './urlState';
+import { tNow } from '../lib/uiLang';
 
 export type AccountStatus = 'off' | 'loading' | 'signed-out' | 'signed-in';
 export type AuthMode = 'signin' | 'signup' | 'forgot' | 'reset' | 'verify-sent' | 'reset-sent' | 'verified';
@@ -409,7 +410,7 @@ export async function toggleSave(slug: string) {
   if (get().status === 'loading') await bootAccounts();
   if (get().status !== 'signed-in') {
     setPending(slug);
-    openAuth('signin', { reason: 'Sign in to keep this pearl', reasonSlug: slug });
+    openAuth('signin', { reason: tNow('Sign in to keep this pearl', 'سجّل الدخول لتحتفظ بهذه اللؤلؤة'), reasonSlug: slug });
     return;
   }
   const backend = await requireBackend();
