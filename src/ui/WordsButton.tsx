@@ -1,6 +1,7 @@
 import { useGlosses } from '../lib/fullWord';
 import { useLearnWords } from '../lib/learnWords';
 import { isNativeApp } from '../lib/nativeApp';
+import { useT } from '../lib/uiLang';
 import { WORD_BY_SLUG } from '../lib/words';
 import { openWords } from '../state/dialogs';
 
@@ -13,15 +14,17 @@ export function WordsButton({ slug }: { slug: string }) {
   const app = isNativeApp();
   const glosses = useGlosses(slug);
   const learn = useLearnWords(slug, app);
+  // The app's label follows the menus' language (src/lib/uiLang.ts; Lativ, 10 Dec 2026).
+  const t = useT();
   if (!word || !(app ? learn : glosses).length) return null;
   return (
     <button
       type="button"
       className="anatomy-btn words-btn"
-      aria-label={app ? 'Words to learn from the sentence' : 'Hard words in the sentence'}
+      aria-label={app ? t('Words to learn from the sentence', 'كلمات لتتعلّمها من الجملة') : 'Hard words in the sentence'}
       aria-haspopup="dialog"
       aria-keyshortcuts="W"
-      title={app ? 'Words to learn (W)' : 'Hard words (W)'}
+      title={app ? t('Words to learn (W)', 'كلمات لتتعلّمها') : 'Hard words (W)'}
       onClick={() => openWords(slug)}
       data-testid="words-button"
     >
@@ -32,7 +35,7 @@ export function WordsButton({ slug }: { slug: string }) {
       </svg>
       {/* Written on screen (Phase 0.9, decision 10): a tester looked for this without seeing the icon. */}
       <span className="words-label" aria-hidden="true">
-        {app ? 'Words to learn' : 'Hard words'}
+        {app ? t('Words to learn', 'كلمات لتتعلّمها') : 'Hard words'}
       </span>
     </button>
   );

@@ -1512,6 +1512,17 @@ a.acct-item {
   background: radial-gradient(circle at 36% 30%, #ffffff, #e2f0f1 38%, #9fc6cc 72%, #4f7f8a);
   box-shadow: 0 0 24px rgba(160, 230, 230, 0.45);
 }
+/* The app's own icon at the head of “What is Durar?” (src/ui/AboutModal.tsx). */
+.about-icon {
+  display: block;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 14px;
+  border-radius: 15px;
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.35),
+    0 0 28px rgba(127, 214, 214, 0.18);
+}
 .modal-title {
   margin: 0;
   text-align: center;
