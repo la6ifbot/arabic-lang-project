@@ -2,6 +2,10 @@ import * as THREE from 'three';
 import { CARD_ASPECT } from '../lib/cardTexture';
 import { UNSEEN_DEPTH } from '../progress/queue';
 import { ZOOM_FIT } from '../lib/zoom';
+import { isNativeApp } from '../lib/nativeApp';
+
+/** Read once at start, like src/scene/Runtime.tsx (unit tests load this file outside a browser). */
+const APP = typeof window !== 'undefined' && isNativeApp();
 
 export const CARD_H = 3;
 export const CARD_W = CARD_H * CARD_ASPECT;
@@ -84,9 +88,15 @@ export class Layout {
     // Centred in the zone: even margins left and right (inside the safe area), and between the top
     // controls and the card's button row.
     const wpp = (this.halfH(0) * 2) / this.height;
+    const s = this.focusScale();
     const x = ((z.left + z.width - z.right) / 2 - z.width / 2) * wpp;
-    const y = (z.height / 2 - (z.top + z.bottom) / 2) * wpp;
-    return { x, y, z: 0, rx: 0, ry: 0, rz: 0, s: this.focusScale() };
+    let cy = (z.top + z.bottom) / 2;
+    // In the iPhone app a card the screen's width keeps from filling the zone sits at its foot, so its
+    // button row rests just above Previous / I know it / Next; the spare room goes above it, where the
+    // pearls behind drift (Lativ, 10 Dec 2026: "I dont like this space at all").
+    if (APP) cy = Math.max(cy, z.bottom - (CARD_H * s) / wpp / 2);
+    const y = (z.height / 2 - cy) * wpp;
+    return { x, y, z: 0, rx: 0, ry: 0, rz: 0, s };
   }
 
   /**

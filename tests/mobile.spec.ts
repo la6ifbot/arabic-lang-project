@@ -517,3 +517,22 @@ test.describe('the iPhone app’s menus in Arabic', () => {
     await expect(page.getByTestId('help-box').getByRole('heading')).toHaveText('How it works');
   });
 });
+
+test.describe('the card’s place in the iPhone app', () => {
+  // Lativ, 10 Dec 2026, of the band between the card's buttons and Previous / I know it / Next on an
+  // iPhone 17 Pro: "I dont like this space at all". A card the width keeps small sits down on them.
+  test.use({ viewport: { width: 402, height: 874 }, deviceScaleFactor: 3 });
+
+  test('its button row rests just above Previous / I know it / Next', async ({ page }) => {
+    await page.addInitScript(() => Object.assign(window, { Capacitor: { isNativePlatform: () => true } }));
+    await page.goto('/word/nashwah');
+    await sceneSettled(page);
+    const gap = () =>
+      page.evaluate(() => {
+        const row = document.querySelector('.save-anchor .card-actions')!.getBoundingClientRect();
+        return document.querySelector('.controls')!.getBoundingClientRect().top - row.bottom;
+      });
+    await expect.poll(gap, { timeout: 15000 }).toBeLessThan(30);
+    expect(await gap()).toBeGreaterThan(0);
+  });
+});
