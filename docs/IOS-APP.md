@@ -76,6 +76,27 @@ the phone itself. Decided 6 Dec 2026: **free first, Durar Plus later**: launch f
   step 2 points it at durar.space.
 - Audio and pictures already load from img.durar.space, so they work in the app when online.
 
+## The widget: Pearl of the Day (10 Dec 2026)
+
+Lativ: "the gadget should display a word everyday in a minimalistic way and very mindfull gadget kind
+of. with aviable sizes as like standards." A WidgetKit extension, `DurarWidgetExtension`
+(ios/App/DurarWidget, bundle ID `space.durar.app.widget`, iOS 17 and later; the app itself still runs
+from iOS 15), embedded in the app.
+
+- **Sizes:** Home Screen small (the word and how to say it), medium (with its meaning, under "Pearl of
+  the Day") and large (with a sentence that uses it and its translation); Lock Screen a line (the word
+  and its meaning) and inline beside the date. The deep sea of the app behind, a small lit pearl, the
+  Arabic in the site's Noto Naskh, the English in Apple's serif.
+- **The day's word is the site's.** `npm run build:ios` runs scripts/ios-widget.mjs, which writes
+  `widget-words.json`: the Pearl of the Day for the next 400 days from the build day, by the same
+  schedule as the site and the email (shared/pearlOfTheDay.ts), and each word's lines; and the
+  trimmed Noto Naskh as TrueType (`NotoNaskhArabic.ttf`). Neither is committed. The widget changes
+  word at midnight in Amsterdam; past the 400th day it starts the list again (any app update renews it).
+- **Signing:** the archive is built unsigned and the export signs the app and the widget together, so
+  the widget's bundle ID is registered by Xcode on the first TestFlight build (`-allowProvisioningUpdates`).
+  If Apple refuses that, register `space.durar.app.widget` once under Certificates, Identifiers &
+  Profiles → Identifiers.
+
 ## Sign-in in the app (9 Dec 2026)
 
 Lativ: "add the login to the app". The app now signs in to the same accounts as durar.space, so saved

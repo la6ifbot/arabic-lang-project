@@ -19,3 +19,7 @@ ios-simulator
 
 # Lighthouse CI runs (.github/lighthouse): reports hold request headers, never commit them
 .lighthouseci/
+
+# The iPhone widget's files, made by `npm run build:ios` (scripts/ios-widget.mjs)
+ios/App/DurarWidget/widget-words.json
+ios/App/DurarWidget/NotoNaskhArabic.ttf

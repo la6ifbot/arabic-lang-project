@@ -25,7 +25,7 @@
     "email:test": "tsx scripts/email.ts test",
     "voice:audition": "tsx scripts/voice-audition.mjs",
     "voice": "tsx scripts/voice.mjs",
-    "build:ios": "vite build && cap sync ios",
+    "build:ios": "vite build && cap sync ios && tsx scripts/ios-widget.mjs",
     "fonts:subset": "node scripts/subset-fonts.mjs"
   },
   "dependencies": {
