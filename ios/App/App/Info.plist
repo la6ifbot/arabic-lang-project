@@ -11,6 +11,8 @@
 		<string>en</string>
 		<string>ar</string>
 	</array>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Durar saves the word cards you choose to your photos.</string>
 	<key>CFBundleDisplayName</key>
         <string>Durar</string>
 	<key>CFBundleExecutable</key>

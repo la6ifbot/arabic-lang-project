@@ -132,6 +132,18 @@ test('with no share sheet at all, Share opens the menu', async ({ page }) => {
   await expect(menu.getByRole('menuitem')).toHaveText(['WhatsApp', 'Save to Pinterest', 'Copy link', 'Download image']);
 });
 
+test('in the iPhone app the menu saves the image (iOS’s share sheet, not a download)', async ({ page }) => {
+  // Lativ, 10 Dec 2026: saving the card worked on the website but not in the app, whose web view can't
+  // download; there the image goes to iOS's share sheet (“Save Image”), which only the phone can show.
+  await mockShareSheet(page, { noShare: true });
+  await page.addInitScript(() => Object.assign(window, { Capacitor: { isNativePlatform: () => true } }));
+  await page.goto('/word/nur');
+  await waitForScene(page);
+  await page.getByTestId('share-button').tap();
+  const menu = page.getByRole('menu', { name: `Share ${word('nur').ar}` });
+  await expect(menu.getByRole('menuitem')).toHaveText(['WhatsApp', 'Save to Pinterest', 'Copy link', 'Save image']);
+});
+
 test('text-only view: the same Share on the card', async ({ page }) => {
   await mockShareSheet(page);
   await page.goto('/word/nur');

@@ -200,6 +200,12 @@ Made to feel built for the iPhone (Lativ, 8 Dec 2026: "optimise it more"):
 
 - **Haptics** (`src/lib/haptics.ts`, the official `@capacitor/haptics` plugin): a light tap when a
   card turns, a success tap for "I know it". The plugin's code loads only in the app.
+- **Save image** (10 Dec 2026; Lativ: saving the card worked on the website, not in the app). The
+  app's web view can't download a file, so the share menu's “Save image” writes the signed card
+  image to the app's cache folder (`@capacitor/filesystem` 8.1.6) and hands it to iOS's share sheet
+  (`@capacitor/share` 8.0.3), whose “Save Image” puts it in Photos (`saveImageInApp` in
+  src/share/share.ts). iOS asks once for leave to add to Photos, with the line in Info.plist
+  (`NSPhotoLibraryAddUsageDescription`). Both plugins load only when it is used.
 - **Portrait only** on iPhone (Info.plist); the website still turns with the phone.
 - **Always dark** (`UIUserInterfaceStyle` Dark in Info.plist, like the site): the clock and battery stay
   white, and the keyboard and share sheet are dark, even when the phone is in light mode.
