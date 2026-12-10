@@ -1,0 +1,114 @@
+{
+  "water": {
+    "en": {
+      "title": "Where the pearls come from",
+      "text": [
+        "Durar means pearls, and the sea is where it begins. For centuries Gulf divers went down on a single breath for luʾluʾ, the pearl, and dreamed of a durrah, the flawless one.",
+        "The sea has many names: baḥr, the open sea; lujjah, the deep; madd and jazr, the tide breathing in and out. And rain is precious: ghayth, the rain that ends a drought, and nadā, the dew."
+      ]
+    },
+    "ar": {
+      "title": "حيث تولد اللآلئ",
+      "text": [
+        "«دُرَر» تعني اللآلئ، ومن البحر تبدأ الحكاية. قرونًا غاص رجال الخليج بنَفَسٍ واحد بحثًا عن اللؤلؤ، وحلموا بالدُّرّة، تلك اللؤلؤة الكاملة.",
+        "وللبحر أسماء كثيرة: البحر الواسع، واللُّجّة العميقة، والمدّ والجزر كأنهما أنفاسه. والمطر عزيز: الغيث الذي يُنهي الجفاف، والندى على وجه الصباح."
+      ]
+    }
+  },
+  "sky": {
+    "en": {
+      "title": "Reading the night sky",
+      "text": [
+        "Look up on a clear night and you are reading Arabic. Aldebaran is al-dabarān, “the follower” that chases the Pleiades; Rigel is rijl, “the foot” of al-Jawzāʾ, the giant of the sky.",
+        "Arabic names every hour of the sky: shafaq, the red glow after sunset; ghasaq, the first darkness; saḥar, the last hour before dawn; and hilāl, the new crescent."
+      ]
+    },
+    "ar": {
+      "title": "حين تقرأ السماء",
+      "text": [
+        "انظر إلى السماء في ليلة صافية، فأنت تقرأ العربية. نجوم كثيرة تحمل في لغات العالم أسماءها العربية: الدَّبَران، التابع الذي يلاحق الثريا، ورِجل الجوزاء، وفم الحوت.",
+        "وللسماء في العربية ساعاتها: الشَّفَق، حمرة ما بعد الغروب، والغَسَق، أول الظلام، والسَّحَر، آخر الليل قبل الفجر، والهلال، أول القمر."
+      ]
+    }
+  },
+  "flowers": {
+    "en": {
+      "title": "A garden of words",
+      "text": [
+        "Arabic has always loved gardens: ward, the rose; yāsamīn, jasmine; narjis, the narcissus. Some names travelled far: saffron is zaʿfarān, and the orange began as nāranj.",
+        "Scent has words of its own: ʿiṭr, perfume; shadhā, a sweet fragrance; arīj, one that drifts on the breeze; and bakhūr, the incense that welcomes a guest."
+      ]
+    },
+    "ar": {
+      "title": "حديقة من الكلمات",
+      "text": [
+        "أحبّت العربية الحدائق منذ القديم: الورد والياسمين والنرجس. وسافرت بعض أسمائها بعيدًا، فالزعفران صار «saffron»، والنارنج صار «orange».",
+        "وللعطر في العربية كلماته: العِطر، والشَّذا، والأريج الذي يسافر مع النسيم، والبَخور الذي يستقبل الضيف."
+      ]
+    }
+  },
+  "borrowed": {
+    "en": {
+      "title": "Words that travelled",
+      "text": [
+        "Coffee, sugar, cotton, algebra, zero: English speaks Arabic every day without knowing it. These words travelled with traders and scholars through Spain, Sicily and the ports of the sea.",
+        "Some still carry the Arabic al-: algebra is al-jabr, “the restoring”. Others changed their clothes on the way: arsenal was dār al-ṣināʿah, “the house of making”."
+      ]
+    },
+    "ar": {
+      "title": "كلماتٌ سافرت",
+      "text": [
+        "قهوة، سكّر، قطن، جبر، صفر: تتكلّم الإنجليزية العربية كل يوم دون أن تدري. سافرت هذه الكلمات مع التجّار والعلماء عبر الأندلس وصقلية وموانئ البحر.",
+        "بعضها ما زال يحمل «ال» العربية، فـ«algebra» هي الجَبر. وبعضها غيّر ثوبه في الطريق، فـ«arsenal» كانت دار الصناعة."
+      ]
+    }
+  },
+  "desert": {
+    "en": {
+      "title": "The language of the sand",
+      "text": [
+        "Much of Arabic was shaped in the desert, where poets and Bedouin named everything around them: kathīb, a dune; ʿirq, a sea of dunes; sarāb, the mirage that walks away from you.",
+        "Water decided everything: a wāḥah, an oasis; a biʾr, a well. And at night there was the khaymah, the tent, with coffee for the ḍayf, the guest."
+      ]
+    },
+    "ar": {
+      "title": "لغة الرمل",
+      "text": [
+        "في الصحراء تشكّل كثير من العربية، حيث سمّى الشعراء والبدو كل ما حولهم: الكثيب، والعِرق بحرًا من الكثبان، والسراب الذي يبتعد كلما اقتربت.",
+        "والماء يحكم كل شيء: الواحة، والبئر، والغدير. وفي الليل خيمةٌ وقهوة، وضيفٌ له حق القِرى."
+      ]
+    }
+  },
+  "feeling": {
+    "en": {
+      "title": "The many names of love",
+      "text": [
+        "Arabic gives love many names, each a different shade: hawā, the heart's first leaning; ʿishq, a consuming passion; ṣabābah, its tender ardour; huyām, the love that sends you wandering.",
+        "Longing has a family of its own: ḥanīn, the pull towards what you left; shawq, the ache to see someone again. And then the quiet virtues: ṣabr, patience, and wafāʾ, a promise kept."
+      ]
+    },
+    "ar": {
+      "title": "للحب أسماء كثيرة",
+      "text": [
+        "للحب في العربية أسماء كثيرة، لكلٍّ منها لونه: الهوى، ميل القلب الأول، والعشق الذي يستغرق صاحبه، والصبابة رقّته وحرارته، والهُيام الذي يترك العاشق هائمًا.",
+        "وللشوق عائلته: الحنين إلى ما تركت، والشوق إلى لقاءٍ جديد. ثم الفضائل الهادئة: الصبر، والوفاء بالعهد."
+      ]
+    }
+  },
+  "poetry": {
+    "en": {
+      "title": "The register of the Arabs",
+      "text": [
+        "Poetry, says an old saying, is the dīwān of the Arabs, the record of their days and their loves. A qaṣīdah keeps one metre and one rhyme, and each of its lines is a bayt, a house.",
+        "Arabic has words for speaking well, balāghah and faṣāḥah, and for writing beautifully: the qalam, the reed pen; midād, ink; and khaṭṭ, the calligraphy that turned letters into ornament."
+      ]
+    },
+    "ar": {
+      "title": "ديوان العرب",
+      "text": [
+        "الشعر ديوان العرب، سجلّ أيامهم وحبّهم. القصيدة تحفظ وزنًا واحدًا وقافية واحدة، وكل سطر فيها بيتٌ يسكنه المعنى.",
+        "وللعربية كلمات للبيان: البلاغة والفصاحة، وللكتابة الجميلة: القلم، والمداد، والخطّ الذي جعل الحروف زخرفًا على الورق والحجر."
+      ]
+    }
+  }
+}

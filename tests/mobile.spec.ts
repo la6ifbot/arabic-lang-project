@@ -478,6 +478,45 @@ test.describe('choosing a sea in the iPhone app', () => {
   });
 });
 
+test.describe('a sea’s introduction in the iPhone app', () => {
+  // Lativ, 10 Dec 2026: "Decrease the amount of text here and make it more summerized and poetic ...
+  // Translate it to arabic". The website keeps its long introduction (the topic page for search).
+  const openFeeling = async (page: Page) => {
+    await page.goto('/');
+    await waitForScene(page);
+    await page.getByTestId('topic-picker').getByRole('button', { name: /Part of the sea|جزء البحر/ }).tap();
+    await page.getByRole('menuitemradio', { name: /Feeling & virtue/ }).tap();
+    await page.getByTestId('topic-picker').getByRole('button', { name: /Part of the sea|جزء البحر/ }).tap();
+    await page.getByTestId('topic-about').tap();
+    return page.getByTestId('topic-intro');
+  };
+
+  test('in English: a short, poetic one', async ({ page }) => {
+    await page.addInitScript(() => Object.assign(window, { Capacitor: { isNativePlatform: () => true } }));
+    const intro = await openFeeling(page);
+    await expect(page.getByRole('dialog', { name: 'The many names of love' })).toBeVisible();
+    await expect(intro.locator('p')).toHaveCount(2);
+  });
+
+  test.describe('on an Arabic phone', () => {
+    test.use({ locale: 'ar' });
+    test('in Arabic, right to left', async ({ page }) => {
+      await page.addInitScript(() => Object.assign(window, { Capacitor: { isNativePlatform: () => true } }));
+      const intro = await openFeeling(page);
+      const dialog = page.getByRole('dialog', { name: 'للحب أسماء كثيرة' });
+      await expect(dialog).toHaveAttribute('dir', 'rtl');
+      await expect(intro.locator('p')).toHaveCount(2);
+      await expect(dialog.getByRole('button', { name: 'استكشف الكلمات' })).toBeVisible();
+    });
+  });
+
+  test('the website keeps its long one', async ({ page }) => {
+    const intro = await openFeeling(page);
+    await expect(page.getByRole('dialog', { name: 'Beautiful Arabic words about longing and love' })).toBeVisible();
+    await expect(intro.locator('p')).toHaveCount(4);
+  });
+});
+
 test.describe('the iPhone app’s menus in Arabic', () => {
   // Lativ, 9 Dec 2026: menus, help, “What is Durar?” and sign-in in Arabic; the phone's language
   // first, and a visible ع / EN button (src/lib/uiLang.ts).
