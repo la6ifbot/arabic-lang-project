@@ -1,5 +1,9 @@
 import { useEffect, useRef } from 'react';
-import { copyLink, download, isToday } from '../share/share';
+import { copyLink, download, isToday, saveImageInApp } from '../share/share';
+import { isNativeApp } from '../lib/nativeApp';
+
+/** The iPhone app saves the image through iOS's share sheet (src/share/share.ts `saveImageInApp`). */
+const APP = isNativeApp();
 import { pinterestUrl, whatsappUrl } from '../share/text';
 import type { WordCore } from '../types';
 
@@ -102,11 +106,11 @@ export default function ShareMenu({
         className="acct-item"
         onClick={() => {
           close(true);
-          busyWhile(download(word)).catch(() => note('Couldn’t make the image. Please try again.'));
+          busyWhile(APP ? saveImageInApp(word).then(() => undefined) : download(word)).catch(() => note('Couldn’t make the image. Please try again.'));
         }}
         data-testid="share-download"
       >
-        Download image
+        {APP ? 'Save image' : 'Download image'}
       </button>
     </div>
   );

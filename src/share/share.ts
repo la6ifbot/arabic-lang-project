@@ -103,6 +103,31 @@ export async function copyLink(word: WordCore): Promise<boolean> {
 }
 
 /** Saves durar-<slug>.png, the same signed image the phones share. */
+/**
+ * The iPhone app: the image through iOS's own share sheet, whose “Save Image” puts it in Photos (Lativ,
+ * 10 Dec 2026: saving the card worked on the website, not in the app). The app's web view can't
+ * download a file, so it is written to the app's cache folder and handed to the sheet. The plugins
+ * load only here. Resolves `false` when the sheet is closed without a choice.
+ */
+export async function saveImageInApp(word: WordCore): Promise<boolean> {
+  const file = ready.get(word.slug) ?? (await prepare(word));
+  const data = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).replace(/^data:[^,]*,/, ''));
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+  const [{ Filesystem, Directory }, { Share }] = await Promise.all([import('@capacitor/filesystem'), import('@capacitor/share')]);
+  const { uri } = await Filesystem.writeFile({ path: file.name, data, directory: Directory.Cache });
+  try {
+    await Share.share({ files: [uri] });
+    return true;
+  } catch (e) {
+    if (/cancel/i.test(String((e as Error | null)?.message ?? e))) return false;
+    throw e;
+  }
+}
+
 export async function download(word: WordCore): Promise<void> {
   const file = await prepare(word);
   const url = URL.createObjectURL(file);
