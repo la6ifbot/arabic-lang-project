@@ -483,6 +483,9 @@ test.describe('the iPhone app’s menus in Arabic', () => {
   // first, and a visible ع / EN button (src/lib/uiLang.ts).
   test.use({ locale: 'ar' });
   const app = () => Object.assign(window, { Capacitor: { isNativePlatform: () => true } });
+  // Many steps each (two loads of the sea, windows opened and closed): on a busy machine they ran past
+  // the usual 45 s, so they get the slow tests' time.
+  test.beforeEach(() => test.slow());
 
   test('an Arabic phone opens them in Arabic; EN switches to English, and the choice is remembered', async ({ page }) => {
     await page.addInitScript(app);
