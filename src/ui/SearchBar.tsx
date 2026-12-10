@@ -2,10 +2,12 @@ import { useId, useMemo, useRef, useState } from 'react';
 import { TOPIC_BY_ID } from '../lib/topics';
 import { searchWords } from '../lib/words';
 import { useDurar } from '../state/store';
+import { UI_LANG_APP, useUiLang } from '../lib/uiLang';
 
 const SHOWN = 7;
 
 export function SearchBar() {
+  const ar = useUiLang((s) => s.lang === 'ar');
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
@@ -65,7 +67,8 @@ export function SearchBar() {
         dir="auto"
         autoComplete="off"
         spellCheck={false}
-        placeholder="ابحث · search"
+        // In the app one language, the menus' (src/lib/uiLang.ts): the pair no longer fits beside EN | ع.
+        placeholder={UI_LANG_APP ? (ar ? 'ابحث' : 'Search') : 'ابحث · search'}
         value={query}
         role="combobox"
         aria-expanded={showList}

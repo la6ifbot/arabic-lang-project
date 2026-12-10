@@ -111,7 +111,7 @@ export function AccountMenu() {
             {user.email}
           </p>
           <button type="button" role="menuitem" className="acct-item" onClick={choose(() => navigate('/library'))}>
-            {t('My Pearls', 'لآلئي')}
+            {t('My Pearls', 'دُرَري')}
             <span className="acct-count" aria-label={t(`${count} saved`, `${count} محفوظة`)}>
               {count}
             </span>

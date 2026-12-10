@@ -1,23 +1,29 @@
 import { setUiLang, UI_LANG_APP, useUiLang } from '../lib/uiLang';
 
 /**
- * ع / EN next to “?” in the iPhone app: the menus and the sign-in window in Arabic or English
- * (src/lib/uiLang.ts). It shows the language it switches to. Not on the website.
+ * EN | ع beside “?” in the iPhone app: a toggle switch for the menus' language (src/lib/uiLang.ts),
+ * its knob on the language in use (Lativ, 10 Dec 2026: the single button "is confusing. Make it like a
+ * switch"). The ع is in the site's Arabic face, like the دُرَر beside it. Not on the website.
  */
 export function LangButton() {
-  const lang = useUiLang((s) => s.lang);
+  const ar = useUiLang((s) => s.lang === 'ar');
   if (!UI_LANG_APP) return null;
-  const next = lang === 'ar' ? 'en' : 'ar';
   return (
     <button
       type="button"
-      className="help-btn lang-btn"
-      lang={next}
-      aria-label={next === 'ar' ? 'القوائم بالعربية' : 'Menus in English'}
-      onClick={() => setUiLang(next)}
+      role="switch"
+      aria-checked={ar}
+      className="lang-switch"
+      aria-label={ar ? 'القوائم بالعربية' : 'Arabic menus'}
+      onClick={() => setUiLang(ar ? 'en' : 'ar')}
       data-testid="lang-button"
     >
-      <span aria-hidden="true">{next === 'ar' ? 'ع' : 'EN'}</span>
+      <span className="lang-en" lang="en" aria-hidden="true">
+        EN
+      </span>
+      <span className="lang-ar" lang="ar" aria-hidden="true">
+        ع
+      </span>
     </button>
   );
 }
