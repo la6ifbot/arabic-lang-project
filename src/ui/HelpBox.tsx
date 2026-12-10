@@ -5,6 +5,7 @@ import { hasAuthCallback } from '../account/urlState';
 import { emailSignupEnabled } from '../lib/flags';
 import { offersFullscreen } from '../lib/fullscreen';
 import { isNativeApp } from '../lib/nativeApp';
+import { useT, useUiDir, useUiLang } from '../lib/uiLang';
 import { landingTopic, slugFromLocation } from '../lib/router';
 import { useVoiceModule } from '../lib/voiceLoader';
 import { openAbout, openSubscribe } from '../state/dialogs';
@@ -51,6 +52,10 @@ export function HelpBox({ ready = false, textToggle = false }: { ready?: boolean
   const box = useRef<HTMLDivElement>(null);
   const boxId = useId();
   const titleId = useId();
+  // The app's menus can be in Arabic (src/lib/uiLang.ts): the app's own list, right to left.
+  const t = useT();
+  const ar = useUiLang((s) => s.lang === 'ar');
+  const dir = useUiDir();
 
   useEffect(() => {
     // Not over a dialog or a linked word or topic: those visitors came for something else.
@@ -91,77 +96,115 @@ export function HelpBox({ ready = false, textToggle = false }: { ready?: boolean
         className="help-btn"
         aria-expanded={open}
         aria-controls={boxId}
-        aria-label="How it works and settings"
+        aria-label={t('How it works and settings', 'طريقة الاستخدام والإعدادات')}
         data-hint={hint || undefined}
         onClick={() => setOpen((o) => !o)}
         data-testid="help-button"
       >
         <span aria-hidden="true">?</span>
       </button>
-      <div ref={box} id={boxId} className="help-box" role="region" aria-labelledby={titleId} hidden={!open} data-testid="help-box">
+      <div ref={box} id={boxId} className="help-box" role="region" aria-labelledby={titleId} hidden={!open} data-testid="help-box" {...dir}>
         <h2 id={titleId} className="help-title">
-          How it works
+          {t('How it works', 'طريقة الاستخدام')}
         </h2>
-        <ul className="help-list">
-          <li>
-            <span className="help-key">Swipe right</span>
-            <span className="help-kbd"> or press →</span> for the next word, like turning a page in an Arabic book.
-          </li>
-          <li>
-            <span className="help-key">Swipe left</span>
-            <span className="help-kbd"> or press ←</span> to go back to the previous word. The Previous button
-            <span className="help-kbd"> and Backspace</span> do the same.
-          </li>
-          <li>
-            <span className="help-key">Swipe up</span>
-            <span className="help-kbd"> or press ↑</span> when you know the word. The pearl sinks into the deep and comes
-            back later. Changed your mind? Tap Undo.
-          </li>
-          <li>
-            Words you don’t mark simply come back on their own schedule.
-          </li>
-          {isNativeApp() ? (
+        {ar ? (
+          <ul className="help-list">
             <li>
-              <span className="help-key">Words to learn</span>: the book under the card shows a word to learn from
-              each sentence, with its meaning.
+              <span className="help-key">اسحب يمينًا</span> للكلمة التالية، كأنك تقلّب صفحة في كتاب عربي.
             </li>
-          ) : (
             <li>
-              <span className="help-key">Hard words</span> in a sentence: the book under the card
-              <span className="help-kbd"> or press W</span> gives their meanings.
+              <span className="help-key">اسحب يسارًا</span> للعودة إلى الكلمة السابقة، وزرّ <bdi lang="en">Previous</bdi> يفعل
+              الشيء نفسه.
             </li>
-          )}
-          <li>
-            <span className="help-key">Tap a pearl</span> in the background to bring it forward.
-          </li>
-          <li>
-            <span className="help-key">Tap the Arabic word</span>
-            <span className="help-kbd"> or press L</span> to see its letters, one pearl at a time.
-          </li>
-          <li>
-            <span className="help-key">Search</span> in Arabic or English, top right.<span className="help-kbd"> Press / to jump there.</span>
-          </li>
-          {offersFullscreen() && (
             <li>
-              <span className="help-key">Full screen</span> with the button next to “?”<span className="help-kbd"> or press F</span>.
+              <span className="help-key">اسحب للأعلى</span> إذا كنت تعرف الكلمة، فتغوص اللؤلؤة في الأعماق وتعود لاحقًا. غيّرت
+              رأيك؟ اضغط <bdi lang="en">Undo</bdi>.
             </li>
-          )}
-          {accountsMode !== 'off' && (
+            <li>الكلمات التي لا تحدّدها تعود من تلقاء نفسها في موعدها.</li>
             <li>
-              <span className="help-key">Save</span> a word with the small pearl on its
-              card<span className="help-kbd">, or press S</span>. Sign in to keep your
-              pearls on every device.
+              <bdi lang="en" className="help-key">
+                Words to learn
+              </bdi>
+              : يعرض الكتاب تحت البطاقة كلمةً لتتعلّمها من كل جملة، مع معناها.
             </li>
-          )}
-        </ul>
+            <li>
+              <span className="help-key">اضغط على لؤلؤة</span> في الخلفية لتقريبها.
+            </li>
+            <li>
+              <span className="help-key">اضغط على الكلمة العربية</span> لترى حروفها، لؤلؤةً لؤلؤة.
+            </li>
+            <li>
+              <span className="help-key">ابحث</span> بالعربية أو الإنجليزية في الأعلى.
+            </li>
+            {accountsMode !== 'off' && (
+              <li>
+                <span className="help-key">احفظ</span> كلمةً باللؤلؤة الصغيرة على بطاقتها، وسجّل الدخول لتبقى لآلئك على كل
+                أجهزتك.
+              </li>
+            )}
+          </ul>
+        ) : (
+          <ul className="help-list">
+            <li>
+              <span className="help-key">Swipe right</span>
+              <span className="help-kbd"> or press →</span> for the next word, like turning a page in an Arabic book.
+            </li>
+            <li>
+              <span className="help-key">Swipe left</span>
+              <span className="help-kbd"> or press ←</span> to go back to the previous word. The Previous button
+              <span className="help-kbd"> and Backspace</span> do the same.
+            </li>
+            <li>
+              <span className="help-key">Swipe up</span>
+              <span className="help-kbd"> or press ↑</span> when you know the word. The pearl sinks into the deep and comes
+              back later. Changed your mind? Tap Undo.
+            </li>
+            <li>
+              Words you don’t mark simply come back on their own schedule.
+            </li>
+            {isNativeApp() ? (
+              <li>
+                <span className="help-key">Words to learn</span>: the book under the card shows a word to learn from
+                each sentence, with its meaning.
+              </li>
+            ) : (
+              <li>
+                <span className="help-key">Hard words</span> in a sentence: the book under the card
+                <span className="help-kbd"> or press W</span> gives their meanings.
+              </li>
+            )}
+            <li>
+              <span className="help-key">Tap a pearl</span> in the background to bring it forward.
+            </li>
+            <li>
+              <span className="help-key">Tap the Arabic word</span>
+              <span className="help-kbd"> or press L</span> to see its letters, one pearl at a time.
+            </li>
+            <li>
+              <span className="help-key">Search</span> in Arabic or English, top right.<span className="help-kbd"> Press / to jump there.</span>
+            </li>
+            {offersFullscreen() && (
+              <li>
+                <span className="help-key">Full screen</span> with the button next to “?”<span className="help-kbd"> or press F</span>.
+              </li>
+            )}
+            {accountsMode !== 'off' && (
+              <li>
+                <span className="help-key">Save</span> a word with the small pearl on its
+                card<span className="help-kbd">, or press S</span>. Sign in to keep your
+                pearls on every device.
+              </li>
+            )}
+          </ul>
+        )}
         {(textToggle || voice || emailSignupEnabled) && (
-          <div className="help-settings" role="group" aria-label="Settings">
+          <div className="help-settings" role="group" aria-label={t('Settings', 'الإعدادات')}>
             {textToggle && (
               <button type="button" className="help-setting" aria-pressed={textMode} onClick={() => setTextMode(!textMode)} data-testid="menu-text-view">
-                Text-only view
+                {t('Text-only view', 'عرض النص فقط')}
               </button>
             )}
-            {voice && <voice.SlowToggle className="help-setting" testId="menu-slow-voice" />}
+            {voice && <voice.SlowToggle className="help-setting" testId="menu-slow-voice" label={t('Slow voice', 'صوت أبطأ')} />}
             {emailSignupEnabled && (
               <button
                 type="button"
@@ -173,7 +216,7 @@ export function HelpBox({ ready = false, textToggle = false }: { ready?: boolean
                 }}
                 data-testid="menu-daily-email"
               >
-                Daily email
+                {t('Daily email', 'بريد يومي')}
               </button>
             )}
           </div>
@@ -188,7 +231,7 @@ export function HelpBox({ ready = false, textToggle = false }: { ready?: boolean
             }}
             data-testid="tour-open"
           >
-            Show me around
+            {t('Show me around', 'جولة تعريفية')}
           </button>
           <button
             type="button"
@@ -199,7 +242,7 @@ export function HelpBox({ ready = false, textToggle = false }: { ready?: boolean
             }}
             data-testid="about-open"
           >
-            What is Durar?
+            {t('What is Durar?', 'ما هي دُرَر؟')}
           </button>
         </div>
       </div>

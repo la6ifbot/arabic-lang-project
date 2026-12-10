@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { downloadMyData, loadEmailToggle, openAuth, setEmailToggle, signOut, useAccount, useEmailToggle } from '../account/store';
 import { deepEnabled, emailSignupEnabled } from '../lib/flags';
 import { navigate } from '../lib/router';
+import { useT, useUiDir } from '../lib/uiLang';
 import { loadDeepMembership, useDeepMember } from '../state/deep';
 import { openResetProgress } from '../state/dialogs';
 import { WORD_BY_SLUG } from '../lib/words';
@@ -10,6 +11,9 @@ import { WORD_BY_SLUG } from '../lib/words';
 export function AccountMenu() {
   const status = useAccount((s) => s.status);
   const user = useAccount((s) => s.user);
+  // In the app the menu can be in Arabic (src/lib/uiLang.ts).
+  const t = useT();
+  const dir = useUiDir();
   const count = useAccount((s) => Object.keys(s.saved).filter((k) => WORD_BY_SLUG.has(k)).length);
   const [open, setOpen] = useState(false);
   const emailState = useEmailToggle((st) => st.state);
@@ -39,13 +43,13 @@ export function AccountMenu() {
   if (status === 'off') return null;
 
   if (status === 'loading') {
-    return <span className="acct-pearl acct-pearl-loading" role="img" aria-label="Checking your account" />;
+    return <span className="acct-pearl acct-pearl-loading" role="img" aria-label={t('Checking your account', 'جارٍ التحقق من حسابك')} />;
   }
 
   if (status !== 'signed-in' || !user) {
     return (
       <button type="button" className="acct-signin" onClick={() => openAuth('signin')} data-testid="sign-in">
-        Sign in
+        {t('Sign in', 'تسجيل الدخول')}
       </button>
     );
   }
@@ -89,7 +93,7 @@ export function AccountMenu() {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
-        aria-label={`Account: ${user.email ?? 'signed in'}`}
+        aria-label={`${t('Account', 'الحساب')}: ${user.email ?? t('signed in', 'مسجّل الدخول')}`}
         onClick={() => setOpen((o) => !o)}
         onKeyDown={(e) => {
           if (e.key === 'ArrowDown' && !open) {
@@ -102,13 +106,13 @@ export function AccountMenu() {
         <span aria-hidden="true">{initial}</span>
       </button>
       {open && (
-        <div ref={menu} id={menuId} role="menu" aria-label="Account" className="acct-menu" onKeyDown={onMenuKey}>
+        <div ref={menu} id={menuId} role="menu" aria-label={t('Account', 'الحساب')} className="acct-menu" onKeyDown={onMenuKey} {...dir}>
           <p className="acct-email" role="none">
             {user.email}
           </p>
           <button type="button" role="menuitem" className="acct-item" onClick={choose(() => navigate('/library'))}>
-            My Pearls
-            <span className="acct-count" aria-label={`${count} saved`}>
+            {t('My Pearls', 'لآلئي')}
+            <span className="acct-count" aria-label={t(`${count} saved`, `${count} محفوظة`)}>
               {count}
             </span>
           </button>
@@ -120,7 +124,7 @@ export function AccountMenu() {
               onClick={choose(() => navigate(joined === false ? '/deep#join' : '/deep'))}
               data-testid="deep-menu"
             >
-              {joined === false ? 'Join The Deep' : 'The Deep'}
+              {joined === false ? t('Join The Deep', 'انضم إلى العمق') : t('The Deep', 'العمق')}
             </button>
           )}
           {emailSignupEnabled && (
@@ -136,14 +140,14 @@ export function AccountMenu() {
               }}
               data-testid="email-toggle"
             >
-              Pearl of the Day email
+              {t('Pearl of the Day email', 'بريد لؤلؤة اليوم')}
               <span className="acct-switch" data-state={emailState}>
-                {{ on: 'On', pending: 'Confirm in inbox', off: 'Off', blocked: 'Unavailable', loading: '…', unknown: '…' }[emailState]}
+                {{ on: t('On', 'مفعّل'), pending: t('Confirm in inbox', 'أكّد من بريدك'), off: t('Off', 'متوقف'), blocked: t('Unavailable', 'غير متاح'), loading: '…', unknown: '…' }[emailState]}
               </span>
             </button>
           )}
           <button type="button" role="menuitem" className="acct-item" onClick={choose(() => navigate('/privacy'))}>
-            Privacy
+            {t('Privacy', 'الخصوصية')}
           </button>
           <button
             type="button"
@@ -152,14 +156,14 @@ export function AccountMenu() {
             onClick={choose(() => void downloadMyData())}
             data-testid="download-my-data"
           >
-            Download my data
+            {t('Download my data', 'تنزيل بياناتي')}
           </button>
           <button type="button" role="menuitem" className="acct-item" onClick={choose(() => void signOut().catch(() => {}))}>
-            Sign out
+            {t('Sign out', 'تسجيل الخروج')}
           </button>
           <div className="acct-sep" role="separator" />
           <button type="button" role="menuitem" className="acct-item" onClick={choose(openResetProgress)}>
-            Reset my progress…
+            {t('Reset my progress…', 'إعادة ضبط تقدّمي…')}
           </button>
           <button
             type="button"
@@ -167,7 +171,7 @@ export function AccountMenu() {
             className="acct-item acct-danger"
             onClick={choose(() => useAccount.setState({ confirmDelete: true }))}
           >
-            Delete my account…
+            {t('Delete my account…', 'حذف حسابي…')}
           </button>
         </div>
       )}

@@ -3,6 +3,7 @@ import { TOPICS, WHOLE_SEA } from '../lib/topics';
 import { openTopicIntro } from '../state/dialogs';
 import { useDurar } from '../state/store';
 import { chooseTopic } from '../state/topic';
+import { useT, useUiLang } from '../lib/uiLang';
 
 const OPTIONS = [{ id: null as string | null, name: WHOLE_SEA }, ...TOPICS.map((t) => ({ id: t.id as string | null, name: t.name }))];
 
@@ -14,6 +15,9 @@ const OPTIONS = [{ id: null as string | null, name: WHOLE_SEA }, ...TOPICS.map((
 export function TopicPicker() {
   const topic = useDurar((s) => s.topic);
   const [open, setOpen] = useState(false);
+  // In the app's Arabic menus (src/lib/uiLang.ts) the labels and “About …” are in Arabic.
+  const t = useT();
+  const ar = useUiLang((s) => s.lang === 'ar');
   const button = useRef<HTMLButtonElement>(null);
   const items = useRef<(HTMLButtonElement | null)[]>([]);
   const wrap = useRef<HTMLDivElement>(null);
@@ -90,7 +94,7 @@ export function TopicPicker() {
         onClick={() => (open ? close() : show(selected))}
         onKeyDown={onButtonKey}
       >
-        <span className="sr-only">Part of the sea: </span>
+        <span className="sr-only">{t('Part of the sea: ', 'جزء البحر: ')}</span>
         <span className="topics-ar" lang="ar" dir="rtl">
           {current.name.ar}
         </span>
@@ -100,7 +104,7 @@ export function TopicPicker() {
         </svg>
       </button>
       {open && (
-        <ul id={menuId} role="menu" className="topics-menu" aria-label="Parts of the sea" onKeyDown={onMenuKey}>
+        <ul id={menuId} role="menu" className="topics-menu" aria-label={t('Parts of the sea', 'أجزاء البحر')} onKeyDown={onMenuKey}>
           {OPTIONS.map((o, i) => (
             <li key={o.id ?? 'all'} role="none">
               <button
@@ -139,7 +143,13 @@ export function TopicPicker() {
                   }}
                   data-testid="topic-about"
                 >
-                  About {current.name.en}
+                  {ar ? (
+                    <span lang="ar" dir="rtl">
+                      عن {current.name.ar}
+                    </span>
+                  ) : (
+                    <>About {current.name.en}</>
+                  )}
                 </button>
               </li>
             </>

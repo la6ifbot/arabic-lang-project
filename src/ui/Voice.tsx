@@ -86,7 +86,16 @@ export function LearnSpeaker({ audio, ar }: { audio: string; ar: string }) {
 }
 
 /** Slow voice: the same audio at 0.75×, remembered on this device. */
-export function SlowToggle({ className = 'mode-toggle slow-toggle', testId = 'slow-toggle' }: { className?: string; testId?: string }) {
+export function SlowToggle({
+  className = 'mode-toggle slow-toggle',
+  testId = 'slow-toggle',
+  label = 'Slow voice',
+}: {
+  className?: string;
+  testId?: string;
+  /** The app's “?” menu can be in Arabic (src/lib/uiLang.ts). */
+  label?: string;
+}) {
   const slow = useVoice((s) => s.slow);
   return (
     <button
@@ -97,7 +106,7 @@ export function SlowToggle({ className = 'mode-toggle slow-toggle', testId = 'sl
       onClick={() => setSlow(!slow)}
       data-testid={testId}
     >
-      Slow voice
+      {label}
     </button>
   );
 }

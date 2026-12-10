@@ -22,6 +22,7 @@ import { AccountMenu } from './ui/AccountMenu';
 import { CardActions } from './ui/CardActions';
 import { FullscreenButton } from './ui/FullscreenButton';
 import { HelpBox } from './ui/HelpBox';
+import { LangButton } from './ui/LangButton';
 import { WordTapHint } from './ui/WordTapHint';
 import { Announcer } from './ui/Announcer';
 import { PearlLabel } from './ui/PearlLabel';
@@ -311,6 +312,7 @@ function Sea() {
           </a>
           <AccountMenu />
           <HelpBox ready={ready} textToggle={webgl && !lost} />
+          <LangButton />
           <FullscreenButton />
         </header>
         <SearchBar />

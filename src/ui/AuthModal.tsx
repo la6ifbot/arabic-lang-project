@@ -16,25 +16,29 @@ import { emailSignupEnabled } from '../lib/flags';
 import { TURNSTILE_MESSAGE, TurnstileError, useTurnstile } from '../lib/turnstile';
 import { isNativeApp } from '../lib/nativeApp';
 import { linkHandler } from '../lib/router';
+import { tNow, useT, useUiDir, useUiLang } from '../lib/uiLang';
 import { WORD_BY_SLUG } from '../lib/words';
 import { focusFirst, Modal } from './Modal';
 
-const TITLES: Record<AuthDialog['mode'], string> = {
-  signin: 'Sign in',
-  signup: 'Create your account',
-  forgot: 'Reset your password',
-  'reset-sent': 'Check your inbox',
-  'verify-sent': 'Check your inbox',
-  reset: 'Choose a new password',
-  verified: 'Email confirmed',
+const TITLES: Record<AuthDialog['mode'], [string, string]> = {
+  signin: ['Sign in', 'تسجيل الدخول'],
+  signup: ['Create your account', 'أنشئ حسابك'],
+  forgot: ['Reset your password', 'إعادة تعيين كلمة المرور'],
+  'reset-sent': ['Check your inbox', 'تفقّد بريدك'],
+  'verify-sent': ['Check your inbox', 'تفقّد بريدك'],
+  reset: ['Choose a new password', 'اختر كلمة مرور جديدة'],
+  verified: ['Email confirmed', 'تم تأكيد بريدك'],
 };
 
 const CONTACT = import.meta.env.VITE_CONTACT_EMAIL;
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const WEAK = 'Choose a longer password: at least 8 characters, ideally a short phrase.';
+const weak = () => tNow('Choose a longer password: at least 8 characters, ideally a short phrase.', 'اختر كلمة مرور أطول: 8 أحرف على الأقل، والأفضل عبارة قصيرة.');
 
-/** Sign in / sign up / password reset, as a small sheet over the sea. */
+/**
+ * Sign in / sign up / password reset, as a small sheet over the sea. In the app it can be in Arabic
+ * (src/lib/uiLang.ts); the Arabic covers what the app shows (no Google, no web-only links).
+ */
 export default function AuthModal() {
   const dialog = useAccount((s) => s.auth)!;
   const titleId = useId();
@@ -50,6 +54,9 @@ export default function AuthModal() {
   const [askedEmail, setAskedEmail] = useState(false);
   const emailState = useEmailToggle((s) => s.state);
   const { mode } = dialog;
+  const t = useT();
+  const ar = useUiLang((s) => s.lang === 'ar');
+  const dir = useUiDir();
   // Every request that sends an email or checks a password carries a Turnstile token.
   const checked = mode === 'signin' || mode === 'signup' || mode === 'forgot' || mode === 'verify-sent';
   const turnstile = useTurnstile(checked && mode);
@@ -76,7 +83,7 @@ export default function AuthModal() {
     setError(null);
     await setEmailToggle(true);
     const now = useEmailToggle.getState().state;
-    if (now !== 'pending' && now !== 'on') setError('That didn’t work. Check your connection and try again.');
+    if (now !== 'pending' && now !== 'on') setError(t('That didn’t work. Check your connection and try again.', 'لم ينجح ذلك. تحقّق من اتصالك وحاول مجددًا.'));
   };
 
   const run = async (fn: (captchaToken: string | null) => Promise<void>, captcha = false) => {
@@ -99,10 +106,10 @@ export default function AuthModal() {
   };
 
   const check = (needPassword: boolean, newPassword: boolean) => {
-    if (!email.trim()) return 'Enter your email address.';
-    if (!EMAIL.test(email.trim())) return 'That email address doesn’t look right.';
-    if (needPassword && !password) return 'Enter your password.';
-    if (newPassword && password.length < 8) return WEAK;
+    if (!email.trim()) return t('Enter your email address.', 'أدخل بريدك الإلكتروني.');
+    if (!EMAIL.test(email.trim())) return t('That email address doesn’t look right.', 'يبدو أن عنوان البريد غير صحيح.');
+    if (needPassword && !password) return t('Enter your password.', 'أدخل كلمة المرور.');
+    if (newPassword && password.length < 8) return weak();
     return null;
   };
 
@@ -110,7 +117,7 @@ export default function AuthModal() {
     e.preventDefault();
     if (busy) return;
     if (mode === 'reset') {
-      if (password.length < 8) return setError(WEAK);
+      if (password.length < 8) return setError(weak());
       return void run(() => auth.updatePassword(password));
     }
     const problem = check(mode !== 'forgot', mode === 'signup');
@@ -126,7 +133,7 @@ export default function AuthModal() {
       await auth.resend(email.trim(), returnUrl('verify'), t);
       setResent(true);
     }, true);
-  const busyLabel = turnstile.waiting ? 'Checking…' : 'One moment…';
+  const busyLabel = turnstile.waiting ? t('Checking…', 'جارٍ التحقق…') : t('One moment…', 'لحظة…');
   const turnstileBox = turnstile.enabled && checked && <div ref={turnstile.ref} className="turnstile" data-testid="turnstile" />;
 
   const word = dialog.reasonSlug ? WORD_BY_SLUG.get(dialog.reasonSlug) : undefined;
@@ -135,20 +142,23 @@ export default function AuthModal() {
   // an app's web view, and an app offering Google must offer Sign in with Apple too.
   const app = isNativeApp();
   const hasForm = mode === 'signin' || mode === 'signup' || mode === 'forgot' || mode === 'reset';
-  const submitLabel = { signin: 'Sign in', signup: 'Create account', forgot: 'Send reset link', reset: 'Save new password' }[
-    mode as 'signin'
-  ];
+  const submitLabel = {
+    signin: t('Sign in', 'تسجيل الدخول'),
+    signup: t('Create account', 'إنشاء حساب'),
+    forgot: t('Send reset link', 'أرسل رابط إعادة التعيين'),
+    reset: t('Save new password', 'احفظ كلمة المرور الجديدة'),
+  }[mode as 'signin'];
 
   return (
-    <Modal labelledBy={titleId} describedBy={dialog.reason && showGoogle ? descId : undefined} onClose={closeAuth} className="auth-modal">
-      <button type="button" className="modal-close" onClick={closeAuth} aria-label="Close">
+    <Modal labelledBy={titleId} describedBy={dialog.reason && showGoogle ? descId : undefined} onClose={closeAuth} className="auth-modal" {...dir}>
+      <button type="button" className="modal-close" onClick={closeAuth} aria-label={t('Close', 'إغلاق')}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
         </svg>
       </button>
       <div className="modal-pearl" aria-hidden="true" />
       <h2 id={titleId} className="modal-title">
-        {TITLES[mode]}
+        {t(...TITLES[mode])}
       </h2>
 
       {dialog.reason && showGoogle && (
@@ -172,17 +182,23 @@ export default function AuthModal() {
       <div ref={body} className="modal-body">
         {mode === 'verify-sent' && (
           <>
-            <p className="modal-text">
-              We sent a confirmation link to <strong>{dialog.email}</strong>. Open it to finish creating your account
-              {app ? ', then come back here and sign in.' : word ? ', and we’ll keep your pearl waiting.' : '.'}
-            </p>
+            {ar ? (
+              <p className="modal-text">
+                أرسلنا رابط تأكيد إلى <bdi dir="ltr">{dialog.email}</bdi>. افتحه لإكمال إنشاء حسابك، ثم عُد إلى هنا وسجّل الدخول.
+              </p>
+            ) : (
+              <p className="modal-text">
+                We sent a confirmation link to <strong>{dialog.email}</strong>. Open it to finish creating your account
+                {app ? ', then come back here and sign in.' : word ? ', and we’ll keep your pearl waiting.' : '.'}
+              </p>
+            )}
             {turnstileBox}
             <div className="modal-actions">
               <button type="button" className="btn btn-primary" onClick={closeAuth} data-autofocus>
-                Done
+                {t('Done', 'تم')}
               </button>
               <button type="button" className="btn btn-quiet" onClick={resend} disabled={busy || resent}>
-                {resent ? 'Sent again' : busy ? (turnstile.waiting ? 'Checking…' : 'Sending…') : 'Resend the link'}
+                {resent ? t('Sent again', 'أُرسل مجددًا') : busy ? (turnstile.waiting ? t('Checking…', 'جارٍ التحقق…') : t('Sending…', 'جارٍ الإرسال…')) : t('Resend the link', 'أعد إرسال الرابط')}
               </button>
             </div>
           </>
@@ -190,13 +206,20 @@ export default function AuthModal() {
 
         {mode === 'reset-sent' && (
           <>
-            <p className="modal-text">
-              If there’s an account for <strong>{dialog.email}</strong>, a link to choose a new password is on its way.
-              {app && ' It opens durar.space; once you’ve saved the new password, come back here and sign in.'}
-            </p>
+            {ar ? (
+              <p className="modal-text">
+                إن كان هناك حساب لـ <bdi dir="ltr">{dialog.email}</bdi> فرابط اختيار كلمة مرور جديدة في طريقه إليك. سيفتح موقع
+                durar.space، وبعد حفظ كلمة المرور الجديدة عُد إلى هنا وسجّل الدخول.
+              </p>
+            ) : (
+              <p className="modal-text">
+                If there’s an account for <strong>{dialog.email}</strong>, a link to choose a new password is on its way.
+                {app && ' It opens durar.space; once you’ve saved the new password, come back here and sign in.'}
+              </p>
+            )}
             <div className="modal-actions">
               <button type="button" className="btn btn-primary" onClick={() => setAuthMode('signin')} data-autofocus>
-                Back to sign in
+                {t('Back to sign in', 'العودة إلى تسجيل الدخول')}
               </button>
             </div>
           </>
@@ -263,7 +286,9 @@ export default function AuthModal() {
         {hasForm && (
           <form className="auth-form" onSubmit={submit} noValidate>
             {mode === 'forgot' && (
-              <p className="modal-text">Enter your email and we’ll send you a link to choose a new password.</p>
+              <p className="modal-text">
+                {t('Enter your email and we’ll send you a link to choose a new password.', 'أدخل بريدك وسنرسل لك رابطًا لاختيار كلمة مرور جديدة.')}
+              </p>
             )}
             {mode === 'reset' && dialog.email && (
               <>
@@ -276,7 +301,7 @@ export default function AuthModal() {
             )}
             {mode !== 'reset' && (
               <div className="field">
-                <label htmlFor="auth-email">Email</label>
+                <label htmlFor="auth-email">{t('Email', 'البريد الإلكتروني')}</label>
                 <input
                   type="email"
                   name="email"
@@ -293,7 +318,7 @@ export default function AuthModal() {
             )}
             {mode !== 'forgot' && (
               <div className="field">
-                <label htmlFor="auth-password">{mode === 'reset' ? 'New password' : 'Password'}</label>
+                <label htmlFor="auth-password">{mode === 'reset' ? t('New password', 'كلمة المرور الجديدة') : t('Password', 'كلمة المرور')}</label>
                 <span className="field-row">
                   <input
                     type={showPassword ? 'text' : 'password'}
@@ -307,13 +332,13 @@ export default function AuthModal() {
                     {...(mode === 'reset' ? { 'data-autofocus': true } : {})}
                   />
                   <button type="button" className="field-toggle" onClick={() => setShowPassword((v) => !v)}>
-                    {showPassword ? 'Hide' : 'Show'}
-                    <span className="sr-only"> password</span>
+                    {showPassword ? t('Hide', 'إخفاء') : t('Show', 'إظهار')}
+                    <span className="sr-only">{t(' password', ' كلمة المرور')}</span>
                   </button>
                 </span>
                 {mode !== 'signin' && (
                   <span className="field-hint" id="auth-password-hint">
-                    At least 8 characters.
+                    {t('At least 8 characters.', '8 أحرف على الأقل.')}
                   </span>
                 )}
               </div>
@@ -327,7 +352,9 @@ export default function AuthModal() {
                     {app ? (
                       CONTACT && (
                         <p>
-                          Write to <a href={`mailto:${CONTACT}`}>{CONTACT}</a> and we’ll help.
+                          {t('Write to ', 'راسلنا على ')}
+                          <a href={`mailto:${CONTACT}`}>{CONTACT}</a>
+                          {t(' and we’ll help.', ' وسنساعدك.')}
                         </p>
                       )
                     ) : (
@@ -352,7 +379,7 @@ export default function AuthModal() {
                 )}
                 {errorCode === 'email_not_confirmed' && (
                   <button type="button" className="link-btn" onClick={resend} disabled={busy || resent}>
-                    {resent ? 'We sent a new link.' : 'Send the confirmation link again'}
+                    {resent ? t('We sent a new link.', 'أرسلنا رابطًا جديدًا.') : t('Send the confirmation link again', 'أعد إرسال رابط التأكيد')}
                   </button>
                 )}
               </div>
@@ -366,7 +393,7 @@ export default function AuthModal() {
 
             {mode === 'signin' && (
               <button type="button" className="link-btn" onClick={() => setAuthMode('forgot', { email })}>
-                Forgot your password?
+                {t('Forgot your password?', 'نسيت كلمة المرور؟')}
               </button>
             )}
           </form>
@@ -382,25 +409,30 @@ export default function AuthModal() {
       <div className="modal-switch">
         {mode === 'signin' && (
           <p>
-            New to Durar?{' '}
+            {t('New to Durar?', 'جديد في دُرَر؟')}{' '}
             <button type="button" className="link-btn" onClick={() => setAuthMode('signup', { email })}>
-              Create an account
+              {t('Create an account', 'أنشئ حسابًا')}
             </button>
           </p>
         )}
         {(mode === 'signup' || mode === 'forgot') && (
           <p>
-            {mode === 'signup' ? 'Already have an account? ' : ''}
+            {mode === 'signup' ? t('Already have an account? ', 'لديك حساب؟ ') : ''}
             <button type="button" className="link-btn" onClick={() => setAuthMode('signin', { email })}>
-              {mode === 'signup' ? 'Sign in' : 'Back to sign in'}
+              {mode === 'signup' ? t('Sign in', 'تسجيل الدخول') : t('Back to sign in', 'العودة إلى تسجيل الدخول')}
             </button>
           </p>
         )}
       </div>
 
       <p className="modal-privacy">
-        We keep only your email and the words you save.{' '}
-        {showGoogle && emailSignupEnabled && 'A new account also gets the Pearl of the Day email, which you can switch off in the menu. '}
+        {t('We keep only your email and the words you save.', 'لا نحتفظ إلا ببريدك والكلمات التي تحفظها.')}{' '}
+        {showGoogle &&
+          emailSignupEnabled &&
+          t(
+            'A new account also gets the Pearl of the Day email, which you can switch off in the menu. ',
+            'ويصل الحساب الجديد بريد لؤلؤة اليوم أيضًا، ويمكنك إيقافه من القائمة. ',
+          )}
         <a
           href="/privacy"
           onClick={(e) => {
@@ -408,7 +440,7 @@ export default function AuthModal() {
             linkHandler('/privacy')(e);
           }}
         >
-          Privacy
+          {t('Privacy', 'الخصوصية')}
         </a>
       </p>
     </Modal>

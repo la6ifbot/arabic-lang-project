@@ -1,4 +1,5 @@
 import { AccountError, type AccountErrorCode } from './types';
+import { tNow } from '../lib/uiLang';
 
 const MESSAGES: Record<AccountErrorCode, string> = {
   invalid_credentials: 'That email and password don’t match. Check them and try again.',
@@ -23,8 +24,33 @@ const MESSAGES: Record<AccountErrorCode, string> = {
   unknown: 'Something went wrong on our side. Please try again in a moment.',
 };
 
+/** The same in Arabic, for the iPhone app's Arabic menus (src/lib/uiLang.ts). */
+const MESSAGES_AR: Record<AccountErrorCode, string> = {
+  invalid_credentials: 'البريد وكلمة المرور غير متطابقين. تحقّق منهما وحاول مجددًا.',
+  email_not_confirmed: 'أكّد بريدك أولًا. الرابط في الرسالة التي أرسلناها إليك.',
+  email_taken: 'لهذا البريد حساب من قبل. سجّل الدخول، أو أعد تعيين كلمة المرور.',
+  weak_password: 'اختر كلمة مرور أطول: 8 أحرف على الأقل، والأفضل عبارة قصيرة.',
+  same_password: 'هذه كلمة مرورك الحالية. اختر كلمة جديدة.',
+  email_unavailable: 'لا تستطيع دُرَر إرسال الرسائل بعد، لذلك هذه الخطوة غير متاحة الآن.',
+  invalid_email: 'يبدو أن عنوان البريد غير صحيح.',
+  rate_limited: 'محاولات كثيرة في وقت قصير. انتظر دقيقة ثم حاول مجددًا.',
+  captcha_failed: 'لم نتمكّن من إكمال الفحص السريع الذي يمنع الروبوتات. تحقّق من اتصالك وحاول مجددًا.',
+  network: 'تعذّر الوصول إلى الخادم. تحقّق من اتصالك وحاول مجددًا.',
+  limit_reached: 'وصلت إلى الحد الأقصى من اللآلئ المحفوظة.',
+  name_length: 'يتكوّن الاسم من 3 إلى 20 حرفًا.',
+  name_characters: 'استعمل حروفًا (لاتينية أو عربية) وأرقامًا ومسافات ونقاطًا وشرطات. بلا رموز تعبيرية أو رموز أخرى.',
+  name_mixed: 'استعمل في الاسم حروفًا لاتينية أو عربية، لا الاثنين معًا.',
+  name_reserved: 'هذا الاسم محجوز. اختر اسمًا آخر، أو دعنا نختار لك.',
+  name_not_allowed: 'هذا الاسم غير مسموح به في العمق. اختر اسمًا آخر.',
+  name_taken: 'لدى غوّاص آخر هذا الاسم. اختر اسمًا آخر.',
+  rename_too_soon: 'يمكنك تغيير اسمك مرة واحدة في اليوم. حاول غدًا.',
+  not_configured: 'الحسابات غير متاحة على هذا الموقع بعد.',
+  unknown: 'حدث خطأ من جهتنا. حاول مجددًا بعد قليل.',
+};
+
 export function friendlyMessage(error: unknown): string {
-  return MESSAGES[toAccountError(error).code];
+  const code = toAccountError(error).code;
+  return tNow(MESSAGES[code], MESSAGES_AR[code]);
 }
 
 export function toAccountError(error: unknown): AccountError {

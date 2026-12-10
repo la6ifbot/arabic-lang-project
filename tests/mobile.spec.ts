@@ -465,3 +465,43 @@ test.describe('choosing a sea in the iPhone app', () => {
     await expect(focused(page)).toHaveAttribute('data-slug', pearl.slug);
   });
 });
+
+test.describe('the iPhone app’s menus in Arabic', () => {
+  // Lativ, 9 Dec 2026: menus, help, “What is Durar?” and sign-in in Arabic; the phone's language
+  // first, and a visible ع / EN button (src/lib/uiLang.ts).
+  test.use({ locale: 'ar' });
+  const app = () => Object.assign(window, { Capacitor: { isNativePlatform: () => true } });
+
+  test('an Arabic phone opens them in Arabic; EN switches to English, and the choice is remembered', async ({ page }) => {
+    await page.addInitScript(app);
+    await page.goto('/');
+    await waitForScene(page);
+    const button = page.getByTestId('lang-button');
+    await expect(button).toHaveText('EN');
+    await page.getByTestId('help-button').tap();
+    const box = page.getByTestId('help-box');
+    await expect(box).toHaveAttribute('dir', 'rtl');
+    await expect(box.getByRole('heading')).toHaveText('طريقة الاستخدام');
+    await expect(page.getByTestId('about-open')).toHaveText('ما هي دُرَر؟');
+    await page.getByTestId('about-open').tap();
+    await expect(page.getByRole('dialog', { name: 'ما هي دُرَر؟' })).toHaveAttribute('dir', 'rtl');
+    await page.getByRole('button', { name: 'ابدأ الاستكشاف' }).tap();
+
+    await button.tap();
+    await expect(button).toHaveText('ع');
+    await page.getByTestId('help-button').tap();
+    await expect(box.getByRole('heading')).toHaveText('How it works');
+    await expect(box).not.toHaveAttribute('dir', 'rtl');
+    await page.reload();
+    await waitForScene(page);
+    await expect(page.getByTestId('lang-button')).toHaveText('ع');
+  });
+
+  test('the website has no language button and stays in English', async ({ page }) => {
+    await page.goto('/');
+    await waitForScene(page);
+    await expect(page.getByTestId('lang-button')).toHaveCount(0);
+    await page.getByTestId('help-button').tap();
+    await expect(page.getByTestId('help-box').getByRole('heading')).toHaveText('How it works');
+  });
+});

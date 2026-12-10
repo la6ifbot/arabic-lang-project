@@ -783,7 +783,7 @@ body[data-cursor='pointer'] .scene {
   background: none;
   color: var(--ink);
   font: 400 0.9rem/1.2 var(--font-ui);
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 .acct-item:hover,
@@ -1196,6 +1196,15 @@ a.acct-item {
   transition:
     color 0.5s var(--ease-water),
     border-color 0.5s var(--ease-water);
+}
+/* ع / EN beside “?” in the app (src/ui/LangButton.tsx): the same round glass button. */
+.lang-btn span {
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+}
+.lang-btn[lang='ar'] span {
+  font-size: 1.05rem;
+  letter-spacing: 0;
 }
 .help-btn:hover,
 .help-btn:focus-visible,
