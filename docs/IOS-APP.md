@@ -364,3 +364,11 @@ Lativ: "some cards have 2 sentences. i want to only keep one ... the one which a
 In the app a card shows only its first sentence, the one its speaker reads (`drawCard` in
 src/lib/cardTexture.ts tries one sentence before shrinking), and it grows into the room the others
 left. The website still shows up to three. Words to learn still lists a word from every sentence.
+
+## The card sits on its controls (10 Dec 2026)
+
+Lativ, of the band between the card's buttons and Previous / I know it / Next on an iPhone 17 Pro:
+"I dont like this space at all. Remove it". On a tall phone the card is as wide as it can be and
+can't grow taller, so it used to sit in the middle of its zone with spare room above and below. In
+the app it sits at the foot of the zone (`focus()` in src/scene/layout.ts), its button row just
+above the controls; the spare room is above the card, where the pearls behind drift.
