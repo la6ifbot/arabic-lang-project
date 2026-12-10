@@ -1197,14 +1197,71 @@ a.acct-item {
     color 0.5s var(--ease-water),
     border-color 0.5s var(--ease-water);
 }
-/* ع / EN beside “?” in the app (src/ui/LangButton.tsx): the same round glass button. */
-.lang-btn span {
-  font-size: 0.72rem;
+/* EN | ع beside “?” in the app (src/ui/LangButton.tsx): a glass toggle switch as tall as “?”, its
+   knob sliding to the language in use; the ع in the site's Arabic face, like the logo. */
+.lang-switch {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  width: 60px;
+  height: 32px;
+  padding: 0 2px;
+  border-radius: 16px;
+  border: 1px solid var(--glass-edge);
+  background: rgba(8, 34, 46, 0.3);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  cursor: pointer;
+}
+.lang-switch::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 26px;
+  height: 26px;
+  border-radius: 13px;
+  border: 1px solid rgba(190, 240, 240, 0.35);
+  background: rgba(127, 214, 214, 0.2);
+  transition: translate 0.35s var(--ease-water);
+}
+.lang-switch[aria-checked='true']::before {
+  translate: 28px 0;
+}
+/* Room for it (and the longer Arabic “Sign in”) beside the search on one line: tighter gaps, and a
+   search that may be a little narrower before it moves to a line of its own. */
+:root[data-app] .corner-left {
+  gap: 6px;
+}
+:root[data-app] .search {
+  flex-basis: 96px;
+}
+.lang-switch span {
+  position: relative;
+  text-align: center;
+  color: var(--ink-soft);
+  opacity: 0.7;
+  transition:
+    color 0.35s var(--ease-water),
+    opacity 0.35s var(--ease-water);
+}
+.lang-switch .lang-en {
+  font: 500 0.68rem/1 var(--font-ui);
   letter-spacing: 0.04em;
 }
-.lang-btn[lang='ar'] span {
-  font-size: 1.05rem;
-  letter-spacing: 0;
+.lang-switch .lang-ar {
+  font: 500 1.1rem/1 var(--font-ar);
+  translate: 0 -1px;
+}
+.lang-switch[aria-checked='false'] .lang-en,
+.lang-switch[aria-checked='true'] .lang-ar {
+  color: var(--ink);
+  opacity: 1;
+}
+.lang-switch:focus-visible {
+  outline: 2px solid var(--glow);
+  outline-offset: 2px;
 }
 .help-btn:hover,
 .help-btn:focus-visible,

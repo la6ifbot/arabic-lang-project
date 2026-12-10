@@ -131,8 +131,12 @@ login".
   website is always English.
 - **Which language:** the iPhone's, at first. The app now declares English and Arabic
   (`CFBundleLocalizations` in ios/App/App/Info.plist), so iOS tells the page the phone's language,
-  and the iPhone's Settings app gains a Language choice for Durar. A small **ع / EN** button beside
-  “?” (src/ui/LangButton.tsx; the search bar is a little narrower) switches, remembered on the phone.
+  and the iPhone's Settings app gains a Language choice for Durar. A small **EN | ع** toggle switch
+  beside “?” (src/ui/LangButton.tsx) switches, remembered on the phone. It was a single ع / EN button
+  until Lativ found it "confusing. Make it like a switch" (10 Dec 2026); its ع is in the site's Arabic
+  face, like the logo. To keep the top bar on one line (the Arabic “Sign in” is longer) the app's
+  corner has 6-point gaps and the search may narrow to 96 points; its hint is in the menus' language
+  only ("Search" or "ابحث").
 - **How it's written:** each text sits beside its English in the code, `t('Sign in', 'تسجيل الدخول')`
   (`useT` in src/lib/uiLang.ts), so a wording can be fixed in place; account errors in
   src/account/errors.ts (`MESSAGES_AR`). Lativ to read the Arabic through.

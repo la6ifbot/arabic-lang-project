@@ -489,7 +489,7 @@ test.describe('the iPhone app’s menus in Arabic', () => {
     await page.goto('/');
     await waitForScene(page);
     const button = page.getByTestId('lang-button');
-    await expect(button).toHaveText('EN');
+    await expect(button).toHaveAttribute('aria-checked', 'true');
     await page.getByTestId('help-button').tap();
     const box = page.getByTestId('help-box');
     await expect(box).toHaveAttribute('dir', 'rtl');
@@ -500,13 +500,13 @@ test.describe('the iPhone app’s menus in Arabic', () => {
     await page.getByRole('button', { name: 'ابدأ الاستكشاف' }).tap();
 
     await button.tap();
-    await expect(button).toHaveText('ع');
+    await expect(button).toHaveAttribute('aria-checked', 'false');
     await page.getByTestId('help-button').tap();
     await expect(box.getByRole('heading')).toHaveText('How it works');
     await expect(box).not.toHaveAttribute('dir', 'rtl');
     await page.reload();
     await waitForScene(page);
-    await expect(page.getByTestId('lang-button')).toHaveText('ع');
+    await expect(page.getByTestId('lang-button')).toHaveAttribute('aria-checked', 'false');
   });
 
   test('the walk-through is in Arabic too', async ({ page }) => {
