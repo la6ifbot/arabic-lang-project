@@ -114,12 +114,32 @@ const LEAD_MS = 60;
 const TAIL_MS = 300;
 const timings = new Map<string, Promise<{ n: number; t: (number | null)[] } | null>>();
 
+/**
+ * A JSON file from the image host, or null. Inside the iPhone app it comes through iOS itself
+ * (Capacitor's own HTTP), not the page's fetch: the page needs the host's CORS header, and CloudFront
+ * keeps one copy of a file whatever the asker's origin, so a copy first fetched without an origin has
+ * none and blocks the page (build 2612092120, 9 Dec 2026: no reading light). Elsewhere (the tests'
+ * stand-in for the app) a plain fetch.
+ */
+async function getJson(url: string): Promise<unknown> {
+  if (window.location.protocol === 'capacitor:') {
+    try {
+      const { CapacitorHttp } = await import('@capacitor/core');
+      const r = await CapacitorHttp.get({ url, responseType: 'json' });
+      if (r.status >= 200 && r.status < 300) return typeof r.data === 'string' ? JSON.parse(r.data) : r.data;
+    } catch {
+      /* the page's own fetch below */
+    }
+  }
+  const r = await fetch(url);
+  return r.ok ? r.json() : null;
+}
+
 /** A sentence's word timings (`<hash>.words.json` beside its audio), or null without them. */
 function wordStarts(key: string) {
   let p = timings.get(key);
   if (!p) {
-    p = fetch(audioUrl(key.replace(/\.mp3$/, '.words.json')))
-      .then((r) => (r.ok ? r.json() : null))
+    p = getJson(audioUrl(key.replace(/\.mp3$/, '.words.json')))
       .then((j: unknown) => {
         const v = j as { n?: unknown; t?: unknown } | null;
         return v && typeof v.n === 'number' && Array.isArray(v.t) ? { n: v.n, t: v.t as (number | null)[] } : null;
