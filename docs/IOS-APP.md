@@ -276,6 +276,13 @@ the card to not have any blur at all." (Signing in worked: the screenshot shows 
   leaves; a card coming forward reaches focus about three times sooner, and its depth blur falls
   away early (`APP_SHARP` in src/scene/cardMaterial.ts: the blur grows with the square of the
   distance from focus), while cards far behind stay soft.
+- **From build 2612100649: no sharp copy in the app at all.** Lativ: "I still feel that the card is
+  changing sharpness! When its down its sharper and once it settles, it becomes blurry. I want to
+  remove that effect." The switch itself was the effect: the 3D text (at the screen's full 3×) and the
+  2D copy fading in over it never looked quite the same. Now the card's own text is the only one, so
+  it never changes. The tapped or read sentence words are lit on the card itself: its picture is
+  drawn again when what's lit changes, and its words' boxes for taps are worked out once it is in
+  front (`PearlCard.tsx`; mirrored on `.save-anchor` for the tests). The website keeps its sharp copy.
 
 From build 2612091743 (9 Dec 2026), Lativ: choosing a sea "didn't move the card for the first time
 until i clicked on another sea".

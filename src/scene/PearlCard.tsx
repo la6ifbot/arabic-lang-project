@@ -7,7 +7,10 @@ import { noteWordTap } from '../lib/wordTap';
 import { acquireCardTexture, releaseCardTexture } from './texturePool';
 import { fullWord } from '../lib/wordDetails';
 import { isNativeApp } from '../lib/nativeApp';
-import { tapCard } from '../lib/sentenceLinks';
+import { cardLinks, litKey, tapCard } from '../lib/sentenceLinks';
+import { drawCard } from '../lib/cardTexture';
+import { cancelIdle, whenIdle } from '../lib/idle';
+import { saveAnchor } from '../state/anchors';
 import { depthOf } from '../progress/queue';
 import { useProgress } from '../state/progress';
 import { EXIT_MS, gesture, MAX_ZOOM, setMaxZoom, setPan, useDurar } from '../state/store';
@@ -31,6 +34,16 @@ const RISE_MS = 700;
 
 const KEYS = ['x', 'y', 'z', 'rx', 'ry', 'rz', 's'] as const;
 const APP = isNativeApp();
+
+/** Mirrored for the tests on the card's anchor (src/ui/SaveAnchor.tsx): what's lit, and each sentence word's centre. */
+function mirrorLinks(lit: string) {
+  const el = saveAnchor.el;
+  if (!el) return;
+  el.dataset.lit = lit;
+  el.dataset.words = cardLinks.words
+    .map((w) => `${w.side}${w.ex}.${w.i}@${((w.x0 + w.x1) / 2).toFixed(3)},${((w.y0 + w.y1) / 2).toFixed(3)}`)
+    .join(' ');
+}
 const GLINT_MS = 1150;
 
 /** Live pose of the focused card, read by the scene to pin HTML controls (e.g. Save) to it. */
@@ -70,6 +83,7 @@ export function PearlCard({ slug, index, departAt, drift, leaving, layout, reduc
   const seed = useMemo(() => hashSeed(slug), [slug]);
   const texture = useMemo(() => acquireCardTexture(word, Math.min(8, gl.capabilities.getMaxAnisotropy())), [word, gl]);
   useEffect(() => () => releaseCardTexture(slug), [slug]);
+  useEffect(() => () => cancelIdle(boxing.current), []);
   const material = useMemo(() => createCardMaterial(texture, seed), [texture, seed]);
   const shaftMaterial = useMemo(() => createShaftMaterial(), []);
   useEffect(
@@ -83,6 +97,9 @@ export function PearlCard({ slug, index, departAt, drift, leaving, layout, reduc
   const group = useRef<THREE.Group>(null);
   const shaft = useRef<THREE.Mesh>(null);
   const sim = useRef<Sim | null>(null);
+  // In the app: what this card's own text shows lit ('' = nothing), and a pending draw of its word boxes.
+  const shownLit = useRef('');
+  const boxing = useRef(0);
   const hovered = useRef(false);
   const indexRef = useRef(index);
   indexRef.current = index;
@@ -262,6 +279,32 @@ export function PearlCard({ slug, index, departAt, drift, leaving, layout, reduc
       focusedCard.focus = s.focus;
       focusedCard.opacity = s.opacity;
       if (texture.userData.head) focusedCard.head = texture.userData.head;
+    }
+
+    // In the iPhone app the card's own text is the only one (CrispText.tsx; Lativ, 10 Dec 2026: no
+    // change of sharpness), so its tapped or read sentence words are lit on the card itself: its
+    // picture is drawn again whenever what's lit changes. Once it is in front its words' boxes are
+    // worked out for the taps (the same picture, so nothing to send to the GPU).
+    if (APP) {
+      const front = idx === 0 && departAt === undefined && focusedCard.slug === slug && s.focus > 0.5;
+      const lit = front && cardLinks.slug === slug ? cardLinks.lit : null;
+      const key = litKey(lit);
+      const canvas = texture.image as HTMLCanvasElement;
+      if (front && cardLinks.drawn !== slug && !boxing.current) {
+        boxing.current = whenIdle(() => {
+          boxing.current = 0;
+          if (focusedCard.slug !== slug) return;
+          drawCard(canvas, word, undefined, { words: cardLinks.words, lit: null });
+          cardLinks.drawn = slug;
+          mirrorLinks('');
+        });
+      }
+      if (key !== shownLit.current && (!front || cardLinks.drawn === slug)) {
+        drawCard(canvas, word, undefined, front ? { words: cardLinks.words, lit } : undefined);
+        texture.needsUpdate = true;
+        shownLit.current = key;
+        if (front) mirrorLinks(key);
+      }
     }
 
     // Light shaft + bubble wake while surfacing.

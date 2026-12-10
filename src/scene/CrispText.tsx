@@ -5,7 +5,7 @@ import { CARD_ASPECT, drawCard } from '../lib/cardTexture';
 import { rectToQuad, type Pt } from '../lib/homography';
 import { cancelIdle, whenIdle } from '../lib/idle';
 import { isNativeApp } from '../lib/nativeApp';
-import { cardLinks, litKey, loadSentenceLinks, readWord } from '../lib/sentenceLinks';
+import { cardLinks, loadSentenceLinks, readWord } from '../lib/sentenceLinks';
 import type { ReadingDetail } from '../lib/voice';
 import { fullWord } from '../lib/wordDetails';
 import { crispText } from '../state/anchors';
@@ -20,12 +20,12 @@ const MAX_DENSITY = 3;
 const SPAN = 0.4;
 
 const pts = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
-const state = { slug: '', height: 0, drawing: 0, shown: 0, lit: '' };
+const state = { slug: '', height: 0, drawing: 0, shown: 0 };
 /** In the iPhone app: settled when the scene loads (like Runtime.tsx), so it can't change mid-visit. */
 const APP = isNativeApp();
 
 /** Draws the focused card's text into the sharp copy, `onScreenH` points tall at `density`. */
-function draw(el: HTMLCanvasElement, slug: string, onScreenH: number, density: number, app: boolean) {
+function draw(el: HTMLCanvasElement, slug: string, onScreenH: number, density: number) {
   const word = fullWord(slug);
   if (!word) return;
   const h = Math.min(4096, Math.round(onScreenH * density));
@@ -33,36 +33,29 @@ function draw(el: HTMLCanvasElement, slug: string, onScreenH: number, density: n
   el.width = Math.round(h * CARD_ASPECT);
   el.style.width = `${el.width / density}px`;
   el.style.height = `${h / density}px`;
-  // In the app, its sentence words can be tapped: they're lit here, and their boxes kept for the tap.
-  const lit = app && cardLinks.slug === slug ? cardLinks.lit : null;
-  const words = app ? cardLinks.words : undefined;
-  drawCard(el, word, undefined, app ? { words, lit } : undefined);
-  if (app) {
-    cardLinks.drawn = slug;
-    // Mirrored for the tests: what's lit, and each word's centre as fractions of the card.
-    el.dataset.lit = litKey(lit);
-    el.dataset.words = cardLinks.words
-      .map((w) => `${w.side}${w.ex}.${w.i}@${((w.x0 + w.x1) / 2).toFixed(3)},${((w.y0 + w.y1) / 2).toFixed(3)}`)
-      .join(' ');
-  }
+  drawCard(el, word);
   state.slug = slug;
   state.height = onScreenH;
-  state.lit = litKey(lit);
 }
 
 /**
- * Sharp text on high-density phones (an iPhone's 3×, a Galaxy's 3.5×) without raising the whole 3D
- * scene's resolution: the scene renders at up to 2×, so the focused card's text, and only that, is
- * drawn again into a 2D canvas at the screen's real density (up to 3×), laid exactly over the card
- * with a perspective transform, and faded in once the card has settled while the 3D card's own copy
- * of its text fades out (its `uInk`). Off where the scene already renders at the screen's density.
+ * Sharp text on high-density phones (a Galaxy's 3.5×) without raising the whole 3D scene's
+ * resolution: the scene renders at up to 2×, so the focused card's text, and only that, is drawn
+ * again into a 2D canvas at the screen's real density (up to 3×), laid exactly over the card with a
+ * perspective transform, and faded in once the card has settled while the 3D card's own copy of its
+ * text fades out (its `uInk`). Off where the scene already renders at the screen's density.
+ *
+ * Never in the iPhone app (Lativ, 10 Dec 2026: the text "is changing sharpness ... I want to remove
+ * that effect"): there the scene renders at the screen's full density, and the card's own text is the
+ * only one, so it never switches; its lit sentence words are drawn on the card itself (PearlCard.tsx).
+ * In the app this only loads the word links and passes the reading light on.
  */
 export function CrispText() {
   const gl = useThree((s) => s.gl);
 
   useEffect(() => {
     if (APP) loadSentenceLinks().catch(() => {});
-    // The reading light (src/lib/voice.ts): the word being read lights on its card, redrawn below.
+    // The reading light (src/lib/voice.ts): the word being read lights on its card (PearlCard.tsx).
     const onReading = (e: Event) => {
       const { slug, ex, n, word } = (e as CustomEvent<ReadingDetail>).detail;
       readWord(slug, fullWord(slug)?.examples ?? [], ex, n, word);
@@ -79,15 +72,17 @@ export function CrispText() {
   }, []);
 
   useFrame(({ camera, size }, rawDt) => {
+    // A word lit on another card goes out once that card has gone.
+    if (cardLinks.lit && cardLinks.slug !== focusedCard.slug) cardLinks.lit = null;
     const el = crispText.el;
     if (!el) return;
+    if (APP) {
+      if (el.style.opacity !== '0') el.style.opacity = '0';
+      focusedCard.ink = 1;
+      return;
+    }
     const density = Math.min(window.devicePixelRatio || 1, MAX_DENSITY);
-    // In the iPhone app (Lativ, 9 Dec 2026: "no blur at all") the sharp copy covers every card at rest,
-    // even when the scene is drawn at the screen's own density: the 3D card's text is a picture the
-    // phone resizes, which softens small letters. And it is drawn at the card's real size on screen,
-    // zoom included and redrawn after small changes, so it is never stretched. The website keeps its rule.
-    const app = APP;
-    const active = app || density > gl.getPixelRatio() + 0.05;
+    const active = density > gl.getPixelRatio() + 0.05;
 
     // The card's text band, projected: clockwise from top-left, slightly curved like the card.
     const x = (CARD_W / 2) * SPAN * 2;
@@ -100,26 +95,16 @@ export function CrispText() {
       p.applyMatrix4(focusedCard.matrix).project(camera);
       return [((p.x + 1) / 2) * size.width, ((1 - p.y) / 2) * size.height] as Pt;
     }) as unknown as [Pt, Pt, Pt, Pt];
-    const onScreenH = Math.hypot(quad[3][0] - quad[0][0], quad[3][1] - quad[0][1]) / (app ? 1 : Math.max(gesture.zoom, 1));
+    const onScreenH = Math.hypot(quad[3][0] - quad[0][0], quad[3][1] - quad[0][1]) / Math.max(gesture.zoom, 1);
 
-    // A word lit on another card goes out once that card has gone.
-    if (cardLinks.lit && cardLinks.slug !== focusedCard.slug) cardLinks.lit = null;
-    // In the app the sharp copy stays while a finger moves the card (it follows the card's place, tilt
-    // and curve every frame): Lativ saw the text go blurry the moment a card was touched (9 Dec 2026).
-    const still = app || Math.abs(gesture.dragPx) < 2;
-    const settled = active && focusedCard.focus > 0.95 && focusedCard.opacity > 0.95 && still && !gesture.pinching;
-    // (Re)draw for a new card, or when the card's size on screen has changed a lot (rotation, bars),
-    // but not for the size changing under a moving finger.
-    const resized = Math.abs(onScreenH - state.height) > state.height * (app ? 0.02 : 0.12) && !(app && gesture.dragging);
-    if (settled && !state.drawing && (state.slug !== focusedCard.slug || resized)) {
+    const settled = active && focusedCard.focus > 0.95 && focusedCard.opacity > 0.95 && Math.abs(gesture.dragPx) < 2 && !gesture.pinching;
+    // (Re)draw for a new card, or when the card's size on screen has changed a lot (rotation, bars).
+    if (settled && !state.drawing && (state.slug !== focusedCard.slug || Math.abs(onScreenH - state.height) > state.height * 0.12)) {
       const slug = focusedCard.slug;
       state.drawing = whenIdle(() => {
         state.drawing = 0;
-        if (focusedCard.slug === slug) draw(el, slug, onScreenH, density, app);
+        if (focusedCard.slug === slug) draw(el, slug, onScreenH, density);
       });
-    } else if (app && !state.drawing && state.slug === focusedCard.slug && state.lit !== litKey(cardLinks.slug === state.slug ? cardLinks.lit : null)) {
-      // A tapped sentence word lights at once: drawn again now, not when the phone is next idle.
-      draw(el, state.slug, state.height, density, app);
     }
 
     // Never shows one word's text over the next card, not even for a frame.
