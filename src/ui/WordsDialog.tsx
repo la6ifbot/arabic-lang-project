@@ -3,6 +3,7 @@ import { useFullWord, useGlosses } from '../lib/fullWord';
 import { markHardWords } from '../lib/hardWords';
 import { useLearnWords, type LearnWord } from '../lib/learnWords';
 import { isNativeApp } from '../lib/nativeApp';
+import { useT, useUiLang } from '../lib/uiLang';
 import { useVoiceModule } from '../lib/voiceLoader';
 import { WORD_BY_SLUG } from '../lib/words';
 import { closeWords, useDialogs } from '../state/dialogs';
@@ -36,6 +37,10 @@ export default function WordsDialog() {
   const core = WORD_BY_SLUG.get(slug)!;
   const word = useFullWord(core);
   const app = isNativeApp();
+  // In the app its title, source line and button follow the menus' language (src/lib/uiLang.ts); the
+  // meanings stay in English, as they teach the words.
+  const t = useT();
+  const ar = useUiLang((s) => s.lang === 'ar');
   const glosses = useGlosses(slug);
   const learn = useLearnWords(slug, app);
   const voice = useVoiceModule();
@@ -51,13 +56,13 @@ export default function WordsDialog() {
       className={app ? 'words-modal words-modal-app' : 'words-modal'}
       backdropClassName={app ? 'words-backdrop-app' : ''}
     >
-      <button type="button" className="modal-close" onClick={closeWords} aria-label="Close">
+      <button type="button" className="modal-close" onClick={closeWords} aria-label={t('Close', 'إغلاق')}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
         </svg>
       </button>
       <h2 id={titleId} className="modal-title">
-        {app ? 'Words to learn' : 'Hard words'}
+        {app ? <span lang={ar ? 'ar' : undefined}>{t('Words to learn', 'كلمات لتتعلّمها')}</span> : 'Hard words'}
       </h2>
       {app ? (
         <div className="modal-body" data-testid="words-dialog">
@@ -87,7 +92,9 @@ export default function WordsDialog() {
               {ex.en && <p className="learn-translation">{ex.en}</p>}
             </section>
           ))}
-          <p className="learn-source">Meanings from Hans Wehr’s dictionary</p>
+          <p className="learn-source" lang={ar ? 'ar' : undefined} dir={ar ? 'rtl' : undefined}>
+            {t('Meanings from Hans Wehr’s dictionary', 'المعاني من معجم هانز فير')}
+          </p>
         </div>
       ) : (
         <div className="modal-body" data-testid="words-dialog">
@@ -115,7 +122,7 @@ export default function WordsDialog() {
       )}
       <div className="modal-actions">
         <button type="button" className="btn btn-primary" onClick={closeWords} data-autofocus>
-          Back to the card
+          {t('Back to the card', 'العودة إلى البطاقة')}
         </button>
       </div>
     </Modal>

@@ -59,13 +59,24 @@ interface Step {
 /** An English button name inside Arabic text, kept in one piece (Unicode isolates), so the words stay in order. */
 const en = (name: string) => `\u2068${name}\u2069`;
 
+/**
+ * The iPhone app's steps say what the app does now (Lativ, 10 Dec 2026: "Update this information"):
+ * the sentence's words light their partners, the sentence speaker lights each word as it is read, the
+ * card can be saved as an image, and EN | ع switches the menus. The website keeps its steps.
+ */
+const APP = isNativeApp();
+
 const STEPS: Step[] = [
   {
     id: 'card',
     title: 'One word, one pearl',
-    text: () => 'Each card is one Arabic word, with what it means and a sentence that uses it.',
+    text: (tap) =>
+      `Each card is one Arabic word, with what it means and a sentence that uses it.${APP ? ` ${tap} any word of the sentence to light its partner in the other language.` : ''}`,
     target: cardBox,
-    ar: { title: 'كلمة واحدة، لؤلؤة واحدة', text: 'كل بطاقة كلمة عربية واحدة، مع معناها وجملة تستعملها.' },
+    ar: {
+      title: 'كلمة واحدة، لؤلؤة واحدة',
+      text: 'كل بطاقة كلمة عربية واحدة، مع معناها وجملة تستعملها. اضغط على أي كلمة في الجملة لتضيء ما يقابلها في اللغة الأخرى.',
+    },
   },
   {
     id: 'word',
@@ -78,7 +89,7 @@ const STEPS: Step[] = [
     id: 'swipe',
     title: 'Turn the pages',
     text: () =>
-      'Swipe right for the next word and left to go back, like the pages of an Arabic book. Know a word? Swipe it up and it sinks into the deep. The Previous, I know it and Next buttons below do the same.',
+      `Swipe right for the next word and left to go back, like the pages of an Arabic book. Know a word? Swipe it up and it sinks into the deep${APP ? ', to surface again later' : ''}. The Previous, I know it and Next buttons below do the same.`,
     target: () => {
       // On phones the words under the round arrows hang below the row: light them too.
       const b = box('.controls');
@@ -92,29 +103,32 @@ const STEPS: Step[] = [
     demo: true,
     ar: {
       title: 'قلّب الصفحات',
-      text: `اسحب يمينًا للكلمة التالية ويسارًا للعودة، كصفحات كتاب عربي. تعرف الكلمة؟ اسحبها للأعلى فتغوص في الأعماق. وأزرار ${en('Previous')} و${en('I know it')} و${en('Next')} في الأسفل تفعل الشيء نفسه.`,
+      text: `اسحب يمينًا للكلمة التالية ويسارًا للعودة، كصفحات كتاب عربي. تعرف الكلمة؟ اسحبها للأعلى فتغوص في الأعماق، ثم تعود إليك لاحقًا. وأزرار ${en('Previous')} و${en('I know it')} و${en('Next')} في الأسفل تفعل الشيء نفسه.`,
     },
   },
   {
     id: 'buttons',
     title: 'Under the card',
     text: () =>
-      `Listen to the word, see its letters, ${isNativeApp() ? 'learn a word from each of its sentences with “Words to learn”' : 'look up the harder words in its sentence with “Hard words”'}, share it${accountsMode !== 'off' ? ', or keep it with the small pearl' : ''}.`,
+      APP
+        ? `Listen to the word or to its sentence, which lights word by word as it is read; see its letters; learn a word from it with “Words to learn”; share the card or save it as an image${accountsMode !== 'off' ? ', or keep it with the small pearl' : ''}.`
+        : `Listen to the word, see its letters, look up the harder words in its sentence with “Hard words”, share it${accountsMode !== 'off' ? ', or keep it with the small pearl' : ''}.`,
     target: () => box('.save-anchor .card-actions') ?? box('.card-actions-in-card'),
     // Arabic is the app's only (Words to learn); the small pearl comes with accounts.
     ar: {
       title: 'تحت البطاقة',
-      text: `استمع إلى الكلمة، وانظر إلى حروفها، وتعلّم كلمةً من كل جملة مع «${en('Words to learn')}»، وشاركها${accountsMode !== 'off' ? '، أو احتفظ بها باللؤلؤة الصغيرة' : ''}.`,
+      text: `استمع إلى الكلمة أو إلى جملتها، فتضيء كلماتها واحدةً تلو الأخرى وهي تُقرأ؛ وانظر إلى حروفها؛ وتعلّم كلمةً منها مع «كلمات لتتعلّمها»؛ وشارك البطاقة أو احفظها صورةً${accountsMode !== 'off' ? '، أو احتفظ بها باللؤلؤة الصغيرة' : ''}.`,
     },
   },
   {
     id: 'topics',
     title: 'Choose a part of the sea',
-    text: (tap) => `Water, sky, flowers and more. ${tap} the “?” at the top any time for help and settings.`,
+    text: (tap) =>
+      `Water, sky, flowers and more. ${tap} the “?” at the top any time for help and settings${APP ? ', and EN | ع to change the menus’ language' : ''}.`,
     target: () => box('.topics-button'),
     ar: {
       title: 'اختر جزءًا من البحر',
-      text: 'الماء والسماء والزهور وغيرها. اضغط على «؟» في الأعلى في أي وقت للمساعدة والإعدادات.',
+      text: `الماء والسماء والزهور وغيرها. اضغط على «؟» في الأعلى في أي وقت للمساعدة والإعدادات، وعلى ${en('EN | ع')} لتغيير لغة القوائم.`,
     },
   },
 ];

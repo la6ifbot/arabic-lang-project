@@ -290,6 +290,22 @@ until i clicked on another sea".
   instead; the card goes to the back of the order, and Previous brings it back (`setTopic` in
   src/state/store.ts). The website keeps today's pearl in place.
 
+## Fresh cards, the sea explained, an up-to-date walk-through (10 Dec 2026)
+
+- **A new order at every start.** Lativ: "Make also the cards shiffle on every start of the app. So
+  its always fresh words". The website shuffles once a day; the app shuffles at every start
+  (`appSeed` in src/state/store.ts), and opens on today's Pearl of the Day only on its first start of
+  the day (`openedToday`, remembered on the phone); later starts open on a fresh card.
+- **“What is Durar?” explains the sea**, under the app's icon. Lativ: "explain the reason behind
+  calling it the sea as pearls are in the sea and design tries show that. Make it professional and
+  add the icon". Pearls are found in the sea, so Durar is a sea; the water, the light and the cards'
+  slow drift make a word feel found rather than drilled. English and Arabic; the website keeps its text.
+- **The walk-through says what the app does now** (Lativ: "Update this information"): the sentence's
+  words light their partners, the sentence speaker lights each word as it is read, Words to learn,
+  sharing or saving the card as an image, a known word surfacing again, and EN | ع.
+- **Words to learn follows the menus' language** (Lativ: "the switch of the language should switch
+  the 'words to learn'"): its button, title, source line and back button; the meanings stay English.
+
 ## Word links (9 Dec 2026)
 
 Lativ: "I want that when a user tap on a word in the english or the arabic sentence, it highlights the

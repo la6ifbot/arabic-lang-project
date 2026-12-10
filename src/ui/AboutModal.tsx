@@ -1,4 +1,5 @@
 import { useId, type MouseEvent } from 'react';
+import { isNativeApp } from '../lib/nativeApp';
 import { linkHandler } from '../lib/router';
 import { useT, useUiDir, useUiLang } from '../lib/uiLang';
 import { closeAbout } from '../state/dialogs';
@@ -10,7 +11,14 @@ const go = (path: string) => (e: MouseEvent) => {
   if (e.defaultPrevented) closeAbout();
 };
 
-/** “What is Durar?”: the same dark-glass sheet as sign-in. In the app it can be in Arabic (src/lib/uiLang.ts). */
+const APP = isNativeApp();
+
+/**
+ * “What is Durar?”: the same dark-glass sheet as sign-in. In the app it can be in Arabic
+ * (src/lib/uiLang.ts), and it explains the sea (Lativ, 10 Dec 2026: "explain the reason behind calling
+ * it the sea as pearls are in the sea and design tries show that. Make it professional and add the
+ * icon"), under the app's own icon. The website keeps its text and its glowing pearl.
+ */
 export default function AboutModal() {
   const titleId = useId();
   const descId = useId();
@@ -24,26 +32,51 @@ export default function AboutModal() {
           <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
         </svg>
       </button>
-      <div className="modal-pearl" aria-hidden="true" />
+      {APP ? (
+        <img className="about-icon" src="/icons/icon-192.png" width={64} height={64} alt="" />
+      ) : (
+        <div className="modal-pearl" aria-hidden="true" />
+      )}
       <h2 id={titleId} className="modal-title">
         {t('What is Durar?', 'ما هي دُرَر؟')}
       </h2>
-      {ar ? (
+      {APP && ar ? (
         <>
           <p className="modal-reason">
             <span className="modal-reason-word">دُرَر</span> جمع دُرّة، أي اللؤلؤة
           </p>
           <div className="modal-body">
             <p id={descId} className="modal-text">
-              دُرَر مكان هادئ تتعرّف فيه على كلمات عربية جميلة، كلمةً كلمة. كل كلمة لؤلؤة تسبح في البحر، بحركاتها كاملةً
-              ومعناها وجذرها وبعض الجمل التي تستعملها.
+              واللؤلؤ يولد في البحر، لذلك جاءت دُرَر بحرًا: كل كلمة عربية فيها لؤلؤة تصعد إليك من الأعماق، بحركاتها كاملةً
+              ومعناها وجذرها وجملةٍ تستعملها.
             </p>
             <p className="modal-text">
-              اسحب يمينًا للكلمة التالية ويسارًا للعودة، كأنك تقلّب صفحات كتاب عربي. وإذا عرفت كلمةً فاسحبها للأعلى فتغوص في
-              الأعماق. والكلمات التي تعرفها تعود بعد أيام قليلة، ثم بعد فترات أطول فأطول، لتبقى معك.
+              وللماء والضوء وحركة البطاقات الهادئة سببٌ: فالكلمة التي تجدها تبقى معك أطول من كلمةٍ تحفظها حفظًا. اسحب لتقلّب
+              الصفحات كما في كتاب عربي، وإذا عرفت كلمةً فدعها تغوص؛ فهي تعود بعد أيام قليلة، ثم بعد فترات أطول فأطول.
+            </p>
+            <p className="modal-text">دُرَر مجانية ولا تحتاج إلى حساب. سجّل الدخول فقط لتحفظ دُرَرك وتقدّمك على كل أجهزتك.</p>
+          </div>
+        </>
+      ) : APP ? (
+        <>
+          <p className="modal-reason">
+            <span className="modal-reason-word" lang="ar">
+              دُرَر
+            </span>{' '}
+            means “pearls”
+          </p>
+          <div className="modal-body">
+            <p id={descId} className="modal-text">
+              Pearls are found in the sea, so Durar is a sea: each Arabic word is a pearl that rises from the deep to meet you,
+              with its full vowel marks, its meaning, its root and a sentence that uses it.
             </p>
             <p className="modal-text">
-              دُرَر مجانية ولا تحتاج إلى حساب. سجّل الدخول فقط إن أردت أن تحفظ اللآلئ وتتابع تقدّمك على كل أجهزتك.
+              The water, the light and the slow drift of the cards are there for a reason: a word you find stays with you longer
+              than one you drill. Swipe to turn the pages, like an Arabic book. When you know a word, let it sink; it resurfaces
+              after a few days, then after longer and longer gaps.
+            </p>
+            <p className="modal-text">
+              Durar is free and needs no account. Sign in only to keep your pearls and your progress on every device.
             </p>
           </div>
         </>

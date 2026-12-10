@@ -90,8 +90,9 @@ interface DurarState {
 }
 
 function dailyShuffle(slugs: string[]): string[] {
-  // Deterministic per day, so the sea looks different each day but stable within a visit.
-  let seed = Math.floor(Date.now() / 86_400_000) * 2654435761;
+  // Deterministic per day, so the sea looks different each day but stable within a visit. In the
+  // iPhone app, new at every start (Lativ, 10 Dec 2026: "always fresh words for the users").
+  let seed = appSeed() ?? Math.floor(Date.now() / 86_400_000) * 2654435761;
   const rand = () => {
     seed = (seed * 1664525 + 1013904223) >>> 0;
     return seed / 4294967296;
@@ -105,22 +106,52 @@ function dailyShuffle(slugs: string[]): string[] {
 }
 
 export function initialOrder(startSlug: string | null, topic: string | null = null): string[] {
-  // Deep links open on their word; everything else opens on today's Pearl of the Day.
-  const first = startSlug && WORD_BY_SLUG.has(startSlug) ? startSlug : TODAY.slug;
-  const rest = dailyShuffle(topicSlugs(topic).filter((s) => s !== first));
-  return [first, ...rest];
+  // Deep links open on their word; everything else opens on today's Pearl of the Day (in the app, on
+  // its first start of the day; later starts open on a fresh card).
+  const shuffled = dailyShuffle(topicSlugs(topic));
+  const first = startSlug && WORD_BY_SLUG.has(startSlug) ? startSlug : openedToday() ? shuffled[0] : TODAY.slug;
+  return [first, ...shuffled.filter((s) => s !== first)];
 }
 
 /** The order after switching to a topic: today's pearl first when it belongs there. */
 export function topicOrder(topic: string | null): string[] {
   const slugs = topicSlugs(topic);
   const shuffled = dailyShuffle(slugs);
-  const first = slugs.includes(TODAY.slug) ? TODAY.slug : shuffled[0];
+  const first = slugs.includes(TODAY.slug) && !openedToday() ? TODAY.slug : shuffled[0];
   return [first, ...shuffled.filter((s) => s !== first)];
 }
 
 // Read once at start: Capacitor's own code replaces the test's stand-in later (src/scene/CrispText.tsx).
 const APP = isNativeApp();
+
+/** The app's shuffle for this start (null on the website, which shuffles by the day). */
+let seedThisStart: number | null | undefined;
+function appSeed() {
+  if (seedThisStart === undefined) seedThisStart = APP ? Math.floor(Math.random() * 2 ** 32) : null;
+  return seedThisStart;
+}
+
+/**
+ * True when the app has already been opened today: then it opens on a fresh card rather than today's
+ * pearl again. Asked once per start (the answer is remembered on the phone for the next one).
+ */
+const OPENED_KEY = 'durar-app-opened';
+let openedBefore: boolean | undefined;
+function openedToday() {
+  if (openedBefore === undefined) {
+    openedBefore = false;
+    if (APP) {
+      try {
+        const today = new Date().toDateString();
+        openedBefore = localStorage.getItem(OPENED_KEY) === today;
+        localStorage.setItem(OPENED_KEY, today);
+      } catch {
+        /* storage blocked: today's pearl first, as on the website */
+      }
+    }
+  }
+  return openedBefore;
+}
 
 export const useDurar = create<DurarState>((set, get) => ({
   order: initialOrder(null),
