@@ -1026,6 +1026,51 @@ body[data-cursor='pointer'] .scene {
 .save-anchor .save-error {
   right: -4px;
 }
+/* The app's save pearl, inside the card's top-right corner (src/scene/SaveAnchor.tsx pins the anchor to
+   that point, App.tsx renders it): it fades with the card while it moves, like the row. */
+.corner-anchor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  z-index: 4;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.7s var(--ease-water);
+}
+.corner-anchor[data-visible='true'] {
+  opacity: 1;
+}
+.corner-anchor .save {
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: -50% -50%;
+}
+.corner-anchor[data-visible='true'] .save {
+  pointer-events: auto;
+}
+.corner-anchor .save-error {
+  top: calc(100% + 4px);
+  right: 0;
+}
+/* The app's row under the card (Lativ, 10 Dec 2026: "Optimize this bar"): the save pearl has gone to the
+   card's corner, so the rest sit closer, evenly, with no divider, and the sentence's speaker (it lights each
+   word as it is read) is always there. */
+:root[data-app] .save-anchor .card-actions {
+  gap: 2px;
+  padding: 0 6px;
+}
+:root[data-app] .save-anchor .listen {
+  gap: 2px;
+  margin-right: 0;
+  padding-right: 0;
+  border-right: 0;
+}
+:root[data-app] .listen:not([data-played]) .listen-sentence {
+  display: inline-flex;
+}
 /* Listen: the word, and its sentence (on phones once something has played). */
 .listen {
   display: inline-flex;

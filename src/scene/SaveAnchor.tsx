@@ -1,6 +1,6 @@
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { cardZone, headAnchor, saveAnchor, wordTap } from '../state/anchors';
+import { cardZone, cornerAnchor, headAnchor, saveAnchor, wordTap } from '../state/anchors';
 import { gesture } from '../state/store';
 import { CARD_H, CARD_W } from './layout';
 import { focusedCard } from './PearlCard';
@@ -10,6 +10,9 @@ const head = new THREE.Vector3();
 const headTop = new THREE.Vector3();
 const headBottom = new THREE.Vector3();
 const corner = new THREE.Vector3();
+const inCorner = new THREE.Vector3();
+/** How far in from the card's top and right edges the app's save pearl sits (world units: about 26 points on a phone). */
+const CORNER_INSET = 0.17;
 const CORNERS = [
   [-CARD_W / 2, CARD_H / 2],
   [CARD_W / 2, CARD_H / 2],
@@ -65,6 +68,14 @@ export function SaveAnchor() {
     const bandEdges = `${Math.round(((1 - headTop.y) / 2) * size.height)},${Math.round(((1 - headBottom.y) / 2) * size.height)}`;
     if (el.dataset.headBand !== bandEdges) el.dataset.headBand = bandEdges;
 
+    // The iPhone app's save pearl, inside the card's top-right corner (Lativ, 10 Dec 2026).
+    const pin = cornerAnchor.el;
+    if (pin) {
+      inCorner.set(CARD_W / 2 - CORNER_INSET, CARD_H / 2 - CORNER_INSET, 0).applyMatrix4(focusedCard.matrix).project(camera);
+      const at = `translate3d(${Math.round(((inCorner.x + 1) / 2) * size.width)}px, ${Math.round(((1 - inCorner.y) / 2) * size.height)}px, 0)`;
+      if (pin.style.transform !== at) pin.style.transform = at;
+      if ((pin.dataset.visible === 'true') !== settled) pin.dataset.visible = String(settled);
+    }
     // The headword's glow and hint (src/ui/WordTapHint.tsx): over the word, as wide as its text.
     const tap = wordTap.el;
     if (tap) {
