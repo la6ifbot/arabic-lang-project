@@ -280,9 +280,6 @@ test.describe('sharp card text in the iPhone app', () => {
   /** The 3D scene's pixels per screen point. */
   const sceneRatio = (page: Page) =>
     page.getByTestId('scene').locator('canvas').evaluate((c: HTMLCanvasElement) => c.width / c.clientWidth);
-  /** How far the sharp copy is stretched on screen: 1 when drawn at the card's real size. */
-  const stretch = (page: Page) =>
-    page.locator('.crisp-text').evaluate((c: HTMLCanvasElement) => (c.getBoundingClientRect().height * 3) / c.height);
 
   test('the scene keeps its sharpness when the app redraws (a new card)', async ({ page }) => {
     await page.goto('/word/najm');
@@ -294,35 +291,29 @@ test.describe('sharp card text in the iPhone app', () => {
     expect(await sceneRatio(page)).toBeGreaterThanOrEqual(1.5);
   });
 
-  test('a resting card’s text is the sharp copy, at the card’s real size, zoomed or not', async ({ page }) => {
-    test.slow();
+  test('a resting card’s text is its own, at full sharpness: no sharp copy fades in over it', async ({ page }) => {
+    // Lativ, 10 Dec 2026: "the card is changing sharpness ... I want to remove that effect".
     await page.goto('/word/najm');
     await sceneSettled(page);
-    const crisp = page.locator('.crisp-text');
-    await expect.poll(() => crisp.evaluate((c) => (c as HTMLElement).style.opacity), { timeout: 15000 }).toBe('1');
-    expect(await stretch(page)).toBeCloseTo(1, 1);
-    // Zoomed in, it is drawn again at the larger size rather than stretched.
-    const { width, height } = page.viewportSize()!;
-    await pinch(page, width / 2, height / 2, 100, 125);
-    expect(Number(await page.getByTestId('scene').getAttribute('data-zoom'))).toBeGreaterThan(1.1);
-    await expect.poll(() => stretch(page), { timeout: 15000 }).toBeCloseTo(1, 1);
-    await expect.poll(() => crisp.evaluate((c) => (c as HTMLElement).style.opacity), { timeout: 15000 }).toBe('1');
+    await expect(page.locator('.save-anchor')).toHaveAttribute('data-words', /0\./, { timeout: 15000 });
+    await page.waitForTimeout(1500);
+    expect(await page.locator('.crisp-text').evaluate((c) => (c as HTMLElement).style.opacity)).toBe('0');
+    expect(await sceneRatio(page)).toBeGreaterThanOrEqual(2.9);
   });
 });
 
 /**
- * Where a word of the resting card's sentences is on screen: its centre on the sharp copy
- * (`data-words`, e.g. "ar0.2" = example 0's third Arabic word), through the copy's 3D transform.
+ * Where a word of the resting card's sentences is on screen: its centre as fractions of the card
+ * (`data-words` on the card's anchor, e.g. "ar0.2" = example 0's third Arabic word), across the card's
+ * box on screen (`data-card`). The resting card faces the camera, so this is close enough to tap.
  */
 async function sentenceWordAt(page: Page, word: string) {
-  return page.locator('.crisp-text').evaluate((el: HTMLCanvasElement, word) => {
+  return page.locator('.save-anchor').evaluate((el: HTMLElement, word) => {
     const hit = (el.dataset.words ?? '').split(' ').find((w) => w.startsWith(`${word}@`));
     if (!hit) throw new Error(`no ${word} in ${el.dataset.words}`);
     const [fx, fy] = hit.split('@')[1].split(',').map(Number);
-    const ratio = el.width / parseFloat(el.style.width);
-    const p = new DOMMatrix(getComputedStyle(el).transform).transformPoint(new DOMPoint((fx * el.width) / ratio, (fy * el.height) / ratio));
-    const box = el.offsetParent!.getBoundingClientRect();
-    return { x: box.left + p.x / p.w, y: box.top + p.y / p.w };
+    const [left, top, right, bottom] = el.dataset.card!.split(',').map(Number);
+    return { x: left + fx * (right - left), y: top + fy * (bottom - top) };
   }, word);
 }
 
@@ -336,8 +327,9 @@ test.describe('word links in the iPhone app', () => {
     await page.addInitScript(() => Object.assign(window, { Capacitor: { isNativePlatform: () => true } }));
     await page.goto('/word/durrah');
     await sceneSettled(page);
-    const crisp = page.locator('.crisp-text');
-    await expect.poll(() => crisp.evaluate((c) => (c as HTMLElement).style.opacity), { timeout: 15000 }).toBe('1');
+    // The card's own text is the only one in the app; its sentence words are ready once mirrored.
+    const crisp = page.locator('.save-anchor');
+    await expect(crisp).toHaveAttribute('data-words', /0\./, { timeout: 15000 });
     await expect(crisp).toHaveAttribute('data-lit', '');
     // “هذه القصيدة درة الديوان.” — “This poem is the pearl of the whole collection.”
     // درة (the third Arabic word) is “is the pearl”.
@@ -407,8 +399,9 @@ test.describe('word links in the iPhone app', () => {
     const at = (seconds: number) => page.evaluate((t) => Object.assign(window, { __t: t }), seconds);
     await page.goto('/word/durrah');
     await sceneSettled(page);
-    const crisp = page.locator('.crisp-text');
-    await expect.poll(() => crisp.evaluate((c) => (c as HTMLElement).style.opacity), { timeout: 15000 }).toBe('1');
+    // The card's own text is the only one in the app; its sentence words are ready once mirrored.
+    const crisp = page.locator('.save-anchor');
+    await expect(crisp).toHaveAttribute('data-words', /0\./, { timeout: 15000 });
     // On phones the sentence's speaker shows once something has played: the word first.
     await page.getByTestId('speak-word').first().tap();
     await at(0);
@@ -436,8 +429,8 @@ test.describe('word links in the iPhone app', () => {
     await sceneSettled(page);
     const crisp = page.locator('.crisp-text');
     await expect.poll(() => crisp.evaluate((c) => (c as HTMLElement).style.opacity), { timeout: 15000 }).toBe('1');
-    await expect(crisp).not.toHaveAttribute('data-words');
-    await expect(crisp).not.toHaveAttribute('data-lit');
+    await expect(page.locator('.save-anchor')).not.toHaveAttribute('data-words');
+    await expect(page.locator('.save-anchor')).not.toHaveAttribute('data-lit');
   });
 
   test('a card shows only its first sentence, the one its speaker reads', async ({ page }) => {
@@ -445,8 +438,9 @@ test.describe('word links in the iPhone app', () => {
     await page.addInitScript(() => Object.assign(window, { Capacitor: { isNativePlatform: () => true } }));
     await page.goto('/word/ghaws');
     await sceneSettled(page);
-    const crisp = page.locator('.crisp-text');
-    await expect.poll(() => crisp.evaluate((c) => (c as HTMLElement).style.opacity), { timeout: 15000 }).toBe('1');
+    // The card's own text is the only one in the app; its sentence words are ready once mirrored.
+    const crisp = page.locator('.save-anchor');
+    await expect(crisp).toHaveAttribute('data-words', /0\./, { timeout: 15000 });
     const words = (await crisp.getAttribute('data-words'))!.split(' ');
     expect(words.some((w) => w.startsWith('ar0.')) && words.some((w) => w.startsWith('en0.'))).toBe(true);
     expect(words.filter((w) => !/^(ar|en)0\./.test(w))).toEqual([]);
