@@ -136,6 +136,16 @@ They are public by design (they ship in the site's JavaScript), so they go in as
 **Before the App Store** (not needed for TestFlight): App Store Connect → the app → App Privacy must
 list the email address (linked to the user, for app functionality) and the saved words and progress.
 
+## Windows in the middle (11 Dec 2026)
+
+Lativ, build 2612111540, of the “?” menu: "Optimize this menu. Center it. Remove the spaces from it.";
+of the account menu: "Optimize this menu, center it."; of the letters window: "Bring all these opened
+windows in the middle. Make it also one size". In the app: the “?” menu and the account menu open in
+the middle of the screen (styles.css, `:root[data-app] .help-box, .acct-menu`), the “?” menu with
+less space between its lines and its settings and links centred; the letters window opens in the
+middle too, not over the word (`APP` in src/ui/Anatomy.tsx), always 590 points tall at most (or the
+screen less 120), its details scrolling inside if long (anatomy.css). The website is unchanged.
+
 ## Menus in Arabic (10 Dec 2026)
 
 Lativ (9 Dec 2026): "add arabic langague to the menus and help and bout durar in arabic", then, of

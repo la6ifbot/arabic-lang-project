@@ -10,6 +10,10 @@ import { closeAnatomy, useDialogs } from '../state/dialogs';
 import { useDurar } from '../state/store';
 import { Modal } from './Modal';
 import './anatomy.css';
+import { isNativeApp } from '../lib/nativeApp';
+
+/** The iPhone app (read once at start, like src/scene/Runtime.tsx). */
+const APP = isNativeApp();
 
 type Stage = 'threaded' | 'letters' | 'syllables';
 
@@ -87,8 +91,10 @@ export default function Anatomy() {
     if (!word) closeAnatomy();
   }, [word]);
 
-  // Open over the headword: the row of letters lines up with the word on the card.
+  // Open over the headword: the row of letters lines up with the word on the card. In the iPhone app it
+  // opens in the middle of the screen instead, always the same size (anatomy.css; Lativ, 11 Dec 2026).
   useLayoutEffect(() => {
+    if (APP) return;
     const p = panel.current;
     const r = row.current;
     if (!p || !r) return;
