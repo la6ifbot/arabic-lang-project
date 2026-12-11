@@ -204,3 +204,29 @@ test.describe('the whole sea, shuffled, in the app’s sea menu', () => {
     expect(new Set(firsts).size).toBeGreaterThan(1);
   });
 });
+
+test.describe('the widget tip at the foot of the app’s “?” menu', () => {
+  // Lativ, 11 Dec 2026: "tell the users that they can add the widget ... and show them a little preview".
+  test('a preview with today’s word, opening to the three steps; not on the website', async ({ page }) => {
+    await asApp(page);
+    await page.goto('/');
+    await waitForScene(page);
+    await page.getByTestId('help-button').tap();
+    const tip = page.getByTestId('widget-tip');
+    await expect(tip.locator('.widget-mini-ar')).toHaveText(today().ar);
+    await expect(tip.locator('.widget-tip-steps li')).toHaveCount(3);
+    await expect(tip.locator('.widget-tip-steps')).toBeHidden();
+    await tip.locator('summary').tap();
+    await expect(tip.locator('.widget-tip-steps')).toBeVisible();
+    await expect(tip).toContainText('Add Widget');
+
+  });
+
+  test('the website has no widget tip', async ({ page }) => {
+    await page.goto('/');
+    await waitForScene(page);
+    await page.getByTestId('help-button').tap();
+    await expect(page.getByTestId('help-box')).toBeVisible();
+    await expect(page.getByTestId('widget-tip')).toHaveCount(0);
+  });
+});

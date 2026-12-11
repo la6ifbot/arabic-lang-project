@@ -110,6 +110,12 @@ that word. Widget, reminder and email are each optional: Lativ asked whether a w
 needless; they do different jobs (the widget waits to be seen, the reminder calls at a chosen time,
 the email is for the inbox and the website), so each person chooses.
 
+**Telling people about the widget** (Lativ: "tell the users that they can add the widget from a little
+section at the bottom and show them a little preview of it"; chose the foot of the “?” menu): the app's
+“?” menu ends with a small preview of the widget showing today's word, "Today's word on your Home
+Screen", which opens to the three steps for adding it (src/ui/WidgetTip.tsx, loaded with the open menu,
+not at first paint). English and Arabic.
+
 ## The widget: Pearl of the Day (10 Dec 2026)
 
 Lativ: "the gadget should display a word everyday in a minimalistic way and very mindfull gadget kind

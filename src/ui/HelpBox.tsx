@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react';
 import { accountsMode } from '../account/backend';
 import { HELP_SEEN_KEY } from '../account/storageKeys';
 import { hasAuthCallback } from '../account/urlState';
@@ -11,6 +11,9 @@ import { useVoiceModule } from '../lib/voiceLoader';
 import { openAbout, openSubscribe } from '../state/dialogs';
 import { startTour } from '../state/tour';
 import { ReminderToggle } from './ReminderToggle';
+
+/** The app's widget tip at the menu's foot, loaded with the open menu (src/ui/WidgetTip.tsx). */
+const WidgetTip = lazy(() => import('./WidgetTip'));
 import { useDurar } from '../state/store';
 
 // Read at startup, before the site tidies the URL. An email or sign-in link landing never opens it,
@@ -259,6 +262,11 @@ export function HelpBox({ ready = false, textToggle = false }: { ready?: boolean
             {t('What is Durar?', 'ما هي دُرَر؟')}
           </button>
         </div>
+        {isNativeApp() && open && (
+          <Suspense fallback={null}>
+            <WidgetTip />
+          </Suspense>
+        )}
       </div>
     </div>
   );
