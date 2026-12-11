@@ -13,6 +13,17 @@
 	</array>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Durar saves the word cards you choose to your photos.</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>space.durar.app</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>durar</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleDisplayName</key>
         <string>Durar</string>
 	<key>CFBundleExecutable</key>

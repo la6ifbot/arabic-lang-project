@@ -95,7 +95,12 @@ from iOS 15), embedded in the app.
 - **Signing:** the archive is built unsigned and the export signs the app and the widget together, so
   the widget's bundle ID is registered by Xcode on the first TestFlight build (`-allowProvisioningUpdates`).
   If Apple refuses that, register `space.durar.app.widget` once under Certificates, Identifiers &
-  Profiles → Identifiers.
+  Profiles → Identifiers. (It wasn't needed: build 2612111540 registered it by itself.)
+- **A tap opens its word** (11 Dec 2026; Lativ: tapping it opened the app on another card, "should it
+  match it?"): the widget links to `durar://word/<slug>` (the slug is the sixth field of each word in
+  widget-words.json); the app registers the `durar` scheme (ios/App/App/Info.plist) and, through
+  Capacitor's App plugin (`@capacitor/app` 8.1.2, loaded only inside the real app), brings that word
+  up whether it was closed or open (src/lib/appLinks.ts, started in src/main.tsx).
 
 ## Sign-in in the app (9 Dec 2026)
 

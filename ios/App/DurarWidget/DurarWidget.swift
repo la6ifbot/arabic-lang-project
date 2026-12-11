@@ -18,13 +18,19 @@ struct DayWord {
     let meaning: String
     let sentence: String
     let translation: String
+    /// The word's address: a tap on the widget opens it in the app (src/lib/appLinks.ts).
+    var slug: String? = nil
+
+    /// durar://word/<slug>, the app's link to this word.
+    var link: URL? { slug.flatMap { URL(string: "durar://word/\($0)") } }
 
     static let sample = DayWord(
         ar: "دُرَّة",
         translit: "durrah",
         meaning: "a large, flawless pearl",
         sentence: "هذه القصيدة درة الديوان.",
-        translation: "This poem is the pearl of the whole collection."
+        translation: "This poem is the pearl of the whole collection.",
+        slug: "durrah"
     )
 }
 
@@ -58,7 +64,7 @@ private struct Schedule: Decodable {
         let i = days[((n % days.count) + days.count) % days.count]
         guard words.indices.contains(i), words[i].count >= 5 else { return nil }
         let w = words[i]
-        return DayWord(ar: w[0], translit: w[1], meaning: w[2], sentence: w[3], translation: w[4])
+        return DayWord(ar: w[0], translit: w[1], meaning: w[2], sentence: w[3], translation: w[4], slug: w.count > 5 ? w[5] : nil)
     }
 }
 
@@ -264,7 +270,9 @@ struct DurarWidget: Widget {
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: DayProvider()) { entry in
+            // A tap opens this word in the app, not just the app (Lativ, 11 Dec 2026).
             DurarWidgetView(entry: entry)
+                .widgetURL(entry.word.link)
                 .containerBackground(for: .widget) { Background() }
         }
         .configurationDisplayName("Pearl of the Day")

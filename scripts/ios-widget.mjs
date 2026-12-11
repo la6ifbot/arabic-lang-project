@@ -19,7 +19,10 @@ export const DAYS = 400;
 /** What the widget writes besides the words: its Arabic heading. */
 const EXTRA_ARABIC = 'دُرَّةُ اليَوْم';
 
-/** The widget's data: from `start`, day i shows words[days[i]]: [Arabic, how to say it, meaning, sentence, its translation]. */
+/**
+ * The widget's data: from `start`, day i shows words[days[i]]: [Arabic, how to say it, meaning, sentence, its
+ * translation, slug]; the slug makes its tap open that word in the app (durar://word/<slug>).
+ */
 export function widgetWords(words, start = amsterdamDate(), days = DAYS) {
   const index = new Map();
   const list = [];
@@ -30,7 +33,7 @@ export function widgetWords(words, start = amsterdamDate(), days = DAYS) {
       const w = words.find((x) => x.slug === slug);
       const ex = w.examples[0] ?? { ar: '', en: '' };
       index.set(slug, list.length);
-      list.push([w.ar, w.translit, w.meanings[0], ex.ar, ex.en]);
+      list.push([w.ar, w.translit, w.meanings[0], ex.ar, ex.en, w.slug]);
     }
     schedule.push(index.get(slug));
   }
