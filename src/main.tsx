@@ -5,7 +5,8 @@ import './styles.css';
 import { App } from './App';
 import { startHaptics } from './lib/haptics';
 import { isNativeApp, lockAppZoom, markApp } from './lib/nativeApp';
-import { slugFromLocation, topicFromPath } from './lib/router';
+import { startAppLinks } from './lib/appLinks';
+import { navigate, slugFromLocation, topicFromPath } from './lib/router';
 import { initialOrder, topicOrder, useDurar } from './state/store';
 import { rememberedTopic } from './state/topic';
 
@@ -22,6 +23,9 @@ const slug = slugFromLocation();
 const linked = topicFromPath(path);
 const topic = slug ? null : (linked ?? (path === '/' || path === '/index.html' ? rememberedTopic() : null));
 useDurar.setState({ topic, order: linked ? topicOrder(linked) : initialOrder(slug, topic) });
+
+// In the app, a durar://word/<slug> link (the widget's tap) brings its word up over that order.
+if (isNativeApp()) startAppLinks(navigate);
 
 // The prerendered SEO copy of a word page is replaced by the live, accessible mirror.
 document.getElementById('seo-word')?.remove();

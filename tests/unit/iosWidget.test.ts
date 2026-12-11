@@ -14,7 +14,7 @@ describe('the iPhone widget’s words (scripts/ios-widget.mjs)', () => {
     expect(data.days).toHaveLength(60);
     data.days.forEach((i, n) => {
       const w = WORDS.find((x) => x.slug === pearlForDate(addDays(start, n), WORDS))!;
-      expect(data.words[i], addDays(start, n)).toEqual([w.ar, w.translit, w.meanings[0], w.examples[0].ar, w.examples[0].en]);
+      expect(data.words[i], addDays(start, n)).toEqual([w.ar, w.translit, w.meanings[0], w.examples[0].ar, w.examples[0].en, w.slug]);
     });
   });
 
