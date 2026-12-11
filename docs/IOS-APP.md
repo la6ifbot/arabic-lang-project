@@ -435,3 +435,9 @@ Lativ, of the band between the card's buttons and Previous / I know it / Next on
 can't grow taller, so it used to sit in the middle of its zone with spare room above and below. In
 the app it sits at the foot of the zone (`focus()` in src/scene/layout.ts), its button row just
 above the controls; the spare room is above the card, where the pearls behind drift.
+
+**Changed on 11 Dec 2026** (build 2612111540; Lativ: "i want it to be in the middle of the screen
+exactly"): the card's middle is the screen's middle whenever the card fits between the top controls
+and its button row. The note after "I know it" (“Marked known · returns in 3 days”, Undo) covered
+the row once it sat low; in the app it now sits just under the row (`--row-bottom`, set by
+src/scene/SaveAnchor.tsx), between it and the controls.

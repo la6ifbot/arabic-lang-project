@@ -571,20 +571,39 @@ test.describe('the iPhone app’s menus in Arabic', () => {
 });
 
 test.describe('the card’s place in the iPhone app', () => {
-  // Lativ, 10 Dec 2026, of the band between the card's buttons and Previous / I know it / Next on an
-  // iPhone 17 Pro: "I dont like this space at all". A card the width keeps small sits down on them.
+  // Lativ, 11 Dec 2026, on an iPhone 17 Pro: "i want it to be in the middle of the screen exactly"
+  // (from 10 Dec it sat down on the controls); and the note after "I know it" covered its button row.
   test.use({ viewport: { width: 402, height: 874 }, deviceScaleFactor: 3 });
 
-  test('its button row rests just above Previous / I know it / Next', async ({ page }) => {
+  test('it sits in the middle of the screen, its button row clear of Previous / I know it / Next', async ({ page }) => {
     await page.addInitScript(() => Object.assign(window, { Capacitor: { isNativePlatform: () => true } }));
     await page.goto('/word/nashwah');
     await sceneSettled(page);
-    const gap = () =>
-      page.evaluate(() => {
-        const row = document.querySelector('.save-anchor .card-actions')!.getBoundingClientRect();
-        return document.querySelector('.controls')!.getBoundingClientRect().top - row.bottom;
-      });
-    await expect.poll(gap, { timeout: 15000 }).toBeLessThan(30);
-    expect(await gap()).toBeGreaterThan(0);
+    const middle = async () => {
+      const [, top, , bottom] = (await page.locator('.save-anchor').getAttribute('data-card'))!.split(',').map(Number);
+      return (top + bottom) / 2;
+    };
+    await expect.poll(middle, { timeout: 15000 }).toBeGreaterThan(874 / 2 - 3);
+    expect(await middle()).toBeLessThan(874 / 2 + 3);
+    const gap = await page.evaluate(() => {
+      const row = document.querySelector('.save-anchor .card-actions')!.getBoundingClientRect();
+      return document.querySelector('.controls')!.getBoundingClientRect().top - row.bottom;
+    });
+    expect(gap).toBeGreaterThan(0);
+  });
+
+  test('the note after “I know it” sits under the button row, not over it', async ({ page }) => {
+    await page.addInitScript(() => Object.assign(window, { Capacitor: { isNativePlatform: () => true } }));
+    await page.goto('/word/nashwah');
+    await sceneSettled(page);
+    await page.getByTestId('btn-know').tap();
+    await expect(page.getByTestId('btn-undo')).toBeVisible();
+    // The next card settles and its row comes back; the note stays below it.
+    await expect(page.locator('.save-anchor')).toHaveAttribute('data-visible', 'true', { timeout: 15000 });
+    const { rowBottom, noteTop } = await page.evaluate(() => ({
+      rowBottom: document.querySelector('.save-anchor .card-actions')!.getBoundingClientRect().bottom,
+      noteTop: document.querySelector('.progress-row')!.getBoundingClientRect().top,
+    }));
+    expect(noteTop).toBeGreaterThanOrEqual(rowBottom);
   });
 });

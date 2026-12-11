@@ -68,6 +68,7 @@ export function useCardZone(enabled: boolean) {
         left,
         right,
         rowWidth: row?.offsetWidth ?? 0,
+        rowHeight: row?.offsetHeight ?? 0,
         version: cardZone.version + 1,
       });
       app.dataset.zone = `${Math.round(top)},${Math.round(bottom - rowH - ROW_GAP)}`;

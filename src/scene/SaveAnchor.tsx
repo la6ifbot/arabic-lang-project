@@ -13,6 +13,7 @@ const corner = new THREE.Vector3();
 const inCorner = new THREE.Vector3();
 /** How far in from the card's top and right edges the app's save pearl sits (world units: about 26 points on a phone). */
 const CORNER_INSET = 0.17;
+let lastRowBottom = '';
 const CORNERS = [
   [-CARD_W / 2, CARD_H / 2],
   [CARD_W / 2, CARD_H / 2],
@@ -40,6 +41,14 @@ export function SaveAnchor() {
     const settled = focusedCard.focus > 0.6 && focusedCard.opacity > 0.6 && Math.abs(gesture.dragPx) < 12;
     const transform = `translate3d(${x}px, ${y}px, 0)`;
     if (el.style.transform !== transform) el.style.transform = transform;
+    // Where the row ends, for the iPhone app's note under it (“Marked known · …”, src/ui/ProgressNote.tsx):
+    // it sat a fixed distance above the screen's foot and covered the row once the card sat low (Lativ,
+    // 11 Dec 2026). The row hangs 8 px below the anchor (styles.css).
+    const rowBottom = `${y + 8 + cardZone.rowHeight}px`;
+    if (rowBottom !== lastRowBottom) {
+      lastRowBottom = rowBottom;
+      document.documentElement.style.setProperty('--row-bottom', rowBottom);
+    }
     if ((el.dataset.visible === 'true') !== settled) el.dataset.visible = String(settled);
 
     // The headword's centre, for the anatomy layer (mirrored for tests as data-head).
