@@ -88,3 +88,24 @@ test.describe('Words to learn follows the menus’ language', () => {
     await expect(dialog.locator('.learn-meaning').first()).toHaveText('family; people (of a place)');
   });
 });
+
+test.describe('the search box in the app’s Arabic', () => {
+  // Lativ, 11 Dec 2026: "this should go to the right when the user switch it to arabic".
+  test.use({ locale: 'ar', viewport: { width: 402, height: 874 } });
+  test('reads right to left: the magnifier on the right, the words from the right', async ({ page }) => {
+    await asApp(page);
+    await page.goto('/');
+    await waitForScene(page);
+    const input = page.getByRole('combobox');
+    await expect(input).toHaveAttribute('dir', 'rtl');
+    await expect(input).toHaveAttribute('placeholder', 'ابحث');
+    const icon = (await page.locator('.search-icon').boundingBox())!;
+    const box = (await input.boundingBox())!;
+    expect(icon.x).toBeGreaterThan(box.x + box.width / 2);
+    // Back in English it reads left to right again.
+    await page.getByTestId('lang-button').tap();
+    await expect(input).toHaveAttribute('dir', 'auto');
+    const left = (await page.locator('.search-icon').boundingBox())!;
+    expect(left.x).toBeLessThan(box.x + box.width / 2);
+  });
+});
