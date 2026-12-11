@@ -76,6 +76,24 @@ the phone itself. Decided 6 Dec 2026: **free first, Durar Plus later**: launch f
   step 2 points it at durar.space.
 - Audio and pictures already load from img.durar.space, so they work in the app when online.
 
+## The whole sea, shuffled; the seas are topics (11 Dec 2026)
+
+Lativ, asked what a shuffle mode should do: "make the whole sea a random. Indicate that to the user. Also
+somehow write topic so the user knows that the sea is topics". In the app: choosing The whole sea deals a
+new random order each time, from a random card (`topicOrder` in src/state/store.ts), not from today's
+pearl; known words still sink and return on their schedule. The sea menu's whole-sea line reads "⤮ The
+whole sea · shuffled", its button shows the same mark while the whole sea is chosen, and the menu opens
+with "المواضيع · TOPICS" (src/ui/TopicPicker.tsx). Previous still goes back to the card that was on
+screen when it belongs to the new sea. The website is unchanged.
+
+## Hold a speaker to hear it slowly (11 Dec 2026)
+
+Lativ: Slow voice's place in the “?” menu "doesnt make any sense"; of the options, "Hold a speaker". In
+the app a tap on any speaker plays at normal speed, and pressing it for 0.42 s plays it once at three
+quarters speed, from the start (src/ui/Voice.tsx `HOLD_MS`, src/lib/voice.ts `play(…, slowly)`). The
+app has no Slow voice setting any more (the “?” menu says "Hold a speaker…" instead), so no one is left
+stuck on slow; the website keeps its Slow voice.
+
 ## The daily reminder (11 Dec 2026)
 
 Lativ: "send a notification daily from the time that user choose ... about the word of the day". In the
@@ -91,6 +109,12 @@ and again at every start, change of setting or of language (src/lib/dailyReminde
 that word. Widget, reminder and email are each optional: Lativ asked whether a widget makes the others
 needless; they do different jobs (the widget waits to be seen, the reminder calls at a chosen time,
 the email is for the inbox and the website), so each person chooses.
+
+**Telling people about the widget** (Lativ: "tell the users that they can add the widget from a little
+section at the bottom and show them a little preview of it"; chose the foot of the “?” menu): the app's
+“?” menu ends with a small preview of the widget showing today's word, "Today's word on your Home
+Screen", which opens to the three steps for adding it (src/ui/WidgetTip.tsx, loaded with the open menu,
+not at first paint). English and Arabic.
 
 ## The widget: Pearl of the Day (10 Dec 2026)
 

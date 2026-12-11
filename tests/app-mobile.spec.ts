@@ -141,3 +141,92 @@ test.describe('the daily reminder in the app’s “?” menu', () => {
     await expect(page.getByTestId('menu-reminder')).toHaveCount(0);
   });
 });
+
+test.describe('a held speaker plays slowly in the app', () => {
+  // Lativ, 11 Dec 2026: Slow voice's place in the "?" menu "doesnt make any sense"; press and hold instead.
+  test('a tap plays at normal speed, a hold at three quarters; no Slow voice in the menu', async ({ page }) => {
+    await asApp(page);
+    // Records the speed of each play, without loading any sound.
+    await page.addInitScript(() => {
+      const w = window as unknown as { __rates: number[] };
+      w.__rates = [];
+      HTMLMediaElement.prototype.play = function () {
+        w.__rates.push(this.playbackRate);
+        return Promise.resolve();
+      };
+    });
+    await page.goto('/word/durrah');
+    await waitForScene(page);
+    const speaker = page.locator('.save-anchor').getByTestId('speak-word');
+    await speaker.tap();
+    await expect.poll(() => page.evaluate(() => (window as unknown as { __rates: number[] }).__rates)).toEqual([1]);
+    await speaker.dispatchEvent('pointerdown', { pointerType: 'touch', isPrimary: true, button: 0 });
+    await page.waitForTimeout(700);
+    await speaker.dispatchEvent('pointerup', { pointerType: 'touch', isPrimary: true, button: 0 });
+    await speaker.dispatchEvent('click');
+    await expect.poll(() => page.evaluate(() => (window as unknown as { __rates: number[] }).__rates)).toEqual([1, 0.75]);
+    await page.getByTestId('help-button').tap();
+    await expect(page.getByTestId('menu-slow-voice')).toHaveCount(0);
+    await expect(page.getByTestId('help-box')).toContainText('Hold a speaker');
+  });
+});
+
+test.describe('the whole sea, shuffled, in the app’s sea menu', () => {
+  // Lativ, 11 Dec 2026: "make the whole sea a random. Indicate that to the user. Also somehow write topic
+  // so the user knows that the sea is topics".
+  test('the menu says Topics; the whole sea is marked shuffled and deals a new order each time', async ({ page }) => {
+    // Six changes of sea: on a busy machine it runs past the usual 45 s.
+    test.slow();
+    await asApp(page);
+    await page.goto('/sea/water');
+    await waitForScene(page);
+    const picker = page.getByTestId('topic-picker');
+    const openMenu = () => picker.getByRole('button', { name: /Part of the sea/ }).tap();
+    await openMenu();
+    await expect(page.locator('.topics-head')).toContainText('Topics');
+    const whole = page.getByRole('menuitemradio', { name: /The whole sea/ });
+    await expect(whole).toContainText('shuffled');
+    const firsts: string[] = [];
+    for (let i = 0; i < 3; i++) {
+      if (i) {
+        // Back to a topic, then the whole sea again.
+        await openMenu();
+        await page.getByRole('menuitemradio', { name: /Sky & stars/ }).tap();
+        await expect(focused(page)).not.toHaveAttribute('data-slug', firsts[i - 1]);
+        await openMenu();
+        await page.getByRole('menuitemradio', { name: /The whole sea/ }).tap();
+      } else await whole.tap();
+      await expect(picker.locator('.topics-button .topics-shuffle')).toBeVisible();
+      await page.waitForTimeout(1500);
+      firsts.push(await focusedSlug(page));
+    }
+    // Three picks of 351 words: all the same only by a near-impossible chance.
+    expect(new Set(firsts).size).toBeGreaterThan(1);
+  });
+});
+
+test.describe('the widget tip at the foot of the app’s “?” menu', () => {
+  // Lativ, 11 Dec 2026: "tell the users that they can add the widget ... and show them a little preview".
+  test('a preview with today’s word, opening to the three steps; not on the website', async ({ page }) => {
+    await asApp(page);
+    await page.goto('/');
+    await waitForScene(page);
+    await page.getByTestId('help-button').tap();
+    const tip = page.getByTestId('widget-tip');
+    await expect(tip.locator('.widget-mini-ar')).toHaveText(today().ar);
+    await expect(tip.locator('.widget-tip-steps li')).toHaveCount(3);
+    await expect(tip.locator('.widget-tip-steps')).toBeHidden();
+    await tip.locator('summary').tap();
+    await expect(tip.locator('.widget-tip-steps')).toBeVisible();
+    await expect(tip).toContainText('Add Widget');
+
+  });
+
+  test('the website has no widget tip', async ({ page }) => {
+    await page.goto('/');
+    await waitForScene(page);
+    await page.getByTestId('help-button').tap();
+    await expect(page.getByTestId('help-box')).toBeVisible();
+    await expect(page.getByTestId('widget-tip')).toHaveCount(0);
+  });
+});

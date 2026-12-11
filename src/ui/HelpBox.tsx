@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react';
 import { accountsMode } from '../account/backend';
 import { HELP_SEEN_KEY } from '../account/storageKeys';
 import { hasAuthCallback } from '../account/urlState';
@@ -11,6 +11,9 @@ import { useVoiceModule } from '../lib/voiceLoader';
 import { openAbout, openSubscribe } from '../state/dialogs';
 import { startTour } from '../state/tour';
 import { ReminderToggle } from './ReminderToggle';
+
+/** The app's widget tip at the menu's foot, loaded with the open menu (src/ui/WidgetTip.tsx). */
+const WidgetTip = lazy(() => import('./WidgetTip'));
 import { useDurar } from '../state/store';
 
 // Read at startup, before the site tidies the URL. An email or sign-in link landing never opens it,
@@ -129,6 +132,9 @@ export function HelpBox({ ready = false, textToggle = false }: { ready?: boolean
               : يعرض الكتاب تحت البطاقة كلمةً لتتعلّمها من كل جملة، مع معناها.
             </li>
             <li>
+              <span className="help-key">اضغط مطوّلًا على مكبّر الصوت</span> لتسمع الكلمة أو الجملة ببطء.
+            </li>
+            <li>
               <span className="help-key">اضغط على لؤلؤة</span> في الخلفية لتقريبها.
             </li>
             <li>
@@ -174,6 +180,11 @@ export function HelpBox({ ready = false, textToggle = false }: { ready?: boolean
                 <span className="help-kbd"> or press W</span> gives their meanings.
               </li>
             )}
+            {isNativeApp() && (
+              <li>
+                <span className="help-key">Hold a speaker</span> to hear the word or the sentence slowly.
+              </li>
+            )}
             <li>
               <span className="help-key">Tap a pearl</span> in the background to bring it forward.
             </li>
@@ -205,7 +216,10 @@ export function HelpBox({ ready = false, textToggle = false }: { ready?: boolean
                 {t('Text-only view', 'عرض النص فقط')}
               </button>
             )}
-            {voice && <voice.SlowToggle className="help-setting" testId="menu-slow-voice" label={t('Slow voice', 'صوت أبطأ')} />}
+            {/* In the app a held speaker plays slowly instead (src/ui/Voice.tsx; Lativ, 11 Dec 2026). */}
+            {voice && !isNativeApp() && (
+              <voice.SlowToggle className="help-setting" testId="menu-slow-voice" label={t('Slow voice', 'صوت أبطأ')} />
+            )}
             {/* The app's daily notification with the Pearl of the Day (Lativ, 11 Dec 2026). */}
             {isNativeApp() && <ReminderToggle />}
             {emailSignupEnabled && (
@@ -248,6 +262,11 @@ export function HelpBox({ ready = false, textToggle = false }: { ready?: boolean
             {t('What is Durar?', 'ما هي دُرَر؟')}
           </button>
         </div>
+        {isNativeApp() && open && (
+          <Suspense fallback={null}>
+            <WidgetTip />
+          </Suspense>
+        )}
       </div>
     </div>
   );

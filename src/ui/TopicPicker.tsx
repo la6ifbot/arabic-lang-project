@@ -4,6 +4,16 @@ import { openTopicIntro } from '../state/dialogs';
 import { useDurar } from '../state/store';
 import { chooseTopic } from '../state/topic';
 import { useT, useUiLang } from '../lib/uiLang';
+import { isNativeApp } from '../lib/nativeApp';
+
+/** The iPhone app (read once at start, like src/scene/Runtime.tsx). */
+const APP = isNativeApp();
+/** The whole sea's mark in the app: it is shuffled (two crossing arrows). */
+const SHUFFLE = (
+  <svg className="topics-shuffle" viewBox="0 0 16 16" aria-hidden="true">
+    <path d="M2 4.5h2.6c3.4 0 3.4 7 6.8 7H14M2 11.5h2.6c1.3 0 2.1-1 2.8-2.3M11.4 4.5H14M12.2 2.8 14 4.5l-1.8 1.7M12.2 9.8 14 11.5l-1.8 1.7" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
 
 const OPTIONS = [{ id: null as string | null, name: WHOLE_SEA }, ...TOPICS.map((t) => ({ id: t.id as string | null, name: t.name }))];
 
@@ -99,12 +109,19 @@ export function TopicPicker() {
           {current.name.ar}
         </span>
         <span className="topics-en">{current.name.en}</span>
+        {APP && !topic && SHUFFLE}
         <svg className="topics-chevron" viewBox="0 0 12 12" aria-hidden="true">
           <path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
         </svg>
       </button>
       {open && (
         <ul id={menuId} role="menu" className="topics-menu" aria-label={t('Parts of the sea', 'أجزاء البحر')} onKeyDown={onMenuKey}>
+          {APP && (
+            // The app says what the seas are (Lativ, 11 Dec 2026: "write topic so the user knows that the sea is topics").
+            <li role="presentation" className="topics-head" aria-hidden="true">
+              <span lang="ar">المواضيع</span> · Topics
+            </li>
+          )}
           {OPTIONS.map((o, i) => (
             <li key={o.id ?? 'all'} role="none">
               <button
@@ -121,7 +138,11 @@ export function TopicPicker() {
                 <span className="topics-ar" lang="ar" dir="rtl">
                   {o.name.ar}
                 </span>
-                <span className="topics-en">{o.name.en}</span>
+                <span className="topics-en">
+                  {APP && !o.id && SHUFFLE}
+                  {o.name.en}
+                  {APP && !o.id && <> · {t('shuffled', 'عشوائي')}</>}
+                </span>
               </button>
             </li>
           ))}

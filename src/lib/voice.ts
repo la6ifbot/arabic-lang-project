@@ -209,11 +209,13 @@ export function stop() {
 
 /**
  * Plays `key`; `what` names it for the live region ("the word دُرَّة"). Pressing the button that is
- * playing stops it. `sentence`: which card sentence it is, for the app's reading light.
+ * playing stops it. `sentence`: which card sentence it is, for the app's reading light. `slowly`: the
+ * iPhone app's held speaker (Lativ, 11 Dec 2026), which plays it at SLOW_RATE once, from the start,
+ * even if it was playing; the app has no Slow voice setting, so its other plays are at normal speed.
  */
-export function play(key: string, what: string, sentence?: Sentence) {
+export function play(key: string, what: string, sentence?: Sentence, slowly = false) {
   const s = useVoice.getState();
-  if (s.key === key && (s.phase === 'playing' || s.phase === 'loading')) return stop();
+  if (!slowly && s.key === key && (s.phase === 'playing' || s.phase === 'loading')) return stop();
   stop();
   let a = element(key);
   if (app && a.played.length) {
@@ -244,11 +246,12 @@ export function play(key: string, what: string, sentence?: Sentence) {
   };
   a.onerror = failed;
   a.preservesPitch = true;
-  const rate = s.slow ? SLOW_RATE : 1;
+  const slow = app ? slowly : s.slow;
+  const rate = slow ? SLOW_RATE : 1;
   // Only when it changes: on an iPhone setting the speed can make a short break in the sound.
   if (!app || a.playbackRate !== rate) a.defaultPlaybackRate = a.playbackRate = rate;
   if (!app) a.currentTime = 0;
-  say(`Playing ${what}${s.slow ? ', slowly' : ''}`);
+  say(`Playing ${what}${slow ? ', slowly' : ''}`);
   a.play().catch(failed);
   if (app && sentence) readAlong(a, key, sentence);
 }
