@@ -10,6 +10,7 @@ import { landingTopic, slugFromLocation } from '../lib/router';
 import { useVoiceModule } from '../lib/voiceLoader';
 import { openAbout, openSubscribe } from '../state/dialogs';
 import { startTour } from '../state/tour';
+import { ReminderToggle } from './ReminderToggle';
 import { useDurar } from '../state/store';
 
 // Read at startup, before the site tidies the URL. An email or sign-in link landing never opens it,
@@ -197,7 +198,7 @@ export function HelpBox({ ready = false, textToggle = false }: { ready?: boolean
             )}
           </ul>
         )}
-        {(textToggle || voice || emailSignupEnabled) && (
+        {(textToggle || voice || emailSignupEnabled || isNativeApp()) && (
           <div className="help-settings" role="group" aria-label={t('Settings', 'الإعدادات')}>
             {textToggle && (
               <button type="button" className="help-setting" aria-pressed={textMode} onClick={() => setTextMode(!textMode)} data-testid="menu-text-view">
@@ -205,6 +206,8 @@ export function HelpBox({ ready = false, textToggle = false }: { ready?: boolean
               </button>
             )}
             {voice && <voice.SlowToggle className="help-setting" testId="menu-slow-voice" label={t('Slow voice', 'صوت أبطأ')} />}
+            {/* The app's daily notification with the Pearl of the Day (Lativ, 11 Dec 2026). */}
+            {isNativeApp() && <ReminderToggle />}
             {emailSignupEnabled && (
               <button
                 type="button"

@@ -76,6 +76,22 @@ the phone itself. Decided 6 Dec 2026: **free first, Durar Plus later**: launch f
   step 2 points it at durar.space.
 - Audio and pictures already load from img.durar.space, so they work in the app when online.
 
+## The daily reminder (11 Dec 2026)
+
+Lativ: "send a notification daily from the time that user choose ... about the word of the day". In the
+app's “?” menu, **Daily reminder** (src/ui/ReminderToggle.tsx): off until turned on; on, a time beside
+it (iOS's own wheel), remembered on the phone (src/lib/reminderSetting.ts). Turning it on asks iOS once
+for leave to notify; if refused it stays off and says where to change that (Settings → Durar).
+
+Nothing leaves the phone and there is no server: Capacitor's notification plugin
+(`@capacitor/local-notifications` 8.3.1, loaded only inside the real app) schedules the next 30
+reminders on the phone (iOS keeps at most 64 waiting), each with the Pearl of the Day of its moment
+(shared/pearlOfTheDay.ts: the same word as the widget, the site and the email) in the menus' language,
+and again at every start, change of setting or of language (src/lib/dailyReminder.ts). A tap opens
+that word. Widget, reminder and email are each optional: Lativ asked whether a widget makes the others
+needless; they do different jobs (the widget waits to be seen, the reminder calls at a chosen time,
+the email is for the inbox and the website), so each person chooses.
+
 ## The widget: Pearl of the Day (10 Dec 2026)
 
 Lativ: "the gadget should display a word everyday in a minimalistic way and very mindfull gadget kind

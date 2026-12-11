@@ -26,6 +26,8 @@ useDurar.setState({ topic, order: linked ? topicOrder(linked) : initialOrder(slu
 
 // In the app, a durar://word/<slug> link (the widget's tap) brings its word up over that order.
 if (isNativeApp()) startAppLinks(navigate);
+// …and its daily reminder (src/lib/dailyReminder.ts), loaded apart so first paint doesn't grow.
+if (isNativeApp()) void import('./lib/dailyReminder').then((m) => m.startReminders(navigate));
 
 // The prerendered SEO copy of a word page is replaced by the live, accessible mirror.
 document.getElementById('seo-word')?.remove();
