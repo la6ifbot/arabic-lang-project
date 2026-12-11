@@ -294,6 +294,19 @@ body[data-cursor='pointer'] .scene {
   pointer-events: none;
   z-index: 1;
 }
+/* The app's search in Arabic (src/ui/SearchBar.tsx): the magnifier on the right, the words from the right. */
+.search[data-rtl] .search-icon {
+  left: auto;
+  right: 13px;
+}
+.search[data-rtl] input {
+  padding: 0 38px 0 34px;
+  text-align: right;
+}
+.search[data-rtl] .search-kbd {
+  right: auto;
+  left: 12px;
+}
 .search-kbd {
   position: absolute;
   right: 12px;

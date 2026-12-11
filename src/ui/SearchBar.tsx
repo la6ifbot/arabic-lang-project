@@ -52,7 +52,9 @@ export function SearchBar() {
   };
 
   return (
-    <div className="search" role="search">
+    // In the app's Arabic it reads right to left: the magnifier on the right, the words from the right
+    // (Lativ, 11 Dec 2026: "this should go to the right when the user switch it to arabic").
+    <div className="search" role="search" data-rtl={UI_LANG_APP && ar ? '' : undefined}>
       <label htmlFor={`${listId}-input`} className="sr-only">
         Search for a word in Arabic, transliteration or English
       </label>
@@ -64,7 +66,7 @@ export function SearchBar() {
         ref={input}
         id={`${listId}-input`}
         type="search"
-        dir="auto"
+        dir={UI_LANG_APP && ar ? 'rtl' : 'auto'}
         autoComplete="off"
         spellCheck={false}
         // In the app one language, the menus' (src/lib/uiLang.ts): the pair no longer fits beside EN | ع.
