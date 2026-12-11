@@ -1432,6 +1432,46 @@ a.acct-item {
   box-shadow: 0 3px 0 -1px rgba(127, 214, 214, 0.5);
 }
 
+/* The iPhone app's “?” menu and account menu open in the middle of the screen, tighter (Lativ, 11 Dec
+   2026: "Optimize this menu. Center it. Remove the spaces from it."). Nothing above them in the page
+   has a transform or filter, so `fixed` is the screen. */
+:root[data-app] .help-box,
+:root[data-app] .acct-menu {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  max-height: calc(100dvh - 140px);
+  overflow-y: auto;
+}
+:root[data-app] .help-box {
+  width: min(330px, calc(100vw - 32px));
+  padding: 14px 16px 12px;
+}
+:root[data-app] .help-title {
+  margin-bottom: 8px;
+  text-align: center;
+}
+:root[data-app] .help-list {
+  gap: 4px;
+  line-height: 1.4;
+}
+:root[data-app] .help-settings {
+  justify-content: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 10px;
+}
+:root[data-app] .help-links {
+  justify-content: center;
+  gap: 28px;
+  margin-top: 10px;
+}
+:root[data-app] .acct-menu {
+  min-width: 0;
+  width: min(280px, calc(100vw - 48px));
+}
+
 /* Settings in the “?” menu: Text-only view, Slow voice, Daily email. */
 .help-settings {
   display: flex;
