@@ -1486,6 +1486,18 @@ a.acct-item {
 }
 
 /* Settings in the “?” menu: Text-only view, Slow voice, Daily email. */
+/* The app's reminder time (src/ui/ReminderToggle.tsx), a pill like the settings beside it; and its note. */
+.help-time {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  color-scheme: dark;
+}
+.help-note {
+  flex-basis: 100%;
+  margin: 2px 0 0;
+  color: var(--ink-soft);
+  font: 400 0.78rem/1.4 var(--font-ui);
+}
 .help-settings {
   display: flex;
   flex-wrap: wrap;

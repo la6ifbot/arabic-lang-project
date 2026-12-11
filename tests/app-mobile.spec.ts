@@ -109,3 +109,35 @@ test.describe('the search box in the app’s Arabic', () => {
     expect(left.x).toBeLessThan(box.x + box.width / 2);
   });
 });
+
+test.describe('the daily reminder in the app’s “?” menu', () => {
+  // Lativ, 11 Dec 2026: "send a notification daily from the time that user choose ... about the word of
+  // the day". The notifications themselves only the iPhone can show (src/lib/dailyReminder.ts).
+  test('off at first; on, it offers a time, and both are remembered', async ({ page }) => {
+    await asApp(page);
+    await page.goto('/');
+    await waitForScene(page);
+    await page.getByTestId('help-button').tap();
+    const toggle = page.getByTestId('menu-reminder');
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.getByTestId('menu-reminder-time')).toHaveCount(0);
+    await toggle.tap();
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    const time = page.getByTestId('menu-reminder-time');
+    await expect(time).toHaveValue('08:00');
+    await time.fill('21:30');
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('durar-reminder'))).toBe('{"on":true,"time":"21:30"}');
+    await page.reload();
+    await waitForScene(page);
+    await page.getByTestId('help-button').tap();
+    await expect(page.getByTestId('menu-reminder')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByTestId('menu-reminder-time')).toHaveValue('21:30');
+  });
+
+  test('not on the website', async ({ page }) => {
+    await page.goto('/');
+    await waitForScene(page);
+    await page.getByTestId('help-button').tap();
+    await expect(page.getByTestId('menu-reminder')).toHaveCount(0);
+  });
+});
