@@ -170,3 +170,37 @@ test.describe('a held speaker plays slowly in the app', () => {
     await expect(page.getByTestId('help-box')).toContainText('Hold a speaker');
   });
 });
+
+test.describe('the whole sea, shuffled, in the app’s sea menu', () => {
+  // Lativ, 11 Dec 2026: "make the whole sea a random. Indicate that to the user. Also somehow write topic
+  // so the user knows that the sea is topics".
+  test('the menu says Topics; the whole sea is marked shuffled and deals a new order each time', async ({ page }) => {
+    // Six changes of sea: on a busy machine it runs past the usual 45 s.
+    test.slow();
+    await asApp(page);
+    await page.goto('/sea/water');
+    await waitForScene(page);
+    const picker = page.getByTestId('topic-picker');
+    const openMenu = () => picker.getByRole('button', { name: /Part of the sea/ }).tap();
+    await openMenu();
+    await expect(page.locator('.topics-head')).toContainText('Topics');
+    const whole = page.getByRole('menuitemradio', { name: /The whole sea/ });
+    await expect(whole).toContainText('shuffled');
+    const firsts: string[] = [];
+    for (let i = 0; i < 3; i++) {
+      if (i) {
+        // Back to a topic, then the whole sea again.
+        await openMenu();
+        await page.getByRole('menuitemradio', { name: /Sky & stars/ }).tap();
+        await expect(focused(page)).not.toHaveAttribute('data-slug', firsts[i - 1]);
+        await openMenu();
+        await page.getByRole('menuitemradio', { name: /The whole sea/ }).tap();
+      } else await whole.tap();
+      await expect(picker.locator('.topics-button .topics-shuffle')).toBeVisible();
+      await page.waitForTimeout(1500);
+      firsts.push(await focusedSlug(page));
+    }
+    // Three picks of 351 words: all the same only by a near-impossible chance.
+    expect(new Set(firsts).size).toBeGreaterThan(1);
+  });
+});

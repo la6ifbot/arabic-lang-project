@@ -76,6 +76,16 @@ the phone itself. Decided 6 Dec 2026: **free first, Durar Plus later**: launch f
   step 2 points it at durar.space.
 - Audio and pictures already load from img.durar.space, so they work in the app when online.
 
+## The whole sea, shuffled; the seas are topics (11 Dec 2026)
+
+Lativ, asked what a shuffle mode should do: "make the whole sea a random. Indicate that to the user. Also
+somehow write topic so the user knows that the sea is topics". In the app: choosing The whole sea deals a
+new random order each time, from a random card (`topicOrder` in src/state/store.ts), not from today's
+pearl; known words still sink and return on their schedule. The sea menu's whole-sea line reads "⤮ The
+whole sea · shuffled", its button shows the same mark while the whole sea is chosen, and the menu opens
+with "المواضيع · TOPICS" (src/ui/TopicPicker.tsx). Previous still goes back to the card that was on
+screen when it belongs to the new sea. The website is unchanged.
+
 ## Hold a speaker to hear it slowly (11 Dec 2026)
 
 Lativ: Slow voice's place in the “?” menu "doesnt make any sense"; of the options, "Hold a speaker". In

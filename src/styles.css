@@ -574,6 +574,35 @@ body[data-cursor='pointer'] .scene {
   font-size: 0.74rem;
   white-space: nowrap;
 }
+/* The app's sea menu says what the seas are, and marks the whole sea as shuffled (src/ui/TopicPicker.tsx). */
+.topics-head {
+  padding: 6px 10px 4px;
+  text-align: center;
+  color: var(--ink-faint);
+  font: 500 0.66rem/1.4 var(--font-ui);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.topics-head [lang='ar'] {
+  font: 500 0.82rem/1 var(--font-ar);
+  letter-spacing: 0;
+}
+.topics-shuffle {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--glow);
+}
+.topics-en .topics-shuffle {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-inline-end: 5px;
+  vertical-align: -2px;
+}
+.topics-button .topics-shuffle {
+  margin-inline: 2px -2px;
+}
 :root[data-app] .topics-sep {
   margin: 4px 10px;
 }

@@ -115,9 +115,13 @@ export function initialOrder(startSlug: string | null, topic: string | null = nu
 
 /** The order after switching to a topic: today's pearl first when it belongs there. */
 export function topicOrder(topic: string | null): string[] {
+  // In the app the whole sea is pure shuffle: a new order each time it is chosen, from a random card
+  // (Lativ, 11 Dec 2026: "make the whole sea a random. Indicate that to the user").
+  const fresh = APP && topic === null;
+  if (fresh) seedThisStart = undefined;
   const slugs = topicSlugs(topic);
   const shuffled = dailyShuffle(slugs);
-  const first = slugs.includes(TODAY.slug) && !openedToday() ? TODAY.slug : shuffled[0];
+  const first = !fresh && slugs.includes(TODAY.slug) && !openedToday() ? TODAY.slug : shuffled[0];
   return [first, ...shuffled.filter((s) => s !== first)];
 }
 
@@ -256,7 +260,9 @@ export const useDurar = create<DurarState>((set, get) => ({
       topic,
       switchedAt: now,
       order: next,
-      history: stays ? [order[0]] : [],
+      // In the app, Previous goes back to the card that was on screen, when it belongs to the new sea (always
+      // so for the whole sea, which now starts on a random card).
+      history: stays || (APP && next.includes(order[0])) ? [order[0]] : [],
       known: null,
       turn: null,
       // Reduced motion: no rise from the deep; the new cards fade in where they belong.
