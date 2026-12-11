@@ -353,7 +353,7 @@ function Sea() {
             {textMode ? 'Immersive view' : 'Text-only view'}
           </button>
         )}
-        {voice && <voice.SlowToggle />}
+        {voice && !APP && <voice.SlowToggle />}
       </div>
       {voice && <voice.VoiceStatus />}
 

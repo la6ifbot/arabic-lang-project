@@ -76,6 +76,14 @@ the phone itself. Decided 6 Dec 2026: **free first, Durar Plus later**: launch f
   step 2 points it at durar.space.
 - Audio and pictures already load from img.durar.space, so they work in the app when online.
 
+## Hold a speaker to hear it slowly (11 Dec 2026)
+
+Lativ: Slow voice's place in the “?” menu "doesnt make any sense"; of the options, "Hold a speaker". In
+the app a tap on any speaker plays at normal speed, and pressing it for 0.42 s plays it once at three
+quarters speed, from the start (src/ui/Voice.tsx `HOLD_MS`, src/lib/voice.ts `play(…, slowly)`). The
+app has no Slow voice setting any more (the “?” menu says "Hold a speaker…" instead), so no one is left
+stuck on slow; the website keeps its Slow voice.
+
 ## The daily reminder (11 Dec 2026)
 
 Lativ: "send a notification daily from the time that user choose ... about the word of the day". In the

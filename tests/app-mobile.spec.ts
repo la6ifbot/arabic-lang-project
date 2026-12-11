@@ -141,3 +141,32 @@ test.describe('the daily reminder in the app’s “?” menu', () => {
     await expect(page.getByTestId('menu-reminder')).toHaveCount(0);
   });
 });
+
+test.describe('a held speaker plays slowly in the app', () => {
+  // Lativ, 11 Dec 2026: Slow voice's place in the "?" menu "doesnt make any sense"; press and hold instead.
+  test('a tap plays at normal speed, a hold at three quarters; no Slow voice in the menu', async ({ page }) => {
+    await asApp(page);
+    // Records the speed of each play, without loading any sound.
+    await page.addInitScript(() => {
+      const w = window as unknown as { __rates: number[] };
+      w.__rates = [];
+      HTMLMediaElement.prototype.play = function () {
+        w.__rates.push(this.playbackRate);
+        return Promise.resolve();
+      };
+    });
+    await page.goto('/word/durrah');
+    await waitForScene(page);
+    const speaker = page.locator('.save-anchor').getByTestId('speak-word');
+    await speaker.tap();
+    await expect.poll(() => page.evaluate(() => (window as unknown as { __rates: number[] }).__rates)).toEqual([1]);
+    await speaker.dispatchEvent('pointerdown', { pointerType: 'touch', isPrimary: true, button: 0 });
+    await page.waitForTimeout(700);
+    await speaker.dispatchEvent('pointerup', { pointerType: 'touch', isPrimary: true, button: 0 });
+    await speaker.dispatchEvent('click');
+    await expect.poll(() => page.evaluate(() => (window as unknown as { __rates: number[] }).__rates)).toEqual([1, 0.75]);
+    await page.getByTestId('help-button').tap();
+    await expect(page.getByTestId('menu-slow-voice')).toHaveCount(0);
+    await expect(page.getByTestId('help-box')).toContainText('Hold a speaker');
+  });
+});

@@ -1,7 +1,14 @@
+import { useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { isNativeApp } from '../lib/nativeApp';
 import { audioOf } from '../lib/audioKeys';
 import { play, setSlow, useVoice, type Sentence } from '../lib/voice';
 import { WORD_BY_SLUG } from '../lib/words';
+
+/** The iPhone app (read once at start, like src/scene/Runtime.tsx). */
+const APP = isNativeApp();
+/** How long a speaker is held before it plays slowly (the app only). */
+const HOLD_MS = 420;
 
 // The voice chunk: everything here loads while the browser is idle (src/lib/voiceLoader.ts), so
 // first paint only carries the loader.
@@ -36,8 +43,12 @@ function SpeakButton({
   sentence?: Sentence;
 }) {
   const phase = useVoice((s) => (s.key === audio ? s.phase : 'idle'));
+  // The iPhone app: press and hold to hear it slowly (Lativ, 11 Dec 2026: Slow voice's place in the
+  // "?" menu "doesnt make any sense"); a tap plays it at normal speed.
+  const hold = useRef<{ timer: number; slow: boolean }>({ timer: 0, slow: false });
   if (!audio) return null;
   const label = `Play ${what}`;
+  const endHold = () => window.clearTimeout(hold.current.timer);
   const keys = kind === 'word' ? 'P' : kind === 'sentence' ? 'Shift+P' : undefined;
   const sound = kind !== 'sentence';
   return (
@@ -49,9 +60,25 @@ function SpeakButton({
         aria-label={label}
         aria-keyshortcuts={keys}
         aria-busy={phase === 'loading' || undefined}
-        title={keys ? `${label} (${keys})` : label}
-        onClick={() => play(audio, what, sentence)}
-        onPointerDown={(e) => e.stopPropagation()}
+        title={APP ? `${label} (hold to hear it slowly)` : keys ? `${label} (${keys})` : label}
+        onClick={() => {
+          if (hold.current.slow) hold.current.slow = false;
+          else play(audio, what, sentence);
+        }}
+        onPointerDown={(e) => {
+          e.stopPropagation();
+          if (!APP) return;
+          hold.current.slow = false;
+          endHold();
+          hold.current.timer = window.setTimeout(() => {
+            hold.current.slow = true;
+            play(audio, what, sentence, true);
+          }, HOLD_MS);
+        }}
+        onPointerUp={endHold}
+        onPointerLeave={endHold}
+        onPointerCancel={endHold}
+        onContextMenu={(e) => APP && e.preventDefault()}
         data-testid={`speak-${kind}`}
       >
         <svg viewBox="0 0 32 32" aria-hidden="true">
