@@ -22,4 +22,4 @@ export const wordTap: { el: HTMLElement | null } = { el: null };
  * rounded corners, browser bars). Measured from the real controls (src/ui/useCardZone.ts), so it
  * follows the phone's text size, rotation and the browser bars; `ready` is false until then.
  */
-export const cardZone = { ready: false, width: 0, height: 0, top: 0, bottom: 0, left: 0, right: 0, rowWidth: 0, version: 0 };
+export const cardZone = { ready: false, width: 0, height: 0, top: 0, bottom: 0, left: 0, right: 0, rowWidth: 0, rowHeight: 0, version: 0 };

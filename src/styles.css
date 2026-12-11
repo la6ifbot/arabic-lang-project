@@ -2040,6 +2040,12 @@ a.acct-item {
     bottom: calc(max(18px, env(safe-area-inset-bottom)) + 70px);
   }
 }
+/* The app: just under the card's button row (its foot, --row-bottom, set by src/scene/SaveAnchor.tsx),
+   never over it (Lativ, 11 Dec 2026: the note covered the row). */
+:root[data-app] .progress-note {
+  top: calc(var(--row-bottom, 75vh) + 8px);
+  bottom: auto;
+}
 .met-all {
   margin: 0;
   padding: 8px 16px;

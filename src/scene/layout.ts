@@ -91,10 +91,13 @@ export class Layout {
     const s = this.focusScale();
     const x = ((z.left + z.width - z.right) / 2 - z.width / 2) * wpp;
     let cy = (z.top + z.bottom) / 2;
-    // In the iPhone app a card the screen's width keeps from filling the zone sits at its foot, so its
-    // button row rests just above Previous / I know it / Next; the spare room goes above it, where the
-    // pearls behind drift (Lativ, 10 Dec 2026: "I dont like this space at all").
-    if (APP) cy = Math.max(cy, z.bottom - (CARD_H * s) / wpp / 2);
+    // In the iPhone app the card sits in the middle of the screen, exactly, whenever it fits between the
+    // top controls and its button row (Lativ, 11 Dec 2026: "i want it to be in the middle of the screen
+    // exactly"; before that, from 10 Dec, it sat at the zone's foot).
+    if (APP) {
+      const half = (CARD_H * s) / wpp / 2;
+      cy = Math.min(Math.max(z.height / 2, z.top + half), z.bottom - half);
+    }
     const y = (z.height / 2 - cy) * wpp;
     return { x, y, z: 0, rx: 0, ry: 0, rz: 0, s };
   }
