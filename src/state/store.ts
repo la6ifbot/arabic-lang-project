@@ -91,7 +91,7 @@ interface DurarState {
 
 function dailyShuffle(slugs: string[]): string[] {
   // Deterministic per day, so the sea looks different each day but stable within a visit. In the
-  // iPhone app, new at every start (Lativ, 10 Dec 2026: "always fresh words for the users").
+  // iPhone app, new at every start (the owner, 10 Dec 2026: "always fresh words for the users").
   let seed = appSeed() ?? Math.floor(Date.now() / 86_400_000) * 2654435761;
   const rand = () => {
     seed = (seed * 1664525 + 1013904223) >>> 0;
@@ -116,7 +116,7 @@ export function initialOrder(startSlug: string | null, topic: string | null = nu
 /** The order after switching to a topic: today's pearl first when it belongs there. */
 export function topicOrder(topic: string | null): string[] {
   // In the app the whole sea is pure shuffle: a new order each time it is chosen, from a random card
-  // (Lativ, 11 Dec 2026: "make the whole sea a random. Indicate that to the user").
+  // (the owner, 11 Dec 2026: "make the whole sea a random. Indicate that to the user").
   const fresh = APP && topic === null;
   if (fresh) seedThisStart = undefined;
   const slugs = topicSlugs(topic);
@@ -249,7 +249,7 @@ export const useDurar = create<DurarState>((set, get) => ({
     const now = performance.now();
     let next = topicOrder(topic);
     // In the app, choosing a sea always brings a new card up. Today's pearl leads both the whole sea
-    // and its own topics, so with it on screen the card stayed and the choice looked lost (Lativ, 9 Dec
+    // and its own topics, so with it on screen the card stayed and the choice looked lost (the owner, 9 Dec
     // 2026). When the card on screen would lead the new sea, that sea's next card rises instead; the
     // card goes to the back of the order and Previous brings it back.
     const stays = APP && next[0] === order[0] && next.length > 1;

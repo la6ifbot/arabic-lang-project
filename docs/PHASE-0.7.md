@@ -3,19 +3,19 @@
 Live: https://durar.space, deployed from `main` at `f7df326` (PR #60, merged 14 Oct 17:38 UTC, after The
 Deep, #61). The site now runs its functions in **Frankfurt**, behind **Cloudflare Turnstile** and an **enforced
 Content-Security-Policy**. Production is backed up every night, encrypted. Database changes go through
-GitHub, staging first, and production only after Lativ approves. An external monitor and a weekly
+GitHub, staging first, and production only after the owner approves. An external monitor and a weekly
 digest watch it all. The anatomy of a word is live on every card, and **The Deep** is live at
 `/deep`.
 
 The phase ran from 5 to 13 October in six threads: security and region (A–B), data safety (C),
 monitoring and GDPR (D–E), The Deep (F), the anatomy of a word (G) and 500 words (H). Claude's side is
-finished. Lativ kept every step for the end (13 Oct) and merged The Deep (#61, with its production
-database run approved) and the restore fix (#60) on 14 Oct. What still waits on Lativ:
+finished. The owner kept every step for the end (13 Oct) and merged The Deep (#61, with its production
+database run approved) and the restore fix (#60) on 14 Oct. What still waits on the owner:
 
-- **The 200 new words** are ready in eight batch PRs (#46–#53, checks green), for Lativ's review. Until
+- **The 200 new words** are ready in eight batch PRs (#46–#53, checks green), for the owner's review. Until
   then the sea holds 300 words.
 
-Lativ's one ordered list, click by click, is `phase-0.7/durar-phase-0.7-your-steps.md` in the project
+The owner's one ordered list, click by click, is `phase-0.7/durar-phase-0.7-your-steps.md` in the project
 files; a summary is at the end of this report.
 
 Legend: **[x]** done and verified · **[~]** built, waiting on the owner or on something I can't reach
@@ -28,7 +28,7 @@ from here · **[ ]** not done
   private keys and database URLs. **Nothing real:** only CI's local `postgres:postgres` test database
   and the `.env.example` placeholder. Nothing to rotate.
 - [x] **GitHub's security features.** `.github/dependabot.yml` (merged in #40): npm and GitHub Actions,
-  weekly on Monday 06:00 Amsterdam, grouped (minor and patch together, majors apart). Lativ turned on
+  weekly on Monday 06:00 Amsterdam, grouped (minor and patch together, majors apart). The owner turned on
   Dependabot alerts and security updates, secret scanning with push protection and CodeQL default
   setup (13 Oct; CodeQL runs on `main`). The first round: #42 and #43 merged, #44 (TypeScript 7,
   Vite 8, Vitest 5) closed because the site doesn't build with them yet, and the security fixes #55,
@@ -41,7 +41,7 @@ from here · **[ ]** not done
   touches the database and answers `403 captcha_failed` otherwise. A signed-in person subscribing
   their own address needs no token. The error is friendly and announced: "We couldn't finish the quick
   check that keeps bots out…". CI and previews use Cloudflare's test keys. Google sign-in is unchanged.
-  Lativ made the widget and added the keys on 11 Oct, then tested sign-in and reset before and after
+  The owner made the widget and added the keys on 11 Oct, then tested sign-in and reset before and after
   switching on Supabase's side. Checked live: the site carries the real site key, and a request
   without a token, or with a forged one, is refused.
 - [x] **Security headers.** A Content-Security-Policy allowing only the site itself,
@@ -86,9 +86,9 @@ from here · **[ ]** not done
 - [x] **Nightly encrypted backups** (01:17 UTC). `supabase db dump`, sign-in accounts included, is
   encrypted with age before it leaves the runner. It goes to a private, versioned bucket in Frankfurt
   (30 dailies, 12 monthlies), and S3 checks every upload against our SHA-256. Each backup opens with
-  either of two keys: Lativ's, kept offline in two places, or the restore-test key, a GitHub secret.
+  either of two keys: the owner's, kept offline in two places, or the restore-test key, a GitHub secret.
   The upload user can only add files. Nothing from the dump appears in logs or artifacts. A failure
-  opens a GitHub issue, which emails Lativ, and shows in the weekly digest. The first production backup
+  opens a GitHub issue, which emails the owner, and shows in the weekly digest. The first production backup
   ran on 13 Oct (41 tables).
 - [x] **Monthly restore test.** It loads the newest daily into a throwaway database on the runner,
   compares every table's row count, and throws it away. It never touches staging. The first run (13
@@ -103,7 +103,7 @@ from here · **[ ]** not done
   and it runs no production cron. Its CAPTCHA uses Cloudflare's test secret.
 - [x] **Migrations through GitHub** ([`OPERATIONS.md`](OPERATIONS.md) §13). A pull request applies
   them to staging. A merge to `main` takes a fresh backup, then applies them to production behind the
-  `production` environment, with Lativ as the required approver. The migrations applied by hand earlier
+  `production` environment, with the owner as the required approver. The migrations applied by hand earlier
   were checked against production and recorded as applied in the first production run (13 Oct, six
   migrations). From now on every database change goes this way; The Deep (#61) is the first.
 
@@ -112,14 +112,14 @@ from here · **[ ]** not done
 - [x] **`/api/health`**: checks the database and that the email settings are present. It answers
   200 or 503 with no details and sends nothing. Live.
 - [x] **UptimeRobot** (free) checks the home page, a word page, `/api/health` and an image on
-  `img.durar.space` every 5 minutes and emails `hello@durar.space`. Lativ set up all four monitors on
+  `img.durar.space` every 5 minutes and emails `hello@durar.space`. The owner set up all four monitors on
   13 Oct, and they're up.
 - [x] **Error log**: API failures go to `public.error_log`, scrubbed of emails, ids, IP addresses and
   tokens, readable only by the service role, and kept 30 days.
 - [x] **Weekly digest**, Mondays 08:00 Amsterdam: subscribers, emails sent and failed, bounces and
   complaints, accounts, reviews, Deep divers, the last backup and restore test, and errors. Aggregate
   counts only, styled, with a plain-text part. A line that needs a look is marked, and the subject says
-  so. Lativ scheduled it on 13 Oct and received the first one.
+  so. The owner scheduled it on 13 Oct and received the first one.
 
 ## E. GDPR completeness (PR #38)
 
@@ -135,7 +135,7 @@ from here · **[ ]** not done
 
 ## F. The Deep (PR #61, merged 14 Oct 17:38 UTC)
 
-The production database run (fresh backup, then the migration) passed on 14 Oct after Lativ's
+The production database run (fresh backup, then the migration) passed on 14 Oct after the owner's
 approval (run 38608340967), and `/deep` answers on durar.space.
 
 - [x] **`record_review(slug, direction)`**: every signed-in swipe goes through one database function on
@@ -165,7 +165,7 @@ approval (run 38608340967), and `/deep` answers on durar.space.
 
 - [x] **Letter table** `src/data/letters.json`: 36 rows (28 letters, the hamza forms, ة and ى), each
   with its Arabic and transliterated name, a sound hint, four shapes and whether it joins forward. It's
-  in Lativ's review.
+  in the owner's review.
 - [x] **Segmentation, counting and syllables** (`shared/anatomy.ts`) follow decisions 18–19: لا counts
   as two, shadda counts once and is marked "doubled", vowel marks stay with their letter. An optional
   `syllables` field overrides tricky splits ([`CONTENT.md`](CONTENT.md)). `npm run validate:data` runs
@@ -183,11 +183,11 @@ approval (run 38608340967), and `/deep` answers on durar.space.
 ## H. Content: 500 words
 
 - [x] **Plan** (#37, merged 12 Oct): 200 candidates across the seven topics (76–80 per topic once all
-  merge) with near-duplicates checked, approved by Lativ on 11 Oct. The Sheet import now keeps words
+  merge) with near-duplicates checked, approved by the owner on 11 Oct. The Sheet import now keeps words
   that are in the repository but not in the Sheet yet.
 - [~] **Eight batches of 25** (#46–#53), each on its own branch from `main` (never stacked), with
   its preview link and the "uncertain items" list at the top, and a second self-check pass before
-  opening. All green. **Waiting on Lativ's review** (Lativ chose, 12 Oct, to review after the phase).
+  opening. All green. **Waiting on the owner's review** (the owner chose, 12 Oct, to review after the phase).
   The Sheet rows for each batch are ready to append once it merges.
 - [x] **Scale check at 500** (#54, merged 12 Oct): examples and etymologies now load on demand. With
   all 500 words, first-paint JavaScript is **107.3 kB gzip** (120.9 kB before #54, and it would be
@@ -254,7 +254,7 @@ environments, the monitoring SQL and digest, UptimeRobot, the word list, and mer
 
 ## Next
 
-- Lativ's list above, then 500 words are live.
+- The owner's list above, then 500 words are live.
 - From the backlog: email sending that scales to SES's 50,000 a day; pronunciation audio on the
   anatomy hook; the star and flower pictures (#34) and topic refinements; a mobile performance pass,
   streaks, root-family visuals, a "most shared" count and a stricter DMARC; for The Deep, a quick

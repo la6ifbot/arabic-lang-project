@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import { topicSlugs } from '../../src/lib/topics';
 import { searchWords, WORD_BY_SLUG } from '../../src/lib/words';
 
-// Lativ (9 Dec 2026), on the زَبَرْجَد card in the iPhone app: “Remove this word.” The app leaves it out
+// The owner (9 Dec 2026), on the زَبَرْجَد card in the iPhone app: “Remove this word.” The app leaves it out
 // of its cards and search; the website, the email and the Pearl of the Day schedule keep it.
 describe('words the iPhone app leaves out', () => {
   afterEach(() => vi.unstubAllGlobals());

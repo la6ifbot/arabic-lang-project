@@ -87,7 +87,7 @@ export const splitWords = (): Plugin => ({
 /**
  * `learn.json?app`: the iPhone app's Words to learn (src/lib/learnWords.ts), each word with how to say
  * it in English letters (`tr`, shared/translit.ts) and the key of its audio (`audio`, made by
- * scripts/voice.mjs like a headword's). Lativ, 9 Dec 2026: a way to pronounce each word.
+ * scripts/voice.mjs like a headword's). The owner, 9 Dec 2026: a way to pronounce each word.
  */
 export const learnWords = (): Plugin => ({
   name: 'durar-learn-words',

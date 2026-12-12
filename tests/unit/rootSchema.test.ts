@@ -3,7 +3,7 @@ import { rootFormatError, validateRoots } from '../../scripts/lib/root-schema.mj
 import { ROOT_LETTER_CODES, rootId, sameRoot } from '../../shared/roots';
 import words from '../../src/data/words.json';
 
-describe('root page addresses (Lativ’s choice: dotted letters doubled)', () => {
+describe('root page addresses (the owner’s choice: dotted letters doubled)', () => {
   it('spell each root letter by letter', () => {
     expect(rootId('ك ت ب')).toBe('k-t-b');
     expect(rootId('ص ب ر')).toBe('ss-b-r');

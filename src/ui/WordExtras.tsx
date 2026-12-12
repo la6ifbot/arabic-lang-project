@@ -1,4 +1,4 @@
-// The iPhone app's letters window, below the letters (Lativ, 12 Dec 2026: "fill something interesting and
+// The iPhone app's letters window, below the letters (the owner, 12 Dec 2026: "fill something interesting and
 // creative about the word"; of the ideas: calligraphy styles, "build the word", and the word's story,
 // "presented in a hidden way"). Loaded with the window (src/ui/Anatomy.tsx), never at first paint.
 //

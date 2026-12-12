@@ -216,11 +216,11 @@ export function HelpBox({ ready = false, textToggle = false }: { ready?: boolean
                 {t('Text-only view', 'عرض النص فقط')}
               </button>
             )}
-            {/* In the app a held speaker plays slowly instead (src/ui/Voice.tsx; Lativ, 11 Dec 2026). */}
+            {/* In the app a held speaker plays slowly instead (src/ui/Voice.tsx; the owner, 11 Dec 2026). */}
             {voice && !isNativeApp() && (
               <voice.SlowToggle className="help-setting" testId="menu-slow-voice" label={t('Slow voice', 'صوت أبطأ')} />
             )}
-            {/* The app's daily notification with the Pearl of the Day (Lativ, 11 Dec 2026). */}
+            {/* The app's daily notification with the Pearl of the Day (the owner, 11 Dec 2026). */}
             {isNativeApp() && <ReminderToggle />}
             {emailSignupEnabled && (
               <button

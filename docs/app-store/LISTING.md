@@ -1,7 +1,7 @@
 # Durar on the App Store: the listing
 
 Everything to fill in in [App Store Connect](https://appstoreconnect.apple.com) for version 1.0, in English
-and Arabic, ready to paste (each box has a copy button on GitHub), and the steps in order. Prepared 12 Dec 2026 (Lativ: "start with the privacy
+and Arabic, ready to paste (each box has a copy button on GitHub), and the steps in order. Prepared 12 Dec 2026 (the owner: "start with the privacy
 file and listing"). Nothing here is secret: the review account's password goes only into App Store
 Connect, never into this file.
 

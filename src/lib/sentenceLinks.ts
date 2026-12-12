@@ -1,4 +1,4 @@
-// Word links (Lativ, 9 Dec 2026): in the iPhone app a tap on a word of a card's example sentence, in
+// Word links (the owner, 9 Dec 2026): in the iPhone app a tap on a word of a card's example sentence, in
 // the Arabic or the English, lights it and its counterpart in the other language. The pairs are in
 // src/data/sentence-links.json, one string per example: the sentence's word counts ("6/11", Arabic/
 // English, words split at spaces), then groups "a,b:x,y" (Arabic word numbers : English word numbers,
@@ -112,7 +112,7 @@ export function tapCard(slug: string, examples: readonly { ar: string; en: strin
 let reading = false;
 
 /**
- * The reading light (Lativ, 9 Dec 2026): while the app reads a card's sentence aloud, word `word` of
+ * The reading light (the owner, 9 Dec 2026): while the app reads a card's sentence aloud, word `word` of
  * example `ex` (of `n` words as spoken) lights with its counterpart, like a tapped one; -1 puts the
  * light out when the sentence ends. A sentence edited since its audio was made (`n` differs) stays dark.
  */

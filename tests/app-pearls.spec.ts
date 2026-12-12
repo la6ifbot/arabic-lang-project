@@ -1,6 +1,6 @@
 import { expect, seed, test } from './accounts';
 
-// Lativ (9 Dec 2026), on My Pearls in the iPhone app: “simplify the account page. What is in the deep.
+// The owner (9 Dec 2026), on My Pearls in the iPhone app: “simplify the account page. What is in the deep.
 // Just make it as the saved pearls.” The app's page is only the saved pearls (SavedPearlsPage.tsx); the
 // website keeps its fuller one (LibraryPage.tsx, covered by library and mastery tests).
 const SAVED = [

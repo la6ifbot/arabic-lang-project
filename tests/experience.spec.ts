@@ -359,7 +359,7 @@ test.describe('fallbacks & accessibility', () => {
     await expect(page.getByTestId('words-button')).toContainText('Words to learn');
     await page.getByTestId('words-button').click();
     const dialog = page.getByRole('dialog', { name: 'Words to learn' });
-    // No intro line any more (Lativ, 9 Dec 2026): the word comes first, then its sentence.
+    // No intro line any more (the owner, 9 Dec 2026): the word comes first, then its sentence.
     await expect(dialog).not.toContainText('everyday');
     // ghaws has three sentences: one marked word in each (src/data/learn.json).
     await expect(dialog.locator('mark.learn-mark')).toHaveText(['أهل', 'الكتب', 'صدفاتي']);
@@ -371,7 +371,7 @@ test.describe('fallbacks & accessibility', () => {
   });
 
   test('in the iPhone app each word to learn says how it sounds: English letters, and a speaker', async ({ browser }) => {
-    // Lativ, 9 Dec 2026: "needs to have a way to pronounce" each word. The audio host is faked.
+    // The owner, 9 Dec 2026: "needs to have a way to pronounce" each word. The audio host is faked.
     const context = await browser.newContext();
     const asked: string[] = [];
     await context.route('https://img.durar.space/audio/**', (route) => {

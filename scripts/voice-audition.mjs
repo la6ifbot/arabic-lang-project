@@ -1,4 +1,4 @@
-// Voice audition: the same 10 words and 3 sentences in each Amazon Polly Arabic voice, so Lativ can
+// Voice audition: the same 10 words and 3 sentences in each Amazon Polly Arabic voice, so the owner can
 // pick the voice for Durar by ear before any audio is made for the whole site (Phase 0.8, decision 2).
 //
 //   • `npm run voice:audition -- --upload` (CI) makes whatever samples img.durar.space doesn't have

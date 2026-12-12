@@ -248,7 +248,7 @@ export function PearlCard({ slug, index, departAt, drift, leaving, layout, reduc
     // ---- Integrate ----------------------------------------------------------------------------
     for (const k of KEYS) s.pose[k] = smoothDamp(s.pose[k], target[k], s.vel[k], k === 's' ? smooth * 0.9 : smooth, dt);
     s.opacity += (opacityTarget - s.opacity) * (1 - Math.exp(-dt * (opacityTarget > s.opacity ? 1.6 : 2.2)));
-    // In the app a card comes into focus (and sharp) in about a third of the time (Lativ, 9 Dec 2026).
+    // In the app a card comes into focus (and sharp) in about a third of the time (the owner, 9 Dec 2026).
     s.focus += (focusTarget - s.focus) * (1 - Math.exp(-dt * (APP ? 6 : 2.2)));
     s.hover += ((hovered.current && (idx > 0 || idx === -2) ? 1 : 0) - s.hover) * (1 - Math.exp(-dt * 6));
 
@@ -281,7 +281,7 @@ export function PearlCard({ slug, index, departAt, drift, leaving, layout, reduc
       if (texture.userData.head) focusedCard.head = texture.userData.head;
     }
 
-    // In the iPhone app the card's own text is the only one (CrispText.tsx; Lativ, 10 Dec 2026: no
+    // In the iPhone app the card's own text is the only one (CrispText.tsx; the owner, 10 Dec 2026: no
     // change of sharpness), so its tapped or read sentence words are lit on the card itself: its
     // picture is drawn again whenever what's lit changes. Once it is in front its words' boxes are
     // worked out for the taps (the same picture, so nothing to send to the GPU).

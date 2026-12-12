@@ -14,7 +14,7 @@
 }
 /* Phones show dialogs as edge-to-edge sheets, but this panel floats over the card, so in the iPhone
    app (html[data-app], src/lib/nativeApp.ts) it keeps the usual 16px clear of the screen's sides.
-   App only for now, by Lativ's choice (8 Dec 2026). */
+   App only for now, by the owner's choice (8 Dec 2026). */
 @media (max-width: 640px) {
   :root[data-app] .modal-backdrop.anat-backdrop {
     padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
@@ -24,7 +24,7 @@
     font-size: clamp(1.8rem, calc((min(100vw, 560px) - 96px) / (var(--n, 4) * 1.15)), 4.4rem);
   }
 }
-/* The iPhone app (Lativ, 11 Dec 2026: "Bring all these opened windows in the middle. Make it also one
+/* The iPhone app (the owner, 11 Dec 2026: "Bring all these opened windows in the middle. Make it also one
    size"): in the middle of the screen, always the same height, whichever letter is shown; a long
    letter's details scroll inside it. */
 :root[data-app] .modal-backdrop.anat-backdrop {

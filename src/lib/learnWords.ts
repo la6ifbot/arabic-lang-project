@@ -1,4 +1,4 @@
-// Words to learn (Lativ, 8 Dec 2026): in the iPhone app the book under the card gives one easy,
+// Words to learn (the owner, 8 Dec 2026): in the iPhone app the book under the card gives one easy,
 // everyday word from each of the card's sentences (src/data/learn.json, docs/IOS-APP.md), so learning
 // feels easier rather than harder. The website keeps its hard words (glosses.json). The list loads
 // only in the app, the first time it is needed.
@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import type { Gloss } from './wordDetails';
 
 /**
- * A word to learn as the app gets it (vite.config.ts, learnWords), with a way to say it (Lativ,
+ * A word to learn as the app gets it (vite.config.ts, learnWords), with a way to say it (the owner,
  * 9 Dec 2026): `tr`, the word in English letters, and `audio`, its recording's key.
  */
 export interface LearnWord extends Gloss {

@@ -43,7 +43,7 @@ function SpeakButton({
   sentence?: Sentence;
 }) {
   const phase = useVoice((s) => (s.key === audio ? s.phase : 'idle'));
-  // The iPhone app: press and hold to hear it slowly (Lativ, 11 Dec 2026: Slow voice's place in the
+  // The iPhone app: press and hold to hear it slowly (the owner, 11 Dec 2026: Slow voice's place in the
   // "?" menu "doesnt make any sense"); a tap plays it at normal speed.
   const hold = useRef<{ timer: number; slow: boolean }>({ timer: 0, slow: false });
   if (!audio) return null;

@@ -117,7 +117,7 @@ export function TopicPicker() {
       {open && (
         <ul id={menuId} role="menu" className="topics-menu" aria-label={t('Parts of the sea', 'أجزاء البحر')} onKeyDown={onMenuKey}>
           {APP && (
-            // The app says what the seas are (Lativ, 11 Dec 2026: "write topic so the user knows that the sea is topics").
+            // The app says what the seas are (the owner, 11 Dec 2026: "write topic so the user knows that the sea is topics").
             <li role="presentation" className="topics-head" aria-hidden="true">
               <span lang="ar">المواضيع</span> · Topics
             </li>

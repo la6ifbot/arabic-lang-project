@@ -35,7 +35,7 @@ body,
 
 /* In the iPhone app (markApp(), src/lib/nativeApp.ts): no web-page long-press behaviour. A held finger
    selects no text and opens no copy/look-up menu or link preview; typing in the search box still
-   works. App only, as Lativ asked (8 Dec 2026: make it feel built for the iPhone). */
+   works. App only, as the owner asked (8 Dec 2026: make it feel built for the iPhone). */
 :root[data-app] body {
   -webkit-touch-callout: none;
   -webkit-user-select: none;
@@ -549,7 +549,7 @@ body[data-cursor='pointer'] .scene {
     white-space: nowrap;
   }
 }
-/* The app's sea menu (Lativ, 10 Dec 2026: "Center this text and make the menu smaller"): each part's
+/* The app's sea menu (the owner, 10 Dec 2026: "Center this text and make the menu smaller"): each part's
    two lines centred, in a narrower and shorter list. */
 :root[data-app] .topics-menu {
   min-width: 0;
@@ -1097,7 +1097,7 @@ body[data-cursor='pointer'] .scene {
   top: calc(100% + 4px);
   right: 0;
 }
-/* The app's row under the card (Lativ, 10 Dec 2026: "Optimize this bar"): the save pearl has gone to the
+/* The app's row under the card (the owner, 10 Dec 2026: "Optimize this bar"): the save pearl has gone to the
    card's corner, so the rest sit closer, evenly, with no divider, and the sentence's speaker (it lights each
    word as it is read) is always there. */
 :root[data-app] .save-anchor .card-actions {
@@ -1474,7 +1474,7 @@ a.acct-item {
   box-shadow: 0 3px 0 -1px rgba(127, 214, 214, 0.5);
 }
 
-/* The iPhone app's “?” menu and account menu open in the middle of the screen, tighter (Lativ, 11 Dec
+/* The iPhone app's “?” menu and account menu open in the middle of the screen, tighter (the owner, 11 Dec
    2026: "Optimize this menu. Center it. Remove the spaces from it."). Nothing above them in the page
    has a transform or filter, so `fixed` is the screen. */
 :root[data-app] .help-box,
@@ -2058,7 +2058,7 @@ a.acct-item {
   }
 }
 
-/* In the iPhone app (Lativ, 9 Dec 2026) a window is never a sheet glued to the bottom edge: its border
+/* In the iPhone app (the owner, 9 Dec 2026) a window is never a sheet glued to the bottom edge: its border
    ran down the screen's sides and round its curved corners, out of line with them. Every window floats
    as a rounded box clear of the edges and the notch, centred like Words to learn, and is never taller
    than the room it has, so when the keyboard opens (the page then ends at its top, capacitor.config.ts)
@@ -2077,7 +2077,7 @@ a.acct-item {
 
 /* The window's pearly edge was a layer laid over the box (.modal::before), and when a window scrolled
    to fit above the keyboard the layer scrolled with the text: a stray curved line ran through it
-   (Lativ's screenshot of Sign in, 9 Dec 2026). In the app the edge is the box's own border, painted by
+   (the owner's screenshot of Sign in, 9 Dec 2026). In the app the edge is the box's own border, painted by
    its background, which stays put while the content scrolls. */
 :root[data-app] .modal {
   --modal-fill: rgba(6, 28, 38, 0.92);
@@ -2209,7 +2209,7 @@ a.acct-item {
   }
 }
 /* The app: just under the card's button row (its foot, --row-bottom, set by src/scene/SaveAnchor.tsx),
-   never over it (Lativ, 11 Dec 2026: the note covered the row). */
+   never over it (the owner, 11 Dec 2026: the note covered the row). */
 :root[data-app] .progress-note {
   top: calc(var(--row-bottom, 75vh) + 8px);
   bottom: auto;
@@ -3395,7 +3395,7 @@ a.acct-item {
 /* Words to learn, in the iPhone app (WordsDialog.tsx): a centred box clear of the screen's sides
    instead of an edge-to-edge sheet. For each sentence, the word to learn first (large, with its
    meaning), then the sentence with that word in colour and underlined, then its translation; the
-   dictionary is named once at the end. App only, by Lativ's choice (8–9 Dec 2026). */
+   dictionary is named once at the end. App only, by the owner's choice (8–9 Dec 2026). */
 .modal-backdrop.words-backdrop-app {
   place-items: center;
   padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom))

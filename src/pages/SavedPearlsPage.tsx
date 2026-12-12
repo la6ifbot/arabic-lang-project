@@ -10,7 +10,7 @@ import { PageShell } from './PageShell';
 const UNDO_MS = 7000;
 
 /**
- * My Pearls in the iPhone app (Lativ, 9 Dec 2026: “simplify the account page… just make it as the saved
+ * My Pearls in the iPhone app (the owner, 9 Dec 2026: “simplify the account page… just make it as the saved
  * pearls”): only the words you saved, newest first, each opening its card, with a ✕ to let one go (and
  * Undo). No progress (“in the deep”, “still learning”), sorting or topics. The website keeps its fuller
  * page (LibraryPage.tsx); “Reset my progress” stays in the account menu.

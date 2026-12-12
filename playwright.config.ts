@@ -6,7 +6,7 @@ const topicIds: string[] = JSON.parse(readFileSync(new URL('./src/data/topics.js
 const executablePath = process.env.PW_CHROMIUM_PATH || undefined;
 // Software WebGL so the 3D scene renders on GPU-less CI machines. And img.durar.space, the real image and
 // audio host, is out of reach (its name leads nowhere): CloudFront's free plan counts every request, and the
-// tests made thousands a run (Lativ, 12 Dec 2026). A test that needs a file serves it with page.route,
+// tests made thousands a run (the owner, 12 Dec 2026). A test that needs a file serves it with page.route,
 // which answers before the browser looks for the host.
 const args = [
   '--use-angle=swiftshader',

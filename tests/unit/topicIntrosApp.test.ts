@@ -8,7 +8,7 @@ const SITE = site as Record<string, string[]>;
 const words = (paras: string[]) => paras.join(' ').trim().split(/\s+/).length;
 
 describe('the iPhone app’s short sea introductions (src/data/topic-intros-app.json)', () => {
-  // Lativ, 10 Dec 2026: "Decrease the amount of text here and make it more summerized and poetic ...
+  // The owner, 10 Dec 2026: "Decrease the amount of text here and make it more summerized and poetic ...
   // Translate it to arabic".
   it('every sea has one in English and in Arabic, a title and two short paragraphs', () => {
     expect(Object.keys(APP).sort()).toEqual(topics.map((t) => t.id).sort());

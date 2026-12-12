@@ -1,5 +1,5 @@
 // The iPhone's Taptic Engine, inside the app only (docs/IOS-APP.md): a light tap when a card turns
-// (Next, Previous, by swipe, button or key) and a success tap for “I know it” (Lativ, 8 Dec 2026:
+// (Next, Previous, by swipe, button or key) and a success tap for “I know it” (the owner, 8 Dec 2026:
 // make the app feel built for the iPhone). The website does nothing. The plugin's code loads only in
 // the app, after start, so it never adds to the website's first paint.
 import { isNativeApp } from './nativeApp';

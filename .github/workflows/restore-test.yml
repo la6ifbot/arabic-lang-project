@@ -1,7 +1,7 @@
 name: Monthly restore test
 
 # Proves the backups can actually be restored: downloads the newest nightly backup, decrypts it with
-# the restore-test key (each backup is locked to Lativ's key and this one), loads it into a throwaway
+# the restore-test key (each backup is locked to the owner's key and this one), loads it into a throwaway
 # Supabase on the runner, compares every table's row count with the backup's, and throws it all
 # away. Real data never goes anywhere else, staging included, and nothing from it is printed.
 on:
@@ -11,7 +11,7 @@ on:
 
 permissions:
   contents: read
-  issues: write # a failure opens an issue, which emails Lativ
+  issues: write # a failure opens an issue, which emails the owner
 
 # With "shell: bash" a step also fails when a command before a pipe does (restore.sh | tee).
 defaults:
@@ -53,7 +53,7 @@ jobs:
         run: |
           rm -f "$RUNNER_TEMP/restore-key.txt" "$RUNNER_TEMP/latest.tar.gz.age"
           scripts/backup/throwaway-supabase.sh "$RUNNER_TEMP/target" --stop
-      - name: Tell Lativ
+      - name: Tell the owner
         if: failure()
         env:
           GH_TOKEN: ${{ github.token }}

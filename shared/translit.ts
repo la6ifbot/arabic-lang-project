@@ -2,7 +2,7 @@
  * Fully vowelled Arabic in English letters, in the site's style (the headwords' `translit`): ḥ ṣ ḍ ṭ ẓ,
  * ʿ for ʿayn and ʾ for a hamza (none at the start of a word), kh sh th dh gh, ā ī ū, aw ay, a doubled
  * letter for shadda, ة as "ah", and "al " for the article without merging a sun letter ("al ṣināʿah").
- * Used for the iPhone app's Words to learn (Lativ, 9 Dec 2026: a way to say each word); checked
+ * Used for the iPhone app's Words to learn (the owner, 9 Dec 2026: a way to say each word); checked
  * against every headword's own spelling in tests/unit/translit.test.ts.
  */
 

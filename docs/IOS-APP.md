@@ -9,7 +9,7 @@ the phone itself. Decided 6 Dec 2026: **free first, Durar Plus later**: launch f
 | Step | What | Needs |
 | --- | --- | --- |
 | **1** | Wrap the site as an app, build it on GitHub's Mac, open it in the iPhone simulator, swipe, screenshots | Nothing (free) |
-| 2 | Apple Developer account, test on a real iPhone with TestFlight (working since 7 Dec 2026, see below); sign-in fixed for the app (Google in a sign-in sheet, Sign in with Apple), email sign-up pointed at durar.space | Apple Developer Program, €99 a year (Lativ's call) |
+| 2 | Apple Developer account, test on a real iPhone with TestFlight (working since 7 Dec 2026, see below); sign-in fixed for the app (Google in a sign-in sheet, Sign in with Apple), email sign-up pointed at durar.space | Apple Developer Program, €99 a year (the owner's call) |
 | 3 | App-only features, so Apple doesn't see "just a website" (guideline 4.2): works offline, daily-word notification, home-screen widget, small vibrations on swipes | — |
 | 4 | App Store listing (screenshots, English and Arabic text, privacy answers, age rating), send to Apple | — |
 | 5 | Durar Plus in the first update: quiz mode, extra collections, widget styles (to be decided) | Apple's paid apps agreement, bank and tax details, trader status (contact details shown on the EU App Store) |
@@ -39,14 +39,14 @@ the phone itself. Decided 6 Dec 2026: **free first, Durar Plus later**: launch f
 ## TestFlight (step 2)
 
 - `.github/workflows/ios-testflight.yml` + `scripts/ios-testflight.sh`: builds the app, signs it with
-  Lativ's Apple team (`YZNWYJ5DN3`) and uploads it to App Store Connect, where it shows up in TestFlight
-  5–30 minutes later. **By hand only, when Lativ says so** (Actions → **iOS TestFlight** → Run
+  The owner's Apple team (`YZNWYJ5DN3`) and uploads it to App Store Connect, where it shows up in TestFlight
+  5–30 minutes later. **By hand only, when the owner says so** (Actions → **iOS TestFlight** → Run
   workflow): since 8 Dec 2026 several fixes go into one build, rather than a build for every change.
   Never for pull requests: it uses the API key.
 - Signing is automatic: Xcode gets the certificates and profiles from Apple with the App Store Connect
   API key ("GitHub builds", role Admin, which cloud signing needs). The key is in the repository's
   secrets `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID` and `APP_STORE_CONNECT_KEY` (the
-  .p8 file's text), put there by Lativ; nobody else has seen it. A new key replaces it the same way.
+  .p8 file's text), put there by the owner; nobody else has seen it. A new key replaces it the same way.
 - The archive is built unsigned and signed once, for the App Store, at export: signing the archive
   itself wanted a development profile, which Apple only makes once the team has registered iPhones.
 - It runs on GitHub's **Intel** Mac (`macos-15-intel`): on 7 Dec the Apple-chip Macs were so busy
@@ -78,7 +78,7 @@ the phone itself. Decided 6 Dec 2026: **free first, Durar Plus later**: launch f
 
 ## The whole sea, shuffled; the seas are topics (11 Dec 2026)
 
-Lativ, asked what a shuffle mode should do: "make the whole sea a random. Indicate that to the user. Also
+The owner, asked what a shuffle mode should do: "make the whole sea a random. Indicate that to the user. Also
 somehow write topic so the user knows that the sea is topics". In the app: choosing The whole sea deals a
 new random order each time, from a random card (`topicOrder` in src/state/store.ts), not from today's
 pearl; known words still sink and return on their schedule. The sea menu's whole-sea line reads "⤮ The
@@ -88,7 +88,7 @@ screen when it belongs to the new sea. The website is unchanged.
 
 ## Hold a speaker to hear it slowly (11 Dec 2026)
 
-Lativ: Slow voice's place in the “?” menu "doesnt make any sense"; of the options, "Hold a speaker". In
+The owner: Slow voice's place in the “?” menu "doesnt make any sense"; of the options, "Hold a speaker". In
 the app a tap on any speaker plays at normal speed, and pressing it for 0.42 s plays it once at three
 quarters speed, from the start (src/ui/Voice.tsx `HOLD_MS`, src/lib/voice.ts `play(…, slowly)`). The
 app has no Slow voice setting any more (the “?” menu says "Hold a speaker…" instead), so no one is left
@@ -96,7 +96,7 @@ stuck on slow; the website keeps its Slow voice.
 
 ## The daily reminder (11 Dec 2026)
 
-Lativ: "send a notification daily from the time that user choose ... about the word of the day". In the
+The owner: "send a notification daily from the time that user choose ... about the word of the day". In the
 app's “?” menu, **Daily reminder** (src/ui/ReminderToggle.tsx): off until turned on; on, a time beside
 it (iOS's own wheel), remembered on the phone (src/lib/reminderSetting.ts). Turning it on asks iOS once
 for leave to notify; if refused it stays off and says where to change that (Settings → Durar).
@@ -106,11 +106,11 @@ Nothing leaves the phone and there is no server: Capacitor's notification plugin
 reminders on the phone (iOS keeps at most 64 waiting), each with the Pearl of the Day of its moment
 (shared/pearlOfTheDay.ts: the same word as the widget, the site and the email) in the menus' language,
 and again at every start, change of setting or of language (src/lib/dailyReminder.ts). A tap opens
-that word. Widget, reminder and email are each optional: Lativ asked whether a widget makes the others
+that word. Widget, reminder and email are each optional: the owner asked whether a widget makes the others
 needless; they do different jobs (the widget waits to be seen, the reminder calls at a chosen time,
 the email is for the inbox and the website), so each person chooses.
 
-**Telling people about the widget** (Lativ: "tell the users that they can add the widget from a little
+**Telling people about the widget** (the owner: "tell the users that they can add the widget from a little
 section at the bottom and show them a little preview of it"; chose the foot of the “?” menu): the app's
 “?” menu ends with a small preview of the widget showing today's word, "Today's word on your Home
 Screen", which opens to the three steps for adding it (src/ui/WidgetTip.tsx, loaded with the open menu,
@@ -118,14 +118,14 @@ not at first paint). English and Arabic.
 
 ## The widget: Pearl of the Day (10 Dec 2026)
 
-Lativ: "the gadget should display a word everyday in a minimalistic way and very mindfull gadget kind
+The owner: "the gadget should display a word everyday in a minimalistic way and very mindfull gadget kind
 of. with aviable sizes as like standards." A WidgetKit extension, `DurarWidgetExtension`
 (ios/App/DurarWidget, bundle ID `space.durar.app.widget`, iOS 17 and later; the app itself still runs
 from iOS 15), embedded in the app.
 
 - **Sizes:** Home Screen small (the word and how to say it), medium (with its meaning, under "Pearl of
   the Day", and since 12 Dec 2026, under a hairline, the sentence that uses it and its translation:
-  Lativ, "I want this size of widget to also include the sentence") and large (with a sentence that
+  The owner, "I want this size of widget to also include the sentence") and large (with a sentence that
   uses it and its translation); Lock Screen a line (the word and its meaning) and inline beside the date. The deep sea of the app behind, a small lit pearl, the
   Arabic in the site's Noto Naskh, the English in Apple's serif.
 - **The day's word is the site's.** `npm run build:ios` runs scripts/ios-widget.mjs, which writes
@@ -137,7 +137,7 @@ from iOS 15), embedded in the app.
   the widget's bundle ID is registered by Xcode on the first TestFlight build (`-allowProvisioningUpdates`).
   If Apple refuses that, register `space.durar.app.widget` once under Certificates, Identifiers &
   Profiles → Identifiers. (It wasn't needed: build 2612111540 registered it by itself.)
-- **A tap opens its word** (11 Dec 2026; Lativ: tapping it opened the app on another card, "should it
+- **A tap opens its word** (11 Dec 2026; the owner: tapping it opened the app on another card, "should it
   match it?"): the widget links to `durar://word/<slug>` (the slug is the sixth field of each word in
   widget-words.json); the app registers the `durar` scheme (ios/App/App/Info.plist) and, through
   Capacitor's App plugin (`@capacitor/app` 8.1.2, loaded only inside the real app), brings that word
@@ -145,7 +145,7 @@ from iOS 15), embedded in the app.
 
 ## Sign-in in the app (9 Dec 2026)
 
-Lativ: "add the login to the app". The app now signs in to the same accounts as durar.space, so saved
+The owner: "add the login to the app". The app now signs in to the same accounts as durar.space, so saved
 words and progress follow the diver between the app and the website.
 
 - **Email and password only, for now.** Google refuses sign-in inside an app's web view (and the
@@ -168,7 +168,7 @@ words and progress follow the diver between the app and the website.
 - **Deleting the account** (which Apple requires in apps with accounts) already works in the app: it
   goes straight to Supabase.
 
-**Lativ's one-time step** (the website has these in Vercel; the iPhone build needs its own copy).
+**The owner's one-time step** (the website has these in Vercel; the iPhone build needs its own copy).
 They are public by design (they ship in the site's JavaScript), so they go in as *variables*:
 
 1. Vercel → the project → Settings → Environment Variables: open each of `VITE_SUPABASE_URL`,
@@ -188,7 +188,7 @@ screenshots.
 
 ## Calligraphy, a game and the word's story in the letters window (12 Dec 2026)
 
-Lativ, of the empty space under the letters: "fill something interesting and creative about the word";
+The owner, of the empty space under the letters: "fill something interesting and creative about the word";
 from the ideas, the calligraphy styles, "build the word" (tap the letters in order), and the word's
 story "presented in a hidden way", as the game's reward. In the app's letters window, before a letter
 is chosen (src/ui/WordExtras.tsx, loaded with the window, not at first paint):
@@ -196,7 +196,7 @@ is chosen (src/ui/WordExtras.tsx, loaded with the window, not at first paint):
 - **The word in five calligraphy styles**, changing every few seconds (not with reduced motion); swipe
   or tap a dot. Naskh and Ruqʿa are the site's own faces; Amiri, Reem Kufi (Kufi) and Rakkas are trimmed
   to the headwords' letters by scripts/subset-calligraphy.mjs (src/assets/fonts/calligraphy-*.woff2, 59
-  kB in all) and loaded with the window; all three are OFL and on the credits page. Lativ also asked
+  kB in all) and loaded with the window; all three are OFL and on the credits page. The owner also asked
   for Thuluth and Diwani: there is no openly licensed font for either, so they wait for a bought licence.
 - **Build the word**: its letters float scrambled as pearls; tap them in order (any pearl with the next
   letter's shape and marks). A wrong one shakes; the word grows, joined, as it's built. Finished, it is
@@ -206,7 +206,7 @@ is chosen (src/ui/WordExtras.tsx, loaded with the window, not at first paint):
 
 ## Windows in the middle (11 Dec 2026)
 
-Lativ, build 2612111540, of the “?” menu: "Optimize this menu. Center it. Remove the spaces from it.";
+The owner, build 2612111540, of the “?” menu: "Optimize this menu. Center it. Remove the spaces from it.";
 of the account menu: "Optimize this menu, center it."; of the letters window: "Bring all these opened
 windows in the middle. Make it also one size". In the app: the “?” menu and the account menu open in
 the middle of the screen (styles.css, `:root[data-app] .help-box, .acct-menu`), the “?” menu with
@@ -216,13 +216,13 @@ screen less 120), its details scrolling inside if long (anatomy.css). The websit
 
 ## Menus in Arabic (10 Dec 2026)
 
-Lativ (9 Dec 2026): "add arabic langague to the menus and help and bout durar in arabic", then, of
+The owner (9 Dec 2026): "add arabic langague to the menus and help and bout durar in arabic", then, of
 the options: the iPhone's language "is cool. But its not really visible", and "Just the menus and
 login".
 
 - **In Arabic, right to left:** the “?” menu (the app's own list, with no keyboard hints), “What is
   Durar?”, the account menu and its “Sign in” button, the sea menu's “عن …” item, and the sign-in
-  window with its error messages. From build 2612100649 (Lativ: "The guided tour is still in english
+  window with its error messages. From build 2612100649 (the owner: "The guided tour is still in english
   even when aravic is selected") also the walk-through and the one-time “tap the word” hint. The
   cards, the buttons under the card and their drag labels, Words to learn and My Pearls stay in
   English; names of English buttons stay English inside the Arabic text (“وزرّ Previous …”), each
@@ -232,17 +232,17 @@ login".
   (`CFBundleLocalizations` in ios/App/App/Info.plist), so iOS tells the page the phone's language,
   and the iPhone's Settings app gains a Language choice for Durar. A small **EN | ع** toggle switch
   beside “?” (src/ui/LangButton.tsx) switches, remembered on the phone. It was a single ع / EN button
-  until Lativ found it "confusing. Make it like a switch" (10 Dec 2026); its ع is in the site's Arabic
+  until the owner found it "confusing. Make it like a switch" (10 Dec 2026); its ع is in the site's Arabic
   face, like the logo. To keep the top bar on one line (the Arabic “Sign in” is longer) the app's
   corner has 6-point gaps and the search may narrow to 96 points; its hint is in the menus' language
   only ("Search" or "ابحث").
 - **How it's written:** each text sits beside its English in the code, `t('Sign in', 'تسجيل الدخول')`
   (`useT` in src/lib/uiLang.ts), so a wording can be fixed in place; account errors in
-  src/account/errors.ts (`MESSAGES_AR`). Lativ to read the Arabic through.
+  src/account/errors.ts (`MESSAGES_AR`). The owner to read the Arabic through.
 
 ## My Pearls, and a word left out (9 Dec 2026)
 
-Lativ, after signing in on build 2612091350 ("login works perfectly"):
+The owner, after signing in on build 2612091350 ("login works perfectly"):
 
 - **My Pearls is only the saved pearls.** "Simplify the account page. What is in the deep. Just make
   it as the saved pearls." The app's `/library` is `src/pages/SavedPearlsPage.tsx`: the words you
@@ -259,7 +259,7 @@ Lativ, after signing in on build 2612091350 ("login works perfectly"):
 
 ## Where the app differs from the website
 
-Found on Lativ's iPhone in the first TestFlight build (7 Dec 2026). Each change is for the app only
+Found on the owner's iPhone in the first TestFlight build (7 Dec 2026). Each change is for the app only
 (`isNativeApp()` in `src/lib/nativeApp.ts`, or `capacitor.config.ts`); durar.space stays as it is.
 
 - **No fullscreen button.** The app is already full screen; its web view allowed the button anyway,
@@ -272,7 +272,7 @@ Found on Lativ's iPhone in the first TestFlight build (7 Dec 2026). Each change 
 - **The walk-through's "See its letters" box frames the whole word.** On the website it is a fifth of
   the card high around the word's centre, which cuts off the bottom of the word; in the app it uses the
   band the transliteration and word cover (`data-head-band`, src/scene/SaveAnchor.tsx). App only for
-  now, by Lativ's choice (7 Dec 2026).
+  now, by the owner's choice (7 Dec 2026).
 
 From the second test (8 Dec 2026), app only too (`<html data-app>` for styles, set by `markApp()`):
 
@@ -281,7 +281,7 @@ From the second test (8 Dec 2026), app only too (`<html data-app>` for styles, s
 - **The card text is drawn at the screen's full 3×.** At the website's 2× it looked blurred on the
   iPhone, and the sharp 2D copy (`CrispText.tsx`) didn't show there (it does in Chrome; not yet known
   why in Safari's engine). `Runtime.tsx` still lowers the resolution if the phone struggles.
-- **Words to learn instead of Hard words** (Lativ: "I want the user to feel it's easier to learn, not
+- **Words to learn instead of Hard words** (the owner: "I want the user to feel it's easier to learn, not
   harder"). The book under the card gives one everyday word from each sentence
   (`src/data/learn.json`, all 593 sentences), in a centred box (laid out as the third test below
   describes; the word is found in its sentence by `src/lib/hardWords.ts`).
@@ -294,16 +294,16 @@ From the second test (8 Dec 2026), app only too (`<html data-app>` for styles, s
   3. `w` as the sentence writes it, `ar` the dictionary form with its vowels (a verb's past "he"
      form, a noun's singular), `en` short, as Hans Wehr gives it; a plural is named in brackets.
   4. Repeats across cards are fine: seeing a word again is how it sticks.
-- **Swiping can't get stuck.** On Lativ's iPhone swiping once stopped for good (buttons still worked):
+- **Swiping can't get stuck.** On the owner's iPhone swiping once stopped for good (buttons still worked):
   the page had seen a finger land but never lift, so every new touch counted as the second finger of a
   pinch. The app forgets the fingers on record when a touch lands with no other finger down, and when
   it is left (`src/scene/useSwipeInput.ts`).
 
-Made to feel built for the iPhone (Lativ, 8 Dec 2026: "optimise it more"):
+Made to feel built for the iPhone (the owner, 8 Dec 2026: "optimise it more"):
 
 - **Haptics** (`src/lib/haptics.ts`, the official `@capacitor/haptics` plugin): a light tap when a
   card turns, a success tap for "I know it". The plugin's code loads only in the app.
-- **Save image** (10 Dec 2026; Lativ: saving the card worked on the website, not in the app). The
+- **Save image** (10 Dec 2026; the owner: saving the card worked on the website, not in the app). The
   app's web view can't download a file, so the share menu's “Save image” writes the signed card
   image to the app's cache folder (`@capacitor/filesystem` 8.1.6) and hands it to iOS's share sheet
   (`@capacitor/share` 8.0.3), whose “Save Image” puts it in Photos (`saveImageInApp` in
@@ -325,17 +325,17 @@ From the third test (build 2612082245, 9 Dec 2026):
   the back of the queue, out of the cards drawn, so it vanished at once, while Previous's card glided
   off to the side. In the app the turned-away card now glides off to the right (Previous's goes left),
   then fades (`CardField.tsx` keeps it drawn for `LEAVE_MS`, `PearlCard.tsx` moves it).
-- **A plainer Words to learn window.** Lativ found the first one bad, with its "One everyday word…"
+- **A plainer Words to learn window.** the owner found the first one bad, with its "One everyday word…"
   line. No intro line and no boxes inside the box now: for each sentence the word comes first, large,
   with its meaning, then the sentence with the word underlined, then its English. Hans Wehr is named
   once, at the end (`WordsDialog.tsx`, the `.learn-*` styles). The tour and the "?" help no longer say "everyday" either.
-- **Pressing a speaker again plays smoothly.** On Lativ's iPhone the voice sometimes lagged on a
+- **Pressing a speaker again plays smoothly.** On the owner's iPhone the voice sometimes lagged on a
   repeat press: the app rewound the clip it had just played, and Safari's engine can hitch when a sound
   is rewound and played again. In the app a clip is never rewound: once it ends or is stopped, a fresh
   copy starts loading from the browser's cache, and the next press plays that copy from the start. The
   speed is set only when it changes (`src/lib/voice.ts`; the website still rewinds).
 
-From the fourth test (build 2612090825, 9 Dec 2026), Lativ's screenshots of Sign in, What is Durar?
+From the fourth test (build 2612090825, 9 Dec 2026), the owner's screenshots of Sign in, What is Durar?
 and Pearl of the Day by email: "fix these misalignments":
 
 - **The keyboard no longer covers a window.** The app had nothing that made room for the keyboard,
@@ -349,14 +349,14 @@ and Pearl of the Day by email: "fix these misalignments":
   window is a rounded box 12 points in from the edges and the notch, centred like Words to learn, and
   never taller than the room it has, so with the keyboard open it scrolls inside (`styles.css`,
   `:root[data-app] .modal`). The website keeps its sheet.
-- **The transliteration reads clearly.** On the هَبُوب card Lativ asked for "habūb" to be bigger, and
+- **The transliteration reads clearly.** On the هَبُوب card the owner asked for "habūb" to be bigger, and
   why it was blurred. It was a fine italic at about 16 points in a see-through colour, painted onto the
   3D card as a picture that the phone resizes a little, which softens thin strokes. In the app it is a
   third larger (56 instead of 42 per 900 of the card's width), brighter, and outlined with a hairline
   in its own colour so its strokes keep their weight (`cardTexture.ts`; only the 500 weight of the font
   is loaded, and a faked bold smudges). The website keeps the old size.
 
-From build 2612091058 (9 Dec 2026), Lativ's screenshot of Sign in above the keyboard:
+From build 2612091058 (9 Dec 2026), the owner's screenshot of Sign in above the keyboard:
 
 - **The window's pearly edge stays on the box.** Sign in was a little too tall for the room above the
   keyboard, so it scrolled, and its edge (a layer laid over the box, `.modal::before`) scrolled with
@@ -367,7 +367,7 @@ From build 2612091058 (9 Dec 2026), Lativ's screenshot of Sign in above the keyb
   a window drops its small pearl and some top padding, and its title keeps clear of the ✕. Sign in
   then fits above an iPhone 17 Pro's keyboard without scrolling; on smaller phones it scrolls cleanly.
 
-From build 2612091350 (9 Dec 2026), Lativ, with a screenshot of the دَوَّامَة card: "I want the text on
+From build 2612091350 (9 Dec 2026), the owner, with a screenshot of the دَوَّامَة card: "I want the text on
 the card to not have any blur at all." (Signing in worked: the screenshot shows the account's initial.)
 
 - **The 3D scene keeps the phone's full sharpness.** The scene's `<Canvas dpr={1}>` puts 1× back each
@@ -382,13 +382,13 @@ the card to not have any blur at all." (Signing in worked: the screenshot shows 
   after a 2% change, so a zoomed card's text is never stretched.
 - **No glow round the Arabic word** in the app: that soft halo was itself a blur.
 - While a card moves (a swipe) its text is the 3D picture for that moment, as before. From build
-  2612092120 (Lativ: the text went "from blurry to clear when its touched and while it's
+  2612092120 (the owner: the text went "from blurry to clear when its touched and while it's
   withdrawling from behind"), in the app: the sharp copy stays while a finger moves the card (it
   follows the card's place, tilt and curve every frame), and is only swapped out when the card
   leaves; a card coming forward reaches focus about three times sooner, and its depth blur falls
   away early (`APP_SHARP` in src/scene/cardMaterial.ts: the blur grows with the square of the
   distance from focus), while cards far behind stay soft.
-- **From build 2612100649: no sharp copy in the app at all.** Lativ: "I still feel that the card is
+- **From build 2612100649: no sharp copy in the app at all.** the owner: "I still feel that the card is
   changing sharpness! When its down its sharper and once it settles, it becomes blurry. I want to
   remove that effect." The switch itself was the effect: the 3D text (at the screen's full 3×) and the
   2D copy fading in over it never looked quite the same. Now the card's own text is the only one, so
@@ -396,7 +396,7 @@ the card to not have any blur at all." (Signing in worked: the screenshot shows 
   drawn again when what's lit changes, and its words' boxes for taps are worked out once it is in
   front (`PearlCard.tsx`; mirrored on `.save-anchor` for the tests). The website keeps its sharp copy.
 
-From build 2612091743 (9 Dec 2026), Lativ: choosing a sea "didn't move the card for the first time
+From build 2612091743 (9 Dec 2026), the owner: choosing a sea "didn't move the card for the first time
 until i clicked on another sea".
 
 - **Choosing a sea always brings a new card up.** Today's pearl leads the whole sea and its own topics,
@@ -408,23 +408,23 @@ until i clicked on another sea".
 
 ## Fresh cards, the sea explained, an up-to-date walk-through (10 Dec 2026)
 
-- **A new order at every start.** Lativ: "Make also the cards shiffle on every start of the app. So
+- **A new order at every start.** the owner: "Make also the cards shiffle on every start of the app. So
   its always fresh words". The website shuffles once a day; the app shuffles at every start
   (`appSeed` in src/state/store.ts), and opens on today's Pearl of the Day only on its first start of
   the day (`openedToday`, remembered on the phone); later starts open on a fresh card.
-- **“What is Durar?” explains the sea**, under the app's icon. Lativ: "explain the reason behind
+- **“What is Durar?” explains the sea**, under the app's icon. The owner: "explain the reason behind
   calling it the sea as pearls are in the sea and design tries show that. Make it professional and
   add the icon". Pearls are found in the sea, so Durar is a sea; the water, the light and the cards'
   slow drift make a word feel found rather than drilled. English and Arabic; the website keeps its text.
-- **The walk-through says what the app does now** (Lativ: "Update this information"): the sentence's
+- **The walk-through says what the app does now** (the owner: "Update this information"): the sentence's
   words light their partners, the sentence speaker lights each word as it is read, Words to learn,
   sharing or saving the card as an image, a known word surfacing again, and EN | ع.
-- **Words to learn follows the menus' language** (Lativ: "the switch of the language should switch
+- **Words to learn follows the menus' language** (the owner: "the switch of the language should switch
   the 'words to learn'"): its button, title, source line and back button; the meanings stay English.
 
 ## Word links (9 Dec 2026)
 
-Lativ: "I want that when a user tap on a word in the english or the arabic sentence, it highlights the
+The owner: "I want that when a user tap on a word in the english or the arabic sentence, it highlights the
 counter part of the other language."
 
 - **A tap on a word of a card's sentence lights it and its counterpart** in the other language: a soft
@@ -446,7 +446,7 @@ counter part of the other language."
 
 ## The reading light (9 Dec 2026)
 
-Lativ: "when a user decides to read a sentence it highlights which word is being read". In the app,
+The owner: "when a user decides to read a sentence it highlights which word is being read". In the app,
 while a card's sentence plays (its speaker, or Shift+P), the word being read lights in gold with its
 English counterpart, as if tapped (Word links above); the light goes out when the sentence ends or is
 stopped. The website plays sentences as before.
@@ -456,7 +456,7 @@ stopped. The website plays sentences as before.
   img.durar.space as `<hash>.words.json`: `{"n": words, "t": [ms each word starts]}`
   (`wordTimes` in shared/audio.ts matches the marks to the words, split at spaces like the card).
   Polly bills them like audio, per character: about $0.54 for the first 594 sentences, agreed by
-  Lativ (9 Dec 2026); a new or edited sentence costs a fraction of a cent. `--check` fails if any
+  The owner (9 Dec 2026); a new or edited sentence costs a fraction of a cent. `--check` fails if any
   sentence lacks them.
 - **The app follows the audio's own clock** (`readAlong` in src/lib/voice.ts), so the slow voice
   lights the words slowly too, and sends a `durar:reading` event at each new word;
@@ -477,7 +477,7 @@ stopped. The website plays sentences as before.
 
 ## Saying the words to learn (9 Dec 2026)
 
-Lativ: Words to learn "needs to have a way to pronounce" each word; both a speaker and English letters.
+The owner: Words to learn "needs to have a way to pronounce" each word; both a speaker and English letters.
 In the app, each word to learn has a speaker beside it (the same voice, read like a headword) and,
 under it, how to say it in English letters, in the headwords' style ("qaṣīdah", "al ʿarabiyyah").
 
@@ -486,13 +486,13 @@ under it, how to say it in English letters, in the headwords' style ("qaṣīdah
   `translit` (tests/unit/translit.test.ts), and every word to learn was read through by eye.
 - **The audio** is made by `npm run voice -- --upload` like a headword's (`learnJobs` in
   scripts/voice.mjs); a word to learn read the same as a headword shares its file. The first run made
-  331 new files, about $0.03 (agreed by Lativ, 9 Dec 2026).
+  331 new files, about $0.03 (agreed by the owner, 9 Dec 2026).
 - The app gets both with the list: vite.config.ts (`learnWords`) serves `learn.json?app`, each word
   with `tr` and `audio`. A new word to learn needs nothing more: CI makes its audio.
 
 ## The save pearl in the card's corner (10 Dec 2026)
 
-Lativ, of the row under the card: "Optimize this bar. Move the saving peral inside the card on the top
+The owner, of the row under the card: "Optimize this bar. Move the saving peral inside the card on the top
 right." In the app the save pearl sits inside the focused card's top-right corner: a second anchor,
 `.corner-anchor` (App.tsx), that src/scene/SaveAnchor.tsx pins to that point every frame and fades with
 the card while it moves, like the row. The row keeps both speakers (the sentence's always shown, as it
@@ -501,20 +501,20 @@ no wider than the card. The website keeps the pearl in its row.
 
 ## One sentence per card (9 Dec 2026)
 
-Lativ: "some cards have 2 sentences. i want to only keep one ... the one which already has a sound".
+The owner: "some cards have 2 sentences. i want to only keep one ... the one which already has a sound".
 In the app a card shows only its first sentence, the one its speaker reads (`drawCard` in
 src/lib/cardTexture.ts tries one sentence before shrinking), and it grows into the room the others
 left. The website still shows up to three. Words to learn still lists a word from every sentence.
 
 ## The card sits on its controls (10 Dec 2026)
 
-Lativ, of the band between the card's buttons and Previous / I know it / Next on an iPhone 17 Pro:
+The owner, of the band between the card's buttons and Previous / I know it / Next on an iPhone 17 Pro:
 "I dont like this space at all. Remove it". On a tall phone the card is as wide as it can be and
 can't grow taller, so it used to sit in the middle of its zone with spare room above and below. In
 the app it sits at the foot of the zone (`focus()` in src/scene/layout.ts), its button row just
 above the controls; the spare room is above the card, where the pearls behind drift.
 
-**Changed on 11 Dec 2026** (build 2612111540; Lativ: "i want it to be in the middle of the screen
+**Changed on 11 Dec 2026** (build 2612111540; the owner: "i want it to be in the middle of the screen
 exactly"): the card's middle is the screen's middle whenever the card fits between the top controls
 and its button row. The note after "I know it" (“Marked known · returns in 3 days”, Undo) covered
 the row once it sat low; in the app it now sits just under the row (`--row-bottom`, set by

@@ -6,8 +6,8 @@ This is the next checklist from the brainstorming chat. It starts from `durar-st
 
 How work happens in this project:
 
-- **You build in pull requests. Lativ merges, and a merge goes live.**
-- You can't reach the Supabase database or Vercel's production settings. For those, prepare small SQL files and click-by-click steps, and Lativ runs them.
+- **You build in pull requests. The owner merges, and a merge goes live.**
+- You can't reach the Supabase database or Vercel's production settings. For those, prepare small SQL files and click-by-click steps, and the owner runs them.
 
 Work top to bottom and stay in scope. At the end, write `docs/PHASE-0.6.md` in the usual report format, then stop and wait. Check in before anything that changes direction, adds a paid service, or adds a recurring cost.
 
@@ -26,7 +26,7 @@ Thread 1 defines the schema the others use, so it lands first.
 - Live on durar.space: 140 words, mastery (five boxes), the Library, share, the text-only view, pinch-to-zoom, and the "?" and "What is Durar?" boxes.
 - Arabic font: **Noto Naskh Arabic** everywhere.
 - Email is fully live from `pearl@durar.space` (SES production access, 07:00 Amsterdam, health check at 08:15). Sign-up, reset and Google sign-in all work.
-- Open: PR #17 (first-visit help, which **also fixes main's red CI**); PR #16 (background music, waiting for Lativ's track); a friend's subscription that isn't in the list; Google's brand check; `SES_RATE_PER_SECOND=1` (about 250 subscribers max); Vercel's plain 404.
+- Open: PR #17 (first-visit help, which **also fixes main's red CI**); PR #16 (background music, waiting for the owner's track); a friend's subscription that isn't in the list; Google's brand check; `SES_RATE_PER_SECOND=1` (about 250 subscribers max); Vercel's plain 404.
 
 ---
 
@@ -36,9 +36,9 @@ Thread 1 defines the schema the others use, so it lands first.
 1. **Durar stays Arabic-first.** Topics are **themed collections of Arabic words**, not general-knowledge subjects. A general-knowledge sister site is a separate, later idea.
 2. **A word can belong to several topics**, but always has **one** page, `/word/<slug>`.
 3. **Content stays as static files in the repo**, which keeps the site fast, cheap and good for SEO. Topics live in a registry file, and words list their topic ids.
-4. **The editing surface is a Google Sheet.** An import script validates it and opens a PR, and the Vercel preview shows the new cards before Lativ merges. No admin app.
+4. **The editing surface is a Google Sheet.** An import script validates it and opens a PR, and the Vercel preview shows the new cards before the owner merges. No admin app.
 5. **Illustrations, not photos, in one style:** fine ink or engraving line art, tinted to the water palette. Use them only where a picture adds something (flowers, stars and constellations). The first choice is public-domain historical plates, restyled, and every image is credited.
-6. **Images move out of the repo** to **S3 + CloudFront** in Lativ's AWS account (the same account as SES), served from `img.durar.space`. **Check in with a cost estimate before creating anything.**
+6. **Images move out of the repo** to **S3 + CloudFront** in the owner's AWS account (the same account as SES), served from `img.durar.space`. **Check in with a cost estimate before creating anything.**
 7. **Pearl of the Day stays global.** Mastery stays per word.
 8. **Original writing only.** Dictionaries and lexicons are references, never copied (some licences, e.g. CC BY-SA, would force share-alike licensing and attribution). Every etymology and star-name claim gets a recorded source.
 
@@ -49,7 +49,7 @@ Thread 1 defines the schema the others use, so it lands first.
 
 ---
 
-## Launch topics (Lativ may rename them)
+## Launch topics (the owner may rename them)
 
 Each topic has an English and an Arabic name, and **at least 20 words**, for about 300 in total.
 
@@ -64,7 +64,7 @@ Each topic has an English and an Arabic name, and **at least 20 words**, for abo
 | **Feeling & virtue** | From existing words |
 | **Poetry & language** | Existing words, plus the attributed classical lines |
 
-Propose how the existing `tags` map onto these, for Lativ to confirm.
+Propose how the existing `tags` map onto these, for the owner to confirm.
 
 ---
 
@@ -73,13 +73,13 @@ Propose how the existing `tags` map onto these, for Lativ to confirm.
 ### A. Carry-over & polish (thread 0, first)
 - [ ] **Main green again:** get PR #17's CI fix merged (or split it out) before anything else lands
 - [ ] **First-visit help:** apply decision 10 to PR #17 before it's merged
-- [ ] **The friend's subscription:** *already in progress in the Email thread. Don't start a duplicate; fold its findings into this phase's report.* Report the cause and fix it if it's a bug. Then add an end-to-end check of subscribe → confirm with **non-Gmail inboxes** (Outlook/Hotmail and iCloud), including whether mail lands in the inbox or spam. Give Lativ a short test script to run with real addresses
+- [ ] **The friend's subscription:** *already in progress in the Email thread. Don't start a duplicate; fold its findings into this phase's report.* Report the cause and fix it if it's a bug. Then add an end-to-end check of subscribe → confirm with **non-Gmail inboxes** (Outlook/Hotmail and iCloud), including whether mail lands in the inbox or spam. Give the owner a short test script to run with real addresses
 - [ ] **Custom MAIL FROM** (`mail.durar.space`): give owner steps (an MX and an SPF record at Namecheap, and the SES setting). This aligns SPF too, which helps with Outlook. Don't touch the root SPF record
-- [ ] **Sending capacity:** give Lativ steps to raise `SES_RATE_PER_SECOND` to a safe value under SES's account maximum send rate. Update `OPERATIONS.md` with the subscriber capacity this gives, and with when to raise it again
-- [ ] **Alerts:** suggest `ALERT_EMAIL=hello@durar.space` (optional; it forwards to Lativ anyway)
+- [ ] **Sending capacity:** give the owner steps to raise `SES_RATE_PER_SECOND` to a safe value under SES's account maximum send rate. Update `OPERATIONS.md` with the subscriber capacity this gives, and with when to raise it again
+- [ ] **Alerts:** suggest `ALERT_EMAIL=hello@durar.space` (optional; it forwards to the owner anyway)
 - [ ] **Branded 404:** a static Durar-style page (water, a lost pearl, search, and a link back to the sea) served with a real **404** status on Vercel, `noindex`, and correct RTL. Axe clean
 - [ ] **Music (PR #16):** apply decision 9. Credit the track on the Credits page (section F). Respect the system mute and don't play in background tabs. Keep the file small and lazy-loaded
-- [ ] **Google brand:** if Google has answered by then, record the result. If it was refused, give a short plan for decision 11 (don't build it unless Lativ says so)
+- [ ] **Google brand:** if Google has answered by then, record the result. If it was refused, give a short plan for decision 11 (don't build it unless the owner says so)
 
 ### B. Data model
 - [ ] `src/data/topics.json`: `id`, `name.en`, `name.ar`, a short `description` in both languages, `order`, an optional `cover`
@@ -138,7 +138,7 @@ Propose how the existing `tags` map onto these, for Lativ to confirm.
 
 ### H. First batches
 - [ ] Draft about 160 new words to reach about 20 per topic, especially Sky & stars, Flowers & scent and Words the world borrowed. Write them fresh, with sources recorded
-- [ ] Deliver them in batches of about 25 (one PR each), so Lativ can review in small pieces
+- [ ] Deliver them in batches of about 25 (one PR each), so the owner can review in small pieces
 - [ ] Illustrations for the flower and star words that benefit, with credits
 
 ### I. Tests
@@ -159,11 +159,11 @@ Propose how the existing `tags` map onto these, for Lativ to confirm.
 - **Privacy:** no tracking. The image host is documented.
 - **Licensing:** every image and track is credited and every etymology sourced. No copied dictionary text.
 
-**Definition of done:** all PRs merged by Lativ and verified on durar.space, images served from `img.durar.space`, the first batches reviewed and merged, `docs/PHASE-0.6.md` and `docs/CONTENT.md` written. Then stop and wait.
+**Definition of done:** all PRs merged by the owner and verified on durar.space, images served from `img.durar.space`, the first batches reviewed and merged, `docs/PHASE-0.6.md` and `docs/CONTENT.md` written. Then stop and wait.
 
 ---
 
-## Lativ's actions this phase (one ordered list in the report)
+## The owner's actions this phase (one ordered list in the report)
 
 1. Merge PR #17 once CI is green.
 2. Send your music track for PR #16.

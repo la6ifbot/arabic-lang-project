@@ -93,7 +93,7 @@ export default function Anatomy() {
   }, [word]);
 
   // Open over the headword: the row of letters lines up with the word on the card. In the iPhone app it
-  // opens in the middle of the screen instead, always the same size (anatomy.css; Lativ, 11 Dec 2026).
+  // opens in the middle of the screen instead, always the same size (anatomy.css; the owner, 11 Dec 2026).
   useLayoutEffect(() => {
     if (APP) return;
     const p = panel.current;
@@ -317,7 +317,7 @@ export default function Anatomy() {
         </p>
         <p className="anat-joins">{sylls ? `${a.syllables.length} syllable${a.syllables.length === 1 ? '' : 's'}` : joinSentence(a)}</p>
         {/* In the app the hint sits with the letters it is about, not above the calligraphy below, where it read as
-            if that word's letters were to be tapped (Lativ, 12 Dec 2026: "This line mixes and confuses the user"). */}
+            if that word's letters were to be tapped (the owner, 12 Dec 2026: "This line mixes and confuses the user"). */}
         {APP && !sylls && !sel && (
           <p className="anat-hint anat-hint-top" data-testid="anatomy-hint">
             {letterHint(coarse)}

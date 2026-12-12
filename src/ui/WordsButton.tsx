@@ -14,7 +14,7 @@ export function WordsButton({ slug }: { slug: string }) {
   const app = isNativeApp();
   const glosses = useGlosses(slug);
   const learn = useLearnWords(slug, app);
-  // The app's label follows the menus' language (src/lib/uiLang.ts; Lativ, 10 Dec 2026).
+  // The app's label follows the menus' language (src/lib/uiLang.ts; the owner, 10 Dec 2026).
   const t = useT();
   if (!word || !(app ? learn : glosses).length) return null;
   return (

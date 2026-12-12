@@ -1,4 +1,4 @@
-// The iPhone widget's files (ios/App/DurarWidget; Lativ, 10 Dec 2026: "a word everyday in a minimalistic
+// The iPhone widget's files (ios/App/DurarWidget; the owner, 10 Dec 2026: "a word everyday in a minimalistic
 // way and very mindfull"), made by `npm run build:ios` before every iOS build, never committed:
 //   • widget-words.json: the Pearl of the Day for the next DAYS days from today (Amsterdam), worked out
 //     by the same schedule as the site and the email (shared/pearlOfTheDay.ts), so the widget always

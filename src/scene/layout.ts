@@ -92,7 +92,7 @@ export class Layout {
     const x = ((z.left + z.width - z.right) / 2 - z.width / 2) * wpp;
     let cy = (z.top + z.bottom) / 2;
     // In the iPhone app the card sits in the middle of the screen, exactly, whenever it fits between the
-    // top controls and its button row (Lativ, 11 Dec 2026: "i want it to be in the middle of the screen
+    // top controls and its button row (the owner, 11 Dec 2026: "i want it to be in the middle of the screen
     // exactly"; before that, from 10 Dec, it sat at the zone's foot).
     if (APP) {
       const half = (CARD_H * s) / wpp / 2;

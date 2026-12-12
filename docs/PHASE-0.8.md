@@ -7,10 +7,10 @@ is made once in CI and played from our own image host, and it never starts on it
 a word now **teach themselves**: a hint, a short peek and glint, and a speaker for the whole word.
 
 The phase ran from 31 October to 15 November in four threads: Thread 0 (checklist, Dependabot and this
-report), voice (B), fullscreen and installable app (C), and anatomy polish and carry-over (A, D). Lativ
+report), voice (B), fullscreen and installable app (C), and anatomy polish and carry-over (A, D). The owner
 did the Polly key and the audition on 13 Nov, picked Zayd, approved the vowelled sentences on 14 Nov,
 and checked the phone layout, fullscreen and the home-screen app on real devices. **The phase is done.
-Nothing waits on Lativ.**
+Nothing waits on the owner.**
 
 The checklist is [`PHASE-0.8-CHECKLIST.md`](PHASE-0.8-CHECKLIST.md) (#77).
 
@@ -25,12 +25,12 @@ Legend: **[x]** done and verified · **[~]** partly done, or deferred by choice 
 
 ## B. Voice (PRs #78 and #83)
 
-- [x] **Owner steps.** Lativ made the IAM user `durar-voice`. Its inline policy `DurarPollySpeakOnly`
-  allows only `polly:SynthesizeSpeech`. Lativ also added the GitHub secrets `POLLY_AWS_ACCESS_KEY_ID`
+- [x] **Owner steps.** the owner made the IAM user `durar-voice`. Its inline policy `DurarPollySpeakOnly`
+  allows only `polly:SynthesizeSpeech`. The owner also added the GitHub secrets `POLLY_AWS_ACCESS_KEY_ID`
   and `POLLY_AWS_SECRET_ACCESS_KEY`.
 - [x] **Audition.** The `Voice audition` workflow made 10 words and 3 sentences in each Polly Arabic
   voice (Zayd and Hala, which are neural, and Zeina, which is standard) for a listening page at
-  `img.durar.space/audio/audition/v1/`. Lativ liked both Hala and Zayd. To keep costs down Lativ chose
+  `img.durar.space/audio/audition/v1/`. The owner liked both Hala and Zayd. To keep costs down the owner chose
   one, **Zayd** (13 Nov). There is no voice switch for visitors.
 - [x] **Generation in CI.** `scripts/voice.mjs` runs in the CI images job. It reads the vowelled text
   and uploads one MP3 per headword and per sentence to `img.durar.space/audio/zayd/<hash>.mp3`. The
@@ -41,7 +41,7 @@ Legend: **[x]** done and verified · **[~]** partly done, or deferred by choice 
 - [x] **Vowelled sentences (#83).** Read without vowel marks, many sentences came out wrong or rushed.
   All 593 now have a voice-only `say.ar` with full tashkeel. The site still shows them as written, and
   a unit test checks that only marks were added, never letters. They are read at 90% speed.
-  Headwords keep the normal speed. Lativ approved the samples on 14 Nov. Note: the vowelling was
+  Headwords keep the normal speed. The owner approved the samples on 14 Nov. Note: the vowelling was
   done from grammar and from knowledge of the standard texts, not looked up in dictionaries online.
   The PR lists the choices that could be argued, such as which names drop tanwīn and the famous
   lines of poetry.
@@ -57,7 +57,7 @@ Legend: **[x]** done and verified · **[~]** partly done, or deferred by choice 
   own image host, so no new third party runs on the page.
 - [x] **Email.** No audio, as decided.
 - [x] **Spot-check list.** `npm run voice -- --spot-check` lists 63 words (shadda, hamza, al-, tanwīn,
-  madda, multi-word names): `phase-0.8/durar-voice-spot-check.md` in the project files. Lativ listened
+  madda, multi-word names): `phase-0.8/durar-voice-spot-check.md` in the project files. The owner listened
   and said the words "are good and pronounced nicely". None needed a `say` fix.
 - **Cost:** about **$0.94, once**: the audition about $0.02, the first full run about $0.38 (about
   23,800 neural characters, 1,090 files), and the sentence re-record about $0.54 (593 files). New or
@@ -75,7 +75,7 @@ Legend: **[x]** done and verified · **[~]** partly done, or deferred by choice 
 - [x] **iPhone hint:** "Tip: add Durar to your Home Screen for full screen." It shows once, on the second
   visit so it never covers the first "How it works", and it can be closed. It never shows in the
   installed app.
-- [x] **Checked on devices by Lativ (14–15 Nov):** fullscreen on a computer and on Android, and the
+- [x] **Checked on devices by the owner (14–15 Nov):** fullscreen on a computer and on Android, and the
   iPhone home-screen app opening without Safari's bars.
 
 ## D. Anatomy polish (PRs #80, #82, #85 and #86)
@@ -97,7 +97,7 @@ Legend: **[x]** done and verified · **[~]** partly done, or deferred by choice 
 
 ## Phone layout (PR #84, added during the phase)
 
-After the device checks, Lativ found that the main screen was broken on phones (iPhone and Galaxy S25
+After the device checks, the owner found that the main screen was broken on phones (iPhone and Galaxy S25
 Ultra). #84 fixed it:
 
 - The card is centred in the space the controls leave free on every screen, and re-measured on rotation,
@@ -108,7 +108,7 @@ Ultra). #84 fixed it:
   in the "?" menu.
 - Text is sharp on 3× screens: the focused card's text is drawn again at the screen's real density.
 
-Lativ checked it on the iPhone and the Samsung, along with the iPad fullscreen fix from #85.
+The owner checked it on the iPhone and the Samsung, along with the iPad fullscreen fix from #85.
 
 ## E. Tests
 

@@ -51,7 +51,7 @@ export function setSlow(slow: boolean) {
 export const audioUrl = (key: string) => `${IMAGE_ORIGIN}/${key}`;
 
 /**
- * In the iPhone app a clip that has played is never rewound. On Lativ's iPhone (9 Dec 2026) pressing a
+ * In the iPhone app a clip that has played is never rewound. On the owner's iPhone (9 Dec 2026) pressing a
  * speaker again sometimes made the voice lag: Safari's engine can hitch when a sound is rewound and
  * played again. So once a clip ends or is stopped, a fresh copy of it starts loading from the
  * browser's cache (the files are cached for a year), and the next press plays that copy from the
@@ -98,7 +98,7 @@ export interface Sentence {
 }
 
 /**
- * The reading light (Lativ, 9 Dec 2026), in the iPhone app only: while a card's sentence plays, a
+ * The reading light (the owner, 9 Dec 2026), in the iPhone app only: while a card's sentence plays, a
  * `durar:reading` event names the word being read, `word` counted from 0 in the spoken text of `n`
  * words (-1: none, the sentence has ended). src/scene/CrispText.tsx lights it on the card. The
  * timings are Polly's, made with the audio (shared/audio.ts `wordTimes`).
@@ -210,7 +210,7 @@ export function stop() {
 /**
  * Plays `key`; `what` names it for the live region ("the word دُرَّة"). Pressing the button that is
  * playing stops it. `sentence`: which card sentence it is, for the app's reading light. `slowly`: the
- * iPhone app's held speaker (Lativ, 11 Dec 2026), which plays it at SLOW_RATE once, from the start,
+ * iPhone app's held speaker (the owner, 11 Dec 2026), which plays it at SLOW_RATE once, from the start,
  * even if it was playing; the app has no Slow voice setting, so its other plays are at normal speed.
  */
 export function play(key: string, what: string, sentence?: Sentence, slowly = false) {

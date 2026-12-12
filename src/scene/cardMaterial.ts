@@ -90,7 +90,7 @@ const fragmentShader = /* glsl */ `
     // Depth of field: sample blurrier mip levels the further a card is from focus. The focused
     // card leans the other way (a sharper mip), so its text reads crisply on every screen.
 #ifdef APP_SHARP
-    // In the iPhone app a card coming to the front sheds its blur early (Lativ, 9 Dec 2026: it went
+    // In the iPhone app a card coming to the front sheds its blur early (the owner, 9 Dec 2026: it went
     // "from blurry to clear"); cards far behind keep it.
     float dof = unf * unf * 3.0;
 #else

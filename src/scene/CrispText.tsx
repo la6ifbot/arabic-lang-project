@@ -45,7 +45,7 @@ function draw(el: HTMLCanvasElement, slug: string, onScreenH: number, density: n
  * perspective transform, and faded in once the card has settled while the 3D card's own copy of its
  * text fades out (its `uInk`). Off where the scene already renders at the screen's density.
  *
- * Never in the iPhone app (Lativ, 10 Dec 2026: the text "is changing sharpness ... I want to remove
+ * Never in the iPhone app (the owner, 10 Dec 2026: the text "is changing sharpness ... I want to remove
  * that effect"): there the scene renders at the screen's full density, and the card's own text is the
  * only one, so it never switches; its lit sentence words are drawn on the card itself (PearlCard.tsx).
  * In the app this only loads the word links and passes the reading light on.

@@ -1,4 +1,4 @@
-// Links into the iPhone app: durar://word/<slug> opens that word (Lativ, 11 Dec 2026: tapping the widget
+// Links into the iPhone app: durar://word/<slug> opens that word (the owner, 11 Dec 2026: tapping the widget
 // opened the app on another card, "should it match it?"). The widget (ios/App/DurarWidget) taps through
 // with one; the app scheme is registered in ios/App/App/Info.plist. Whether the app was closed (the link
 // that launched it) or open (a link while it runs), the word rises into focus like a shared link's.

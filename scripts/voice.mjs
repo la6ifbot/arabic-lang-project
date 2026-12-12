@@ -35,7 +35,7 @@ export function speechJobs(words) {
 }
 
 /**
- * Every word to learn's audio (the iPhone app's Words to learn, src/data/learn.json; Lativ, 9 Dec 2026:
+ * Every word to learn's audio (the iPhone app's Words to learn, src/data/learn.json; the owner, 9 Dec 2026:
  * a way to say each word), read like a headword: [{ key, ssml, chars, text, slug, what }]. A word
  * read the same as another file shares it.
  */
@@ -51,7 +51,7 @@ export function learnJobs(learn) {
 
 /**
  * Every sentence's word timings (shared/audio.ts `wordTimes`): [{ key, ssml, text, chars, slug, what }],
- * keyed beside the sentence's audio. Polly bills them like audio, per character (Lativ agreed, 9 Dec 2026).
+ * keyed beside the sentence's audio. Polly bills them like audio, per character (the owner agreed, 9 Dec 2026).
  */
 export function timesJobs(words) {
   return speechJobs(words)

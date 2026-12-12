@@ -133,7 +133,7 @@ test('with no share sheet at all, Share opens the menu', async ({ page }) => {
 });
 
 test('in the iPhone app the menu saves the image (iOS’s share sheet, not a download)', async ({ page }) => {
-  // Lativ, 10 Dec 2026: saving the card worked on the website but not in the app, whose web view can't
+  // The owner, 10 Dec 2026: saving the card worked on the website but not in the app, whose web view can't
   // download; there the image goes to iOS's share sheet (“Save Image”), which only the phone can show.
   await mockShareSheet(page, { noShare: true });
   await page.addInitScript(() => Object.assign(window, { Capacitor: { isNativePlatform: () => true } }));
