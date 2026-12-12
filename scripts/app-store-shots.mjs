@@ -42,7 +42,6 @@ function drawPhoneChrome() {
 }
 
 const settled = (page) => page.locator('.save-anchor[data-visible="true"]').waitFor({ state: 'attached', timeout: 30_000 });
-const headword = async (page) => (await page.locator('.save-anchor').getAttribute('data-head')).split(',').map(Number);
 
 /** The screens, in the order the store shows them. Each leaves the page ready to photograph. */
 const SCREENS = [
@@ -66,13 +65,22 @@ const SCREENS = [
   ['letters', async (page) => {
     await page.goto(`${BASE}/word/hikmah`);
     await settled(page);
-    const [x, y] = await headword(page);
-    await page.mouse.click(x, y);
+    await page.locator('.save-anchor').getByTestId('anatomy-button').click();
     await page.locator('.anat-panel').waitFor();
     await page.waitForTimeout(3500);
     // One letter chosen, so its four shapes show.
     await page.locator('.anat-row button').nth(1).click();
     await page.waitForTimeout(800);
+  }],
+  ['calligraphy', async (page) => {
+    await page.goto(`${BASE}/word/hikmah`);
+    await settled(page);
+    await page.locator('.save-anchor').getByTestId('anatomy-button').click();
+    await page.getByTestId('word-extras').waitFor();
+    await page.waitForTimeout(3000);
+    // Ruqʿa, the style of the دُرَر logo.
+    await page.locator('.wx-dots button').nth(2).click();
+    await page.waitForTimeout(1200);
   }],
   ['words-to-learn', async (page) => {
     await page.goto(`${BASE}/word/ghaws`);
