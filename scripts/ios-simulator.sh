@@ -66,14 +66,17 @@ print(max(paths, key=lambda p: [int(n) for n in re.findall(r"\d+", p.rsplit("/",
 import json, os, re, sys
 devices = json.load(sys.stdin)["devices"]
 runtimes = sorted((r for r in devices if ".iOS-" in r), key=lambda r: [int(n) for n in re.findall(r"\d+", r)], reverse=True)
+want = os.environ["DEVICE_NAME"]
+# The exact model; or, for a bare "iPad" (the App Store reviewer may use one), the newest runtime
+# first iPad, whatever this Xcode calls its models.
 for r in runtimes:
     for d in devices[r]:
-        if d["name"] == os.environ["DEVICE_NAME"]:
-            print(d["udid"], r.rsplit(".", 1)[1])
+        if d["name"] == want or (want == "iPad" and d["name"].startswith("iPad")):
+            print(d["udid"], r.rsplit(".", 1)[1], d["name"].replace(" ", "_"))
             sys.exit()
-sys.exit("no " + os.environ["DEVICE_NAME"] + " simulator on this machine")' > "$WORK/device"
+sys.exit("no " + want + " simulator on this machine")' > "$WORK/device"
   cut -d' ' -f1 "$WORK/device" > "$WORK/udid"
-  echo "Simulator: $DEVICE_NAME, $(cut -d' ' -f2 "$WORK/device")" >> "$OUT/versions.txt"
+  echo "Simulator: $(cut -d' ' -f3 "$WORK/device" | tr '_' ' '), $(cut -d' ' -f2 "$WORK/device")" >> "$OUT/versions.txt"
   cat "$OUT/versions.txt"
   say "simulator boot started"
   limit 300 xcrun simctl boot "$(udid)" > "$OUT/boot.log" 2>&1 || say "simctl boot: $(tail -1 "$OUT/boot.log")"
