@@ -89,6 +89,10 @@ function Calligraphy({ ar }: { ar: string }) {
   const style = STYLES[at];
   return (
     <div className="wx-cal" data-testid="word-calligraphy">
+      {/* Its own part of the window, so it doesn't read as the letters to tap above it. */}
+      <p className="wx-head">
+        {t('In calligraphy', 'بالخط العربي')}
+      </p>
       <div
         className="wx-cal-stage"
         onPointerDown={(e) => (start.current = e.clientX)}

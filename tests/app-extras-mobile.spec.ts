@@ -80,3 +80,15 @@ test('the website’s letters window has none of it', async ({ page }) => {
   await expect(page.getByTestId('anatomy-letters')).toBeVisible({ timeout: 15000 });
   await expect(page.getByTestId('word-extras')).toHaveCount(0);
 });
+
+test('the hint to tap a letter sits with the letters, not over the calligraphy', async ({ page }) => {
+  // Lativ, 12 Dec 2026: the hint above the calligraphy "mixes and confuses the user".
+  await asApp(page);
+  await openLetters(page, 'usturah');
+  const hint = (await page.getByTestId('anatomy-hint').boundingBox())!;
+  const steps = (await page.locator('.anat-steps').boundingBox())!;
+  const head = (await page.locator('.wx-head').boundingBox())!;
+  expect(hint.y + hint.height).toBeLessThanOrEqual(steps.y);
+  expect(head.y).toBeGreaterThan(steps.y + steps.height);
+  await expect(page.locator('.wx-head')).toHaveText('In calligraphy');
+});

@@ -316,6 +316,13 @@ export default function Anatomy() {
           {sylls ? a.syllables.map((s) => s.tr).join(' · ') : countLabel(a.count)}
         </p>
         <p className="anat-joins">{sylls ? `${a.syllables.length} syllable${a.syllables.length === 1 ? '' : 's'}` : joinSentence(a)}</p>
+        {/* In the app the hint sits with the letters it is about, not above the calligraphy below, where it read as
+            if that word's letters were to be tapped (Lativ, 12 Dec 2026: "This line mixes and confuses the user"). */}
+        {APP && !sylls && !sel && (
+          <p className="anat-hint anat-hint-top" data-testid="anatomy-hint">
+            {letterHint(coarse)}
+          </p>
+        )}
 
         <div className="anat-steps">
           <button type="button" className="anat-step" aria-pressed={!sylls} onClick={() => setStage('letters')} data-testid="anatomy-letters-step">
@@ -370,7 +377,7 @@ export default function Anatomy() {
                 </button>
               )}
             </>
-          ) : (
+          ) : APP ? null : (
             <p className="anat-hint" data-testid="anatomy-hint">
               {letterHint(coarse)}
             </p>
