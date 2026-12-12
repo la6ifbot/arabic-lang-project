@@ -200,6 +200,8 @@ function BuildWord({ word, letters, onLeave }: { word: Word; letters: Letter[]; 
   useEffect(() => {
     if (!done) return;
     withVoice((m) => m.playWord(word.slug, word.ar, false));
+    // A good moment to ask for a rating, if it's time (src/lib/reviewPrompt.ts).
+    void import('../lib/reviewPrompt').then((m) => m.goodMoment('built'));
     const id = window.setTimeout(() => setOpened(true), prefersReducedMotion() ? 0 : 900);
     return () => window.clearTimeout(id);
   }, [done, word]);

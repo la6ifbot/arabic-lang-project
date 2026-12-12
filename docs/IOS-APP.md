@@ -94,6 +94,17 @@ quarters speed, from the start (src/ui/Voice.tsx `HOLD_MS`, src/lib/voice.ts `pl
 app has no Slow voice setting any more (the “?” menu says "Hold a speaker…" instead), so no one is left
 stuck on slow; the website keeps its Slow voice.
 
+## Asking for a rating (12 Dec 2026)
+
+Preparing the launch, the owner chose to add Apple's own rating prompt ("Enjoying Durar?"), the only one
+App Review allows (5.6.1). A plugin of the app's own, with no outside package: ios/App/App/ReviewPlugin.swift
+(`DurarReview.requestReview`, StoreKit's `AppStore.requestReview` from iOS 16, `SKStoreReviewController`
+before), registered by `DurarBridgeViewController` (SceneDelegate.swift). src/lib/reviewPrompt.ts decides
+when: right after a good moment (a word built in Build the word, or a word swiped up as known), from someone
+who has used the app on 4 different days or built 3 words, at least 2 days after the first start, and at most
+once per app version. iOS adds its own limits (three times a year per person) and **never shows it in
+TestFlight**, so it can only be seen once the app is on the App Store.
+
 ## The daily reminder (11 Dec 2026)
 
 The owner: "send a notification daily from the time that user choose ... about the word of the day". In the
