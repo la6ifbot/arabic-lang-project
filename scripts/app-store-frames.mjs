@@ -12,7 +12,7 @@ const HEADLINES = {
   card: ['One beautiful Arabic word at a time', 'كلمة عربية جميلة في كل مرة'],
   'word-links': ['Tap a word to light its meaning', 'اضغط على كلمة لتضيء معناها'],
   letters: ['See how every letter is written', 'انظر كيف يُكتب كل حرف'],
-  calligraphy: ['The word in five calligraphy styles', 'الكلمة بخمسة خطوط عربية'],
+  calligraphy: ['The word in beautiful calligraphy', 'الكلمة بخطوط عربية جميلة'],
   'words-to-learn': ['An everyday word from every sentence', 'كلمة يومية من كل جملة'],
   seas: ['Seas of topics, or the whole sea shuffled', 'بحور من المواضيع، أو البحر كله عشوائيًا'],
   'sea-introduction': ['A short, poetic story for each sea', 'حكاية قصيرة شاعرية لكل بحر'],
