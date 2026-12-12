@@ -105,6 +105,51 @@ describe('word timings (the app lights the word being read)', () => {
     expect(wordTimes(sp.ssml, sp.text, odd.slice(1))).toEqual({ n: 4, t: null });
     expect(wordTimes(sp.ssml, sp.text, [])).toEqual({ n: 4, t: null });
   });
+
+  test('still match when one word has exact sounds of its own (say.ipaWords)', () => {
+    const say = { ...durrah.examples[0].say, ipaWords: { 'دُرَّةُ': 'durratu' } };
+    const fixed = speech({ ...durrah.examples[0], say }, VOICE, SENTENCE_RATE);
+    // Polly counts bytes in the SSML, where the third word now sits inside its <phoneme>.
+    const inSsml: SpeechMark[] = [];
+    let at = fixed.ssml.indexOf('<lang');
+    for (const [i, m] of words.entries()) {
+      const value = m[0].replace(/[.،]$/, '');
+      const pos = fixed.ssml.indexOf(value, at);
+      at = pos + value.length;
+      const start = Buffer.byteLength(fixed.ssml.slice(0, pos));
+      inSsml.push({ time: [6, 480, 1010, 1500][i], type: 'word', start, end: start + Buffer.byteLength(value), value });
+    }
+    expect(wordTimes(fixed.ssml, fixed.text, inSsml)).toEqual({ n: 4, t: [6, 480, 1010, 1500] });
+  });
+});
+
+describe('one word of a sentence with its exact sounds (say.ipaWords; the owner, 12 Dec 2026)', () => {
+  const qalam = WORDS.find((w) => w.slug === 'qalam')!;
+  const matrah = WORDS.find((w) => w.slug === 'matrah')!;
+
+  test('only that word sits in a <phoneme>; the rest is read as written', () => {
+    const { ssml } = speechSsml(qalam.examples[0], SENTENCE_RATE);
+    expect(ssml).toBe(
+      `<speak><lang xml:lang="arb"><prosody rate="${SENTENCE_RATE}"><phoneme alphabet="ipa" ph="ʔalqalamu">الْقَلَمُ</phoneme> أَمْضَى مِنَ السَّيْفْ.</prosody></lang></speak>`,
+    );
+    expect(speechSsml(matrah.examples[0]).ssml).toContain('<phoneme alphabet="ipa" ph="ðˤaliːlan">ظَلِيلًا</phoneme>');
+  });
+
+  test('gives the sentence a new file, and no other', () => {
+    const { ipaWords, ...plain } = qalam.examples[0].say!;
+    expect(ipaWords).toBeDefined();
+    expect(speech({ ...qalam.examples[0], say: plain }).key).not.toBe(speech(qalam.examples[0]).key);
+    expect(speechSsml({ ar: 'دُرَّة', say: {} }).ssml).toBe(speechSsml({ ar: 'دُرَّة' }).ssml);
+  });
+
+  test('the data check wants a word of the spoken text and IPA', () => {
+    const say = { ar: 'الْقَلَمُ أَمْضَى', ipaWords: { 'الْقَلَمُ': 'ʔalqalamu' } };
+    expect(sayError(say, 'القلم أمضى')).toBeNull();
+    expect(sayError({ ...say, ipaWords: { 'القلم': 'ʔalqalamu' } }, 'القلم أمضى')).toMatch(/not a word of the text/);
+    expect(sayError({ ...say, ipaWords: { 'الْقَلَمُ': '<x>' } }, 'القلم أمضى')).toMatch(/IPA text/);
+    expect(sayError({ ...say, ipaWords: {} }, 'القلم أمضى')).toMatch(/ipaWords must be/);
+    expect(sayError({ ipa: 'x', ipaWords: { 'ب': 'b' } }, 'ب')).toMatch(/not both/);
+  });
 });
 
 describe('the spot-check list (decision 3)', () => {

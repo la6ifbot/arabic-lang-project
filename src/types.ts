@@ -79,10 +79,14 @@ export interface Topic {
  * A pronunciation fix for one headword or sentence's audio (shared/audio.ts, docs/CONTENT.md). At
  * most one of `ar` (a different spelling for the voice only, e.g. extra vowel marks) and `ipa` (the
  * exact sounds). `take` remakes the audio without changing the text: bump it when a file came out badly.
+ * `ipaWords` gives single words of a sentence their exact sounds, the rest read as written: each key is
+ * a word of the spoken text exactly as it stands there (say.ar, else ar, split at spaces), each value
+ * its IPA (the owner, 12 Dec 2026: Zayd said the Gulf "galam" for الْقَلَمُ, and wrong vowels in ظَلِيلًا).
  */
 export interface Say {
   ar?: string;
   ipa?: string;
+  ipaWords?: Record<string, string>;
   take?: number;
 }
 

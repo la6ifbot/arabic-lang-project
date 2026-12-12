@@ -10,4 +10,5 @@ export interface Report {
 }
 export function validateTopics(topics: unknown): Report;
 export function validateWords(words: unknown, topics?: { id: string }[]): Report;
-export function sayError(say: unknown): string | null;
+/** `ar`: the text the voice reads when say has no `ar` of its own (for say.ipaWords). */
+export function sayError(say: unknown, ar?: string): string | null;

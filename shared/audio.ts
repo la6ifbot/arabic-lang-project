@@ -61,7 +61,15 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
  */
 export function speechSsml({ ar, say }: Spoken, rate?: string): { ssml: string; chars: number; text: string } {
   const text = say?.ar ?? ar;
-  const spoken = say?.ipa ? `<phoneme alphabet="ipa" ph="${esc(say.ipa)}">${esc(text)}</phoneme>` : esc(text);
+  const sounds = say?.ipaWords;
+  const spoken = say?.ipa
+    ? `<phoneme alphabet="ipa" ph="${esc(say.ipa)}">${esc(text)}</phoneme>`
+    : sounds
+      ? text
+          .split(/(\s+)/)
+          .map((w) => (sounds[w] ? `<phoneme alphabet="ipa" ph="${esc(sounds[w])}">${esc(w)}</phoneme>` : esc(w)))
+          .join('')
+      : esc(text);
   const inner = rate ? `<prosody rate="${rate}">${spoken}</prosody>` : spoken;
   return { ssml: `<speak><lang xml:lang="arb">${inner}</lang></speak>`, chars: text.length, text };
 }
@@ -103,30 +111,40 @@ export interface WordTimes {
   t: (number | null)[] | null;
 }
 
+/** Where each word of `text` sits in `input` (byte ranges), found in order after `from`; null if one isn't there. */
+function wordsIn(input: string, text: string, from: number): { from: number; to: number }[] | null {
+  const out: { from: number; to: number }[] = [];
+  let at = from;
+  for (const [word] of text.matchAll(/\S+/g)) {
+    const w = esc(word);
+    const i = input.indexOf(w, at);
+    if (i < 0) return null;
+    out.push({ from: Buffer.byteLength(input.slice(0, i)), to: Buffer.byteLength(input.slice(0, i + w.length)) });
+    at = i + w.length;
+  }
+  return out;
+}
+
 /**
- * Matches Polly's word marks to the words of `text` (the spoken text inside `ssml`). Each mark's bytes
- * must spell its word in the SSML, or in the text alone (whichever Polly counted in); failing both,
- * marks and words are paired in order when there are as many of each.
+ * Matches Polly's word marks to the words of `text` (the spoken text inside `ssml`, where single words
+ * may sit in a <phoneme> of their own: say.ipaWords). Each mark's bytes must spell its word in the SSML,
+ * or in the text alone (whichever Polly counted in); failing both, marks and words are paired in order
+ * when there are as many of each.
  */
 export function wordTimes(ssml: string, text: string, marks: SpeechMark[]): WordTimes {
-  const words = [...text.matchAll(/\S+/g)].map((m) => ({
-    from: Buffer.byteLength(text.slice(0, m.index)),
-    to: Buffer.byteLength(text.slice(0, m.index + m[0].length)),
-  }));
   const said = marks.filter((m) => m.type === 'word');
-  const n = words.length;
+  const n = [...text.matchAll(/\S+/g)].length;
   const spoken = esc(text);
-  const at = ssml.indexOf(spoken);
-  for (const [input, offset] of [
-    [ssml, at < 0 ? -1 : Buffer.byteLength(ssml.slice(0, at))],
-    [spoken, 0],
+  for (const [input, words] of [
+    [ssml, wordsIn(ssml, text, Math.max(0, ssml.indexOf('<lang')))],
+    [spoken, wordsIn(spoken, text, 0)],
   ] as const) {
-    if (offset < 0) continue;
+    if (!words) continue;
     const bytes = Buffer.from(input);
     if (!said.length || !said.every((m) => bytes.subarray(m.start, m.end).toString() === m.value)) continue;
     const t: (number | null)[] = words.map(() => null);
     for (const m of said) {
-      const i = words.findIndex((w) => m.start - offset >= w.from && m.start - offset < w.to);
+      const i = words.findIndex((w) => m.start >= w.from && m.start < w.to);
       if (i >= 0 && t[i] === null) t[i] = m.time;
     }
     return { n, t };

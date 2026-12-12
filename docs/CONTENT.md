@@ -160,6 +160,11 @@ column for it; an import keeps it while the sentence is unchanged):
 | `"say": { "ar": "…" }` | `"say": { "ar": "مَرْسَى" }` | A different spelling for the voice only, e.g. more vowel marks, or no tanwīn on a headword read in pause. The site still shows `ar`. |
 | `"say": { "ipa": "…" }` | `"say": { "ipa": "marsaː" }` | The exact sounds, when no spelling works. |
 | `"say": { "take": 2 }` | | Same text, new recording (the file just came out badly). Bump it again for another take. |
+| `"ipaWords": { "…": "…" }` (inside a sentence's `say`) | `"ipaWords": { "الْقَلَمُ": "ʔalqalamu" }` | One word of a sentence read wrong whatever its marks (Zayd's Gulf "g" for ق, wrong vowels). The key is the word exactly as in `say.ar`; only that word gets the exact sounds, so the rest of the sentence and its word light stay as they are. |
+
+IPA for Polly's Arabic: `q` ق, `ðˤ` ظ, `dˤ` ض, `sˤ` ص, `tˤ` ط, `ħ` ح, `ʕ` ع, `ʔ` hamza (and a sentence's opening
+`al-`), `x` خ, `ɣ` غ, `ʃ` ش, `θ` ث, `ð` ذ, `d͡ʒ` ج; vowels `a i u`, long `aː iː uː`
+([Amazon's table](https://docs.aws.amazon.com/polly/latest/dg/ph-table-arabic.html)).
 
 `say` goes on the word (headword) or on one example (that sentence). Changing it gives the audio a
 new file name, so CI makes it again; nothing has to be deleted. `npm run voice -- --spot-check`
