@@ -4,8 +4,16 @@ import { readFileSync } from 'node:fs';
 const topicIds: string[] = JSON.parse(readFileSync(new URL('./src/data/topics.json', import.meta.url), 'utf8')).map((t: { id: string }) => t.id);
 
 const executablePath = process.env.PW_CHROMIUM_PATH || undefined;
-// Software WebGL so the 3D scene renders on GPU-less CI machines.
-const args = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
+// Software WebGL so the 3D scene renders on GPU-less CI machines. And img.durar.space, the real image and
+// audio host, is out of reach (its name leads nowhere): CloudFront's free plan counts every request, and the
+// tests made thousands a run (Lativ, 12 Dec 2026). A test that needs a file serves it with page.route,
+// which answers before the browser looks for the host.
+const args = [
+  '--use-angle=swiftshader',
+  '--enable-unsafe-swiftshader',
+  '--ignore-gpu-blocklist',
+  '--host-resolver-rules=MAP img.durar.space 0.0.0.0',
+];
 
 export default defineConfig({
   testDir: 'tests',
