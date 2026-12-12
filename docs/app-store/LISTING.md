@@ -5,19 +5,21 @@ and Arabic, ready to paste (each box has a copy button on GitHub), and the steps
 file and listing"). Nothing here is secret: the review account's password goes only into App Store
 Connect, never into this file.
 
-The screenshots are made by `scripts/app-store-shots.mjs` (`app-store-shots/en` and `app-store-shots/ar`,
-seven each, 1290 × 2796, Apple's 6.9-inch iPhone size). Run it again after changes to the screens.
+The screenshots: `scripts/app-store-shots.mjs` photographs eight screens of the app in each language, and
+`scripts/app-store-frames.mjs` sets each on Durar's deep sea under a one-line headline
+(`app-store-shots/en-store` and `app-store-shots/ar-store`, 1290 × 2796, Apple's 6.9-inch iPhone size). Run
+both again after changes to the screens.
 
 ## The steps
 
 1. **Upload a build with the privacy file** (`ios/App/App/PrivacyInfo.xcprivacy`): any TestFlight build from
    after it was merged.
 2. App Store Connect → **Apps → Durar · Arabic Words → Distribution → iOS App 1.0** (left column).
-3. **Screenshots**: under *iPhone 6.9" Display*, drag in `app-store-shots/en/1-card.png` to `7-…png`, in
+3. **Screenshots**: under *iPhone 6.9" Display*, drag in `app-store-shots/en-store/1-card.png` to `8-…png`, in
    order.
 4. **Texts** for English (below): promotional text, description, keywords, support URL, marketing URL.
 5. **Arabic**: at the top right of the version page, the language menu (*English (U.S.)*) → **Add
-   Language → Arabic**. Then the Arabic texts (below) and `app-store-shots/ar/1…7`.
+   Language → Arabic**. Then the Arabic texts (below) and `app-store-shots/ar-store/1…8`.
 6. **Build**: *Add Build*, then choose the newest one.
 7. **App Information** (left column): name and subtitle in each language, category, content rights, age
    rating (all below).

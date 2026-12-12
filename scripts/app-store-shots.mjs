@@ -5,7 +5,7 @@
 //   npm run build && npm run preview   (in another terminal)
 //   node scripts/app-store-shots.mjs [http://localhost:4173]
 // Writes app-store-shots/<en|ar>/<n>-<name>.png (git-ignored).
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 
 const BASE = process.argv[2] ?? 'http://localhost:4173';
@@ -41,8 +41,103 @@ function drawPhoneChrome() {
   document.body.append(bar, home);
 }
 
+/**
+ * The last screen: an iPhone Home Screen with the daily reminder arriving and Durar's widgets, drawn as
+ * ios/App/DurarWidget/DurarWidget.swift lays them out (its colours, type sizes and order; New York, the
+ * widget's serif, is stood in for by Noto Serif), the medium and the large, with a real word from the app.
+ * The reminder reads as src/lib/dailyReminder.ts writes it.
+ */
+function homeScreen(lang) {
+  const w = JSON.parse(readFileSync('src/data/words.json', 'utf8')).find((x) => x.slug === 'qamar');
+  const ex = w.examples[0];
+  const data = (path, type) => `data:${type};base64,${readFileSync(path).toString('base64')}`;
+  const naskh = data('node_modules/@fontsource/noto-naskh-arabic/files/noto-naskh-arabic-arabic-400-normal.woff2', 'font/woff2');
+  const icon = data('ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png', 'image/png');
+  const ar = lang === 'ar';
+  const pearl = (size) =>
+    `<i class="pearl" style="width:${size}px;height:${size}px;box-shadow:0 0 ${size * 0.6 * 2}px rgba(161,230,230,.5)"></i>`;
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>
+    @font-face { font-family: 'Widget Naskh'; src: url(${naskh}); }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: ${W}px; height: ${H}px; overflow: hidden; }
+    body {
+      position: relative; font-family: 'Liberation Sans', Arial, sans-serif;
+      background:
+        radial-gradient(90% 45% at 80% 8%, rgba(255, 214, 170, 0.35), transparent 70%),
+        linear-gradient(172deg, #1c2747 0%, #3e4a78 34%, #8d6f88 62%, #d49a7e 84%, #eac39a 100%);
+    }
+    .ar { font-family: 'Widget Naskh', serif; direction: rtl; }
+    .serif { font-family: 'Noto Serif', 'DejaVu Serif', serif; }
+    .it { font-style: italic; }
+    .ink { color: rgb(242, 237, 224); }
+    .soft { color: rgb(168, 201, 204); }
+    .faint { color: rgba(168, 201, 204, 0.55); }
+    .pearl { display: inline-block; flex: none; border-radius: 50%;
+      background: radial-gradient(circle at 36% 30%, #fff, rgb(158, 199, 204) 70%); }
+    .rule { height: 0.5px; background: rgba(168, 201, 204, 0.55); margin: 0 auto; }
+    .widget {
+      position: absolute; left: 33px; width: 364px; border-radius: 23px; overflow: hidden; padding: 16px;
+      display: flex; flex-direction: column;
+      background:
+        radial-gradient(220px 220px at 50% 0%, rgba(128, 214, 214, 0.14), transparent),
+        linear-gradient(rgb(13, 48, 59), rgb(3, 18, 26));
+      box-shadow: 0 6px 24px rgba(10, 14, 30, 0.25);
+    }
+    .banner {
+      position: absolute; top: 60px; left: 10px; right: 10px; border-radius: 22px; padding: 13px 14px;
+      display: flex; gap: 11px; align-items: center; direction: ${ar ? 'rtl' : 'ltr'};
+      background: rgba(246, 243, 240, 0.86); color: #111; box-shadow: 0 8px 30px rgba(10, 14, 30, 0.25);
+    }
+    .banner img { width: 38px; height: 38px; border-radius: 9px; flex: none; }
+    .banner .t { display: flex; justify-content: space-between; font: 600 15px/1.3 inherit; }
+    .banner .t span:last-child { font-weight: 400; font-size: 13px; color: rgba(60, 60, 67, 0.6); }
+    .banner .b { font-size: 15px; line-height: 1.35; }
+    .app { position: absolute; left: 33px; top: 762px; width: 64px; text-align: center; color: #fff;
+      font-size: 12px; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); }
+    .app img { width: 64px; height: 64px; border-radius: 14.5px; display: block; margin-bottom: 5px; }
+  </style></head><body>
+    <div class="banner">
+      <img src="${icon}" alt="">
+      <div style="flex:1">
+        <div class="t"><span>${ar ? 'دُرَّةُ اليَوْم' : 'Pearl of the Day'}</span><span>${ar ? 'الآن' : 'now'}</span></div>
+        <div class="b"><bdi class="ar" style="font-family:'Widget Naskh'">${w.ar}</bdi> · ${w.translit} · ${w.meanings[0]}</div>
+      </div>
+    </div>
+
+    <div class="widget" style="top:166px;height:170px">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div style="flex:1;min-width:0">
+          <div style="display:flex;align-items:center;gap:5px;margin-bottom:5px">${pearl(5)}
+            <span class="faint" style="font:500 8px/1 'Liberation Sans',sans-serif;letter-spacing:1.3px">PEARL OF THE DAY</span></div>
+          <div class="serif it soft" style="font-size:13px;line-height:1.3">${w.translit}</div>
+          <div class="serif ink" style="font-size:14px;line-height:1.3">${w.meanings[0]}</div>
+        </div>
+        <div class="ar ink" style="font-size:38px;line-height:1.25;max-width:140px">${w.ar}</div>
+      </div>
+      <div style="flex:1"></div><div class="rule" style="width:28px"></div><div style="flex:1"></div>
+      <div class="ar ink" style="font-size:15px;line-height:1.55;text-align:center">${ex.ar}</div>
+      <div class="serif it soft" style="font-size:11px;line-height:1.3;text-align:center;margin-top:2px">${ex.en}</div>
+    </div>
+
+    <div class="widget" style="top:354px;height:382px;align-items:center;text-align:center;gap:8px">
+      <div style="display:flex;align-items:center;gap:6px">${pearl(7)}
+        <span class="ar faint" style="font-size:13px">دُرَّةُ اليَوْم</span>
+        <span class="serif it faint" style="font-size:12px">· Pearl of the Day</span></div>
+      <div style="flex:1"></div>
+      <div class="ar ink" style="font-size:62px;line-height:1.3">${w.ar}</div>
+      <div class="serif it soft" style="font-size:18px">${w.translit}</div>
+      <div class="serif ink" style="font-size:16px">${w.meanings[0]}</div>
+      <div style="flex:1"></div>
+      <div class="rule" style="width:36px"></div>
+      <div class="ar ink" style="font-size:19px;line-height:1.55">${ex.ar}</div>
+      <div class="serif it soft" style="font-size:13px;line-height:1.3">${ex.en}</div>
+    </div>
+
+    <div class="app"><img src="${icon}" alt="">Durar</div>
+  </body></html>`;
+}
+
 const settled = (page) => page.locator('.save-anchor[data-visible="true"]').waitFor({ state: 'attached', timeout: 30_000 });
-const headword = async (page) => (await page.locator('.save-anchor').getAttribute('data-head')).split(',').map(Number);
 
 /** The screens, in the order the store shows them. Each leaves the page ready to photograph. */
 const SCREENS = [
@@ -66,13 +161,22 @@ const SCREENS = [
   ['letters', async (page) => {
     await page.goto(`${BASE}/word/hikmah`);
     await settled(page);
-    const [x, y] = await headword(page);
-    await page.mouse.click(x, y);
+    await page.locator('.save-anchor').getByTestId('anatomy-button').click();
     await page.locator('.anat-panel').waitFor();
     await page.waitForTimeout(3500);
     // One letter chosen, so its four shapes show.
     await page.locator('.anat-row button').nth(1).click();
     await page.waitForTimeout(800);
+  }],
+  ['calligraphy', async (page) => {
+    await page.goto(`${BASE}/word/hikmah`);
+    await settled(page);
+    await page.locator('.save-anchor').getByTestId('anatomy-button').click();
+    await page.getByTestId('word-extras').waitFor();
+    await page.waitForTimeout(3000);
+    // Ruqʿa, the style of the دُرَر logo.
+    await page.locator('.wx-dots button').nth(2).click();
+    await page.waitForTimeout(1200);
   }],
   ['words-to-learn', async (page) => {
     await page.goto(`${BASE}/word/ghaws`);
@@ -90,16 +194,9 @@ const SCREENS = [
     await page.goto(`${BASE}/sea/feeling`);
     await page.getByTestId('topic-intro').waitFor({ timeout: 30_000 });
   }],
-  ['reminder-and-widget', async (page) => {
-    await page.goto(`${BASE}/word/durrah`);
-    await settled(page);
-    await page.getByTestId('help-button').click();
-    await page.getByTestId('widget-tip').waitFor();
-    await page.evaluate(() => {
-      document.querySelector('[data-testid=widget-tip]').open = true;
-      const box = document.querySelector('.help-box');
-      box.scrollTop = box.scrollHeight;
-    });
+  ['reminder-and-widget', async (page, lang) => {
+    await page.setContent(homeScreen(lang));
+    await page.evaluate(() => document.fonts.ready);
   }],
 ];
 
@@ -134,7 +231,7 @@ for (const lang of ['en', 'ar']) {
         document.head.append(s);
       });
     }, SAFE_AREAS);
-    await show(page);
+    await show(page, lang);
     await page.waitForTimeout(1500);
     await page.evaluate(drawPhoneChrome);
     await page.screenshot({ path: `${dir}/${i + 1}-${name}.png` });

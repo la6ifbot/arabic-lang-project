@@ -62,7 +62,7 @@ export default function SupportPage() {
             <strong>Menus in Arabic</strong>: the <em>EN | ع</em> switch at the top.
           </li>
           <li>
-            In the letters window, the word in five calligraphy styles, and <em>Build the word</em>: put its letters in order
+            In the letters window, the word in different calligraphy styles, and <em>Build the word</em>: put its letters in order
             to open the shell and find its pearl.
           </li>
         </ul>
