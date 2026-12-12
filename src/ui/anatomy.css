@@ -491,3 +491,231 @@
 .anat-speak {
   margin: -2px 0;
 }
+
+/* ---------- The app's word extras below the letters (src/ui/WordExtras.tsx) ---------- */
+.wx {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin-top: 4px;
+  padding: 0 8px 4px;
+}
+.wx-cal {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 100%;
+}
+.wx-cal-stage {
+  position: relative;
+  width: 100%;
+  height: 92px;
+  touch-action: pan-y;
+  cursor: grab;
+}
+.wx-cal-word {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 46px;
+  line-height: 1.5;
+  color: var(--ink);
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.9s var(--ease-water);
+  text-shadow: 0 0 24px rgba(160, 230, 230, 0.18);
+}
+.wx-cal-word[data-on] {
+  opacity: 1;
+}
+.wx-cal-name {
+  margin: 0;
+  color: var(--ink-soft);
+  font: italic 500 0.9rem/1.3 var(--font-en);
+}
+.wx-cal-name [lang='ar'] {
+  font: normal 400 0.95rem/1 var(--font-ar);
+}
+.wx-dots {
+  display: flex;
+  gap: 4px;
+}
+.wx-dots button {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.wx-dots button::before {
+  content: '';
+  display: block;
+  width: 6px;
+  height: 6px;
+  margin: auto;
+  border-radius: 50%;
+  background: var(--ink-faint);
+  transition: background 0.4s var(--ease-water);
+}
+.wx-dots button[aria-pressed='true']::before {
+  background: var(--glow);
+}
+.wx-build {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  width: 100%;
+}
+.wx-built {
+  min-height: 1.6em;
+  margin: 0;
+  color: var(--ink);
+  font: 400 2.4rem/1.5 var(--font-ar);
+}
+.wx-build[data-done] .wx-built {
+  text-shadow: 0 0 22px rgba(160, 230, 230, 0.45);
+  transition: text-shadow 0.8s var(--ease-water);
+}
+.wx-pearls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  max-width: 320px;
+}
+.wx-pearl {
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(190, 240, 240, 0.28);
+  background:
+    radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.22), transparent 45%),
+    radial-gradient(circle at 50% 60%, rgba(127, 214, 214, 0.14), rgba(6, 28, 38, 0.6));
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+  color: var(--ink);
+  font: 400 1.55rem/1 var(--font-ar);
+  cursor: pointer;
+  transition:
+    opacity 0.4s var(--ease-water),
+    transform 0.3s var(--ease-water);
+}
+.wx-pearl:active {
+  transform: scale(0.94);
+}
+.wx-pearl[data-used] {
+  opacity: 0.12;
+  cursor: default;
+}
+.wx-pearl[data-shake] {
+  animation: wx-shake 0.4s ease;
+}
+@keyframes wx-shake {
+  20%,
+  60% {
+    transform: translateX(-5px);
+  }
+  40%,
+  80% {
+    transform: translateX(5px);
+  }
+}
+.wx-hint {
+  margin: 0;
+  color: var(--ink-faint);
+  font: italic 500 0.85rem/1.3 var(--font-en);
+  text-align: center;
+}
+.wx-build-actions {
+  display: flex;
+  gap: 8px;
+}
+.wx-shell svg {
+  width: 96px;
+  height: 72px;
+  overflow: visible;
+}
+.wx-shell path {
+  fill: rgba(190, 220, 220, 0.12);
+  stroke: rgba(190, 240, 240, 0.55);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+.wx-shell .wx-shell-ribs {
+  fill: none;
+  stroke-width: 0.8;
+  opacity: 0.7;
+}
+.wx-shell-top {
+  transform-origin: 8px 34px;
+  transition: transform 1.1s var(--ease-water);
+}
+.wx-shell[data-open] .wx-shell-top {
+  transform: rotate(-32deg);
+}
+.wx-shell-pearl {
+  fill: #eef6f6;
+  opacity: 0;
+  filter: drop-shadow(0 0 6px rgba(160, 230, 230, 0.8));
+  transition: opacity 0.8s 0.4s var(--ease-water);
+}
+.wx-shell[data-open] .wx-shell-pearl {
+  opacity: 1;
+}
+.wx-story {
+  width: 100%;
+  text-align: center;
+  color: var(--ink-soft);
+  font: 400 0.9rem/1.5 var(--font-ui);
+  animation: fade 0.8s var(--ease-water);
+}
+.wx-story h3 {
+  margin: 0 0 4px;
+  color: var(--ink);
+  font: 500 1.15rem/1.3 var(--font-en);
+}
+.wx-story p {
+  margin: 0 0 6px;
+}
+.wx-source {
+  color: var(--ink-faint);
+  font-size: 0.78rem;
+}
+.wx-root-letters {
+  color: var(--ink);
+  font: 400 1.6rem/1.4 var(--font-ar);
+}
+.wx-family {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+}
+.wx-family [lang='ar'] {
+  color: var(--ink);
+  font: 400 1.15rem/1.3 var(--font-ar);
+}
+.wx-family button {
+  padding: 2px 10px;
+  border: 1px solid var(--glass-edge);
+  border-radius: 999px;
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wx-cal-word,
+  .wx-shell-top,
+  .wx-shell-pearl {
+    transition: none;
+  }
+  .wx-pearl[data-shake] {
+    animation: none;
+    outline: 1px solid rgba(240, 160, 160, 0.6);
+  }
+}

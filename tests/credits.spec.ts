@@ -1,3 +1,4 @@
+import credits from '../src/data/credits.json' with { type: 'json' };
 import illustrations from '../src/data/illustrations.json' with { type: 'json' };
 import topics from '../src/data/topics.json' with { type: 'json' };
 import words from '../src/data/words.json' with { type: 'json' };
@@ -94,7 +95,8 @@ test.describe('Credits', () => {
   test('ships the font licences it links to', async ({ page, request }) => {
     await page.goto('/credits');
     const links = page.getByRole('link', { name: / licence$/ });
-    await expect(links).toHaveCount(4);
+    // One per font in src/data/credits.json (Amiri, Reem Kufi and Rakkas joined for the app's calligraphy, 12 Dec 2026).
+    await expect(links).toHaveCount(credits.fonts.length);
     for (const href of await links.evaluateAll((els) => els.map((el) => el.getAttribute('href')!))) {
       const res = await request.get(href);
       expect(res.status(), href).toBe(200);
