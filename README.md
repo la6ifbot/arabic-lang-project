@@ -217,3 +217,8 @@ For accounts, set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` for Productio
 Every word page carries its card image (`og:image`), so link previews in WhatsApp, Telegram and
 iMessage show the card. `vercel.json` permanently redirects `www.durar.space` and
 `arabic-lang-project.vercel.app` to `durar.space` (except `/api/`).
+
+## Copyright
+
+© 2026 Durar. All rights reserved: the code and the word content may be read here but not reused
+without permission. Fonts, pictures and the voice keep their own licences. See [`LICENSE`](LICENSE).

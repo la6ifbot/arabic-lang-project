@@ -41,7 +41,7 @@ seven each, 1290 × 2796, Apple's 6.9-inch iPhone size). Run it again after chan
 | Secondary category | Reference | |
 | Content rights | *Yes, it contains third-party content, and I have the rights*: the voice is made with Amazon Polly, the fonts are open-licence, the meanings follow published dictionaries (see durar.space/credits) | |
 | Age rating | Answer **None / No** to every question: the result is **4+** | |
-| Copyright | 2026 *(your name as on your Apple account)* | |
+| Copyright | 2026 Durar | |
 
 ## Version 1.0, English
 
