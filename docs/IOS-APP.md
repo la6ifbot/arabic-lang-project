@@ -124,8 +124,9 @@ of. with aviable sizes as like standards." A WidgetKit extension, `DurarWidgetEx
 from iOS 15), embedded in the app.
 
 - **Sizes:** Home Screen small (the word and how to say it), medium (with its meaning, under "Pearl of
-  the Day") and large (with a sentence that uses it and its translation); Lock Screen a line (the word
-  and its meaning) and inline beside the date. The deep sea of the app behind, a small lit pearl, the
+  the Day", and since 12 Dec 2026, under a hairline, the sentence that uses it and its translation:
+  Lativ, "I want this size of widget to also include the sentence") and large (with a sentence that
+  uses it and its translation); Lock Screen a line (the word and its meaning) and inline beside the date. The deep sea of the app behind, a small lit pearl, the
   Arabic in the site's Noto Naskh, the English in Apple's serif.
 - **The day's word is the site's.** `npm run build:ios` runs scripts/ios-widget.mjs, which writes
   `widget-words.json`: the Pearl of the Day for the next 400 days from the build day, by the same
