@@ -58,6 +58,14 @@ test.describe('accessibility (axe)', () => {
     expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
   });
 
+  test('Help & support (the App Store’s support link)', async ({ page }) => {
+    await page.goto('/support');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Help & support');
+    await expect(page.getByTestId('support-contact')).toBeVisible();
+    const { violations } = await scan(page).analyze();
+    expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
+  });
+
   test('Credits', async ({ page }) => {
     await routeIllustrations(page);
     await page.goto('/credits');

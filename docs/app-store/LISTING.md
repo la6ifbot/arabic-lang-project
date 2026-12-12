@@ -77,7 +77,7 @@ vocabulary,learn,fusha,msa,alphabet,letters,calligraphy,flashcards,daily,pearl,p
 
 | Field | Value |
 |---|---|
-| Support URL | https://durar.space/privacy (it has the contact address) |
+| Support URL | https://durar.space/support (help, questions and the contact address) |
 | Marketing URL | https://durar.space |
 
 ## Version 1.0, Arabic

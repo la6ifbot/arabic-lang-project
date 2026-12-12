@@ -118,6 +118,10 @@ export default function AboutModal() {
         <a href="/privacy" onClick={go('/privacy')}>
           {t('Privacy', 'الخصوصية')}
         </a>
+        <span aria-hidden="true"> · </span>
+        <a href="/support" onClick={go('/support')}>
+          {t('Help', 'المساعدة')}
+        </a>
       </p>
     </Modal>
   );
