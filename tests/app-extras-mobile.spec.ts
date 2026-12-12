@@ -80,3 +80,23 @@ test('the website’s letters window has none of it', async ({ page }) => {
   await expect(page.getByTestId('anatomy-letters')).toBeVisible({ timeout: 15000 });
   await expect(page.getByTestId('word-extras')).toHaveCount(0);
 });
+
+test('search results: a centred list across the screen, under the search box and above everything', async ({ page }) => {
+  // Lativ, 12 Dec 2026: "Optimize it and center it and make the content inside smaller like a list view".
+  await asApp(page);
+  await page.goto('/');
+  await waitForScene(page);
+  const input = page.getByRole('combobox');
+  await input.tap();
+  await input.fill('g');
+  const list = page.locator('.search-list');
+  await expect(list.locator('.search-option').first()).toBeVisible();
+  const b = (await list.boundingBox())!;
+  const box = (await input.boundingBox())!;
+  expect(Math.abs(b.x + b.width / 2 - 402 / 2)).toBeLessThan(2);
+  expect(b.width).toBeGreaterThan(360);
+  expect(b.y).toBeGreaterThanOrEqual(box.y + box.height);
+  // The topics are small words, not chips; the meaning isn't cut to one line.
+  await expect(list.locator('.search-chip').first()).toHaveCSS('border-top-width', '0px');
+  await expect(list.locator('.search-en').first()).toHaveCSS('white-space', 'normal');
+});

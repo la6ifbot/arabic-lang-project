@@ -398,6 +398,77 @@ body[data-cursor='pointer'] .scene {
   color: var(--ink-soft);
 }
 
+/* The app's search results (Lativ, 12 Dec 2026: "The search menu is very bad. Optimize it and center it and
+   make the content inside smaller like a list view"): across the screen under the search box, above the
+   keyboard, one compact row per word: meaning and sound on the left, the Arabic on the right, topics as
+   small words. */
+:root[data-app] .topbar .search-list {
+  position: fixed;
+  top: calc(max(14px, env(safe-area-inset-top)) + 48px);
+  left: 12px;
+  right: 12px;
+  margin: 0;
+  padding: 4px 0;
+  max-height: calc(100dvh - max(14px, env(safe-area-inset-top)) - 60px);
+  background: rgba(5, 26, 36, 0.98);
+  /* Over everything under the top bar (the Pearl of the Day label, the sea menu). */
+  z-index: 40;
+}
+:root[data-app] .search-option {
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 14px;
+  border-radius: 0;
+}
+:root[data-app] .search-option + .search-option {
+  border-top: 1px solid var(--glass-edge);
+}
+:root[data-app] .search-ar {
+  flex: none;
+  min-width: 0;
+  font-size: 1.3rem;
+  font-weight: 400;
+  text-align: right;
+}
+:root[data-app] .search-meta {
+  flex: 1;
+  gap: 1px;
+}
+:root[data-app] .search-tr {
+  font-size: 0.9rem;
+}
+:root[data-app] .search-en {
+  font-size: 0.82rem;
+  line-height: 1.3;
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+:root[data-app] .search-chips {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-faint);
+  font-size: 0.7rem;
+}
+:root[data-app] .search-chip {
+  padding: 0;
+  border: 0;
+  font-size: inherit;
+  color: inherit;
+}
+:root[data-app] .search-chip[data-here] {
+  color: var(--ink-soft);
+}
+:root[data-app] .search-chip + .search-chip::before {
+  content: ' · ';
+}
+:root[data-app] .search-empty {
+  padding: 10px 14px;
+  font-size: 0.92rem;
+}
+
 /* ---------- Topic picker (under the search) ---------- */
 .topics {
   position: relative;
