@@ -11,9 +11,10 @@ async function openLetters(page: Page, slug: string) {
   await page.goto(`/word/${slug}`);
   await waitForScene(page);
   await page.locator('.save-anchor[data-visible="true"]').waitFor({ state: 'attached', timeout: 15000 });
-  const [x, y] = (await page.locator('.save-anchor').getAttribute('data-head'))!.split(',').map(Number);
-  await page.mouse.click(x, y);
-  await expect(page.getByTestId('word-extras')).toBeVisible();
+  // The card's Letters button, not a tap on the word: on CI the card can still be gliding into place, and a
+  // tap where the word was misses it (#159's run, 12 Dec 2026).
+  await page.locator('.save-anchor').getByTestId('anatomy-button').click();
+  await expect(page.getByTestId('word-extras')).toBeVisible({ timeout: 15000 });
 }
 
 /** Builds the word: for each letter in order, taps a pearl with its shape and marks. */
@@ -75,8 +76,7 @@ test('the website’s letters window has none of it', async ({ page }) => {
   await page.goto('/word/hikmah');
   await waitForScene(page);
   await page.locator('.save-anchor[data-visible="true"]').waitFor({ state: 'attached', timeout: 15000 });
-  const [x, y] = (await page.locator('.save-anchor').getAttribute('data-head'))!.split(',').map(Number);
-  await page.mouse.click(x, y);
-  await expect(page.getByTestId('anatomy-letters')).toBeVisible();
+  await page.locator('.save-anchor').getByTestId('anatomy-button').click();
+  await expect(page.getByTestId('anatomy-letters')).toBeVisible({ timeout: 15000 });
   await expect(page.getByTestId('word-extras')).toHaveCount(0);
 });
