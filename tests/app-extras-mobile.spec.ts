@@ -92,3 +92,23 @@ test('the hint to tap a letter sits with the letters, not over the calligraphy',
   expect(head.y).toBeGreaterThan(steps.y + steps.height);
   await expect(page.locator('.wx-head')).toHaveText('In calligraphy');
 });
+
+test('search results: a centred list across the screen, under the search box and above everything', async ({ page }) => {
+  // Lativ, 12 Dec 2026: "Optimize it and center it and make the content inside smaller like a list view".
+  await asApp(page);
+  await page.goto('/');
+  await waitForScene(page);
+  const input = page.getByRole('combobox');
+  await input.tap();
+  await input.fill('g');
+  const list = page.locator('.search-list');
+  await expect(list.locator('.search-option').first()).toBeVisible();
+  const b = (await list.boundingBox())!;
+  const box = (await input.boundingBox())!;
+  expect(Math.abs(b.x + b.width / 2 - 402 / 2)).toBeLessThan(2);
+  expect(b.width).toBeGreaterThan(360);
+  expect(b.y).toBeGreaterThanOrEqual(box.y + box.height);
+  // The topics are small words, not chips; the meaning isn't cut to one line.
+  await expect(list.locator('.search-chip').first()).toHaveCSS('border-top-width', '0px');
+  await expect(list.locator('.search-en').first()).toHaveCSS('white-space', 'normal');
+});
