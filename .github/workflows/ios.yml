@@ -22,6 +22,10 @@ on:
         description: Also open the app for a screenshot (slow, and the machine may stop answering)
         type: boolean
         default: false
+      device:
+        description: Simulator model, or "iPad" for any iPad (App Review may test an iPhone app on one)
+        type: string
+        default: iPhone 17 Pro
 
 concurrency:
   group: ios-${{ github.ref }}
@@ -34,6 +38,8 @@ jobs:
   simulator:
     runs-on: macos-26
     timeout-minutes: 60
+    env:
+      DEVICE_NAME: ${{ inputs.device || 'iPhone 17 Pro' }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
