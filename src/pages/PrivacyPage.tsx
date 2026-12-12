@@ -205,6 +205,31 @@ export default function PrivacyPage() {
           there’s no cookie banner.
         </p>
 
+        <h2 id="iphone-app">In the iPhone app</h2>
+        <p data-testid="privacy-app">
+          The Durar app for iPhone keeps the same rules as this site: an account is optional, and with one we store only
+          what is listed above. Its own features keep everything on your phone:
+        </p>
+        <ul>
+          <li>
+            <strong>The daily reminder</strong> is off until you turn it on. Your phone schedules it itself, at the time you
+            choose, with the coming days’ words. Nothing is sent to us or to anyone else, and there is no notification
+            server.
+          </li>
+          <li>
+            <strong>The widget</strong> shows the day’s word from the words built into the app. It sends nothing.
+          </li>
+          <li>
+            <strong>Save image</strong> adds a card’s picture to your Photos only when you choose it, after asking your
+            permission once. The app can’t see or read your photos.
+          </li>
+          <li>
+            The app remembers on your phone the language of its menus, the reminder’s time and the same things this site
+            keeps in your browser (above). Deleting the app removes them.
+          </li>
+          <li>The app has no ads, no analytics and no tracking, and it doesn’t use your location, contacts or camera.</li>
+        </ul>
+
         <h2>Deleting your data</h2>
         <p>
           Open the account menu (the pearl in the top-left corner) and choose <strong>Delete my account</strong>. Your
