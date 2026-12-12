@@ -34,7 +34,9 @@ export async function waitForScene(page: Page) {
 export function trackErrors(page: Page) {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  // The image and audio host is out of reach in the tests (playwright.config.ts), so the card's audio,
+  // loaded ahead, is refused; nothing else is ever refused (the site itself is always up).
+  page.on('console', (m) => m.type() === 'error' && !/net::ERR_CONNECTION_REFUSED/.test(m.text()) && errors.push(m.text()));
   return errors;
 }
 
