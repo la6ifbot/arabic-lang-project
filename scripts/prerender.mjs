@@ -230,6 +230,11 @@ const pages = [
     title: 'Credits · Durar',
     description: 'Who made the pictures and fonts on Durar, and the licences they are shared under.',
   },
+  {
+    path: '/support',
+    title: 'Help & support · Durar',
+    description: 'How to use Durar, its iPhone app and widget, answers to common questions, and how to reach us.',
+  },
 ];
 for (const page of pages) {
   const out = join(dist, page.path.slice(1), 'index.html');

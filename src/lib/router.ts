@@ -5,7 +5,7 @@ import { WORD_BY_SLUG } from './words';
 import { wordTitle } from '../../shared/wordTitle';
 
 /**
- * Routes: “/”, “/word/<slug>” and “/sea/<topic>” (the sea), “/library”, “/deep”, “/privacy” and “/credits”. Word routes are also
+ * Routes: “/”, “/word/<slug>” and “/sea/<topic>” (the sea), “/library”, “/deep”, “/privacy”, “/credits” and “/support”. Word routes are also
  * prerendered as static HTML at build time (scripts/prerender.mjs) for crawlers and link previews.
  */
 export type Route =
@@ -14,6 +14,7 @@ export type Route =
   | { name: 'deep' }
   | { name: 'privacy' }
   | { name: 'credits' }
+  | { name: 'support' }
   | { name: 'confirm' } // /subscribe/confirm?token=… (link in the confirmation email)
   | { name: 'unsubscribe' }; // /unsubscribe?token=… (link in every email)
 
@@ -26,6 +27,7 @@ export function routeFromPath(pathname: string): Route {
   if (p === '/deep') return deepEnabled ? { name: 'deep' } : { name: 'scene' };
   if (p === '/privacy') return { name: 'privacy' };
   if (p === '/credits') return { name: 'credits' };
+  if (p === '/support') return { name: 'support' };
   if (p === '/subscribe/confirm') return { name: 'confirm' };
   if (p === '/unsubscribe') return { name: 'unsubscribe' };
   return { name: 'scene' };
@@ -53,7 +55,7 @@ export const landingTopic = topicFromPath(window.location.pathname);
 const canSyncUrl = (() => {
   if (import.meta.env.VITE_EMBEDDED) return false;
   const p = window.location.pathname;
-  return p === '/' || p === '/index.html' || /^\/(word|sea|library|deep|privacy|credits|subscribe|unsubscribe)(\/|$)/.test(p);
+  return p === '/' || p === '/index.html' || /^\/(word|sea|library|deep|privacy|credits|support|subscribe|unsubscribe)(\/|$)/.test(p);
 })();
 
 /** While The Deep is parked, /deep opens the sea at “/” instead. */

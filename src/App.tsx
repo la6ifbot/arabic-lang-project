@@ -46,6 +46,7 @@ const SavedPearlsPage = lazy(() => import('./pages/SavedPearlsPage'));
 const DeepPage = lazy(() => import('./pages/DeepPage'));
 const PrivacyPage = lazy(() => import('./pages/PrivacyPage'));
 const CreditsPage = lazy(() => import('./pages/CreditsPage'));
+const SupportPage = lazy(() => import('./pages/SupportPage'));
 const EmailLinkPage = lazy(() => import('./pages/EmailLinkPage'));
 const SubscribeModal = lazy(() => import('./ui/SubscribeModal'));
 const AuthModal = lazy(() => import('./ui/AuthModal'));
@@ -102,7 +103,7 @@ export function App() {
 
   // Auth redirects (email links, Google) must be handled right away, wherever they land.
   useEffect(() => {
-    if (hasAuthCallback() || route.name === 'library' || route.name === 'deep' || route.name === 'privacy' || route.name === 'credits') void bootAccounts();
+    if (hasAuthCallback() || route.name === 'library' || route.name === 'deep' || route.name === 'privacy' || route.name === 'credits' || route.name === 'support') void bootAccounts();
   }, [route.name]);
 
   useEffect(() => {
@@ -110,6 +111,7 @@ export function App() {
     else if (route.name === 'deep') document.title = 'The Deep · Durar';
     else if (route.name === 'privacy') document.title = 'Privacy · Durar';
     else if (route.name === 'credits') document.title = 'Credits · Durar';
+    else if (route.name === 'support') document.title = 'Help & support · Durar';
   }, [route.name]);
 
   return (
@@ -130,6 +132,8 @@ export function App() {
             <PrivacyPage />
           ) : route.name === 'credits' ? (
             <CreditsPage />
+          ) : route.name === 'support' ? (
+            <SupportPage />
           ) : (
             <EmailLinkPage kind={route.name} />
           )}

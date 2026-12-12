@@ -236,6 +236,11 @@ export default function PrivacyPage() {
             <h2>Questions</h2>
             <p>
               Write to <a href={`mailto:${CONTACT}`}>{CONTACT}</a> about anything on this page, including a copy of your data.
+              For help with Durar itself, see{' '}
+              <a href="/support" onClick={linkHandler('/support')}>
+                Help &amp; support
+              </a>
+              .
             </p>
           </>
         )}
