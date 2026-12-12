@@ -26,9 +26,9 @@ const mixed = (text: string) =>
  * grouped under the sentence they come from. The meanings follow Hans Wehr's dictionary, or Lane's
  * Lexicon for older, classical words (named on each line).
  *
- * In the iPhone app (Lativ, 8–9 Dec 2026) it is “Words to learn” instead: one easy, everyday word from
+ * In the iPhone app (the owner, 8–9 Dec 2026) it is “Words to learn” instead: one easy, everyday word from
  * each sentence (src/lib/learnWords.ts), so learning feels easier rather than harder. In a centred box,
- * each sentence's word comes first with its speaker and how to say it in English letters (Lativ, 9 Dec
+ * each sentence's word comes first with its speaker and how to say it in English letters (the owner, 9 Dec
  * 2026), then its meaning, the sentence with the word marked and its translation; the dictionary is
  * named once at the end.
  */

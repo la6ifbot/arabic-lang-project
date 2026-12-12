@@ -54,7 +54,7 @@ export function CardField({ visibleCount, reducedMotion }: { visibleCount: numbe
   const cards: { slug: string; index: number; departAt?: number; leaving?: Turn }[] = visible.map((slug, i) => ({ slug, index: i }));
   const departing = departures.filter((d) => now - d.at < EXIT_MS && !visible.includes(d.slug));
 
-  // In the iPhone app (Lativ, 9 Dec 2026): Next sends the card to the back of the queue, out of the
+  // In the iPhone app (the owner, 9 Dec 2026): Next sends the card to the back of the queue, out of the
   // drawn cards, so it vanished at once, while Previous's card (second in the queue) glided off to the
   // side. Cards turned away stay drawn now until they have glided off and faded (PearlCard.tsx). App
   // only for now; the website keeps its code.

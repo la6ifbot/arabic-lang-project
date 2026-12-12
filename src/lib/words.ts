@@ -12,7 +12,7 @@ export const WORD_BY_SLUG: ReadonlyMap<string, WordCore> = new Map(WORDS.map((w)
 export const TODAY = pearlOfTheDay(WORDS);
 
 /**
- * Words the iPhone app leaves out of its cards and search (Lativ, 9 Dec 2026: زَبَرْجَد). They stay in
+ * Words the iPhone app leaves out of its cards and search (the owner, 9 Dec 2026: زَبَرْجَد). They stay in
  * the data, so the website, the daily email and the Pearl of the Day schedule are unchanged (zabarjad's
  * day there is 24 Jan 2028), and a saved one still shows in My Pearls.
  */

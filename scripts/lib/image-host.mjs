@@ -9,7 +9,7 @@ import { IMAGE_BUCKET, IMAGE_ORIGIN, IMAGE_REGION } from '../../shared/cards.ts'
  * keeps it between runs (actions/cache in .github/workflows/ci.yml). Every key is a content hash, written
  * once and never changed, so a key seen once is there for good and isn't asked about again. Without it
  * each run asked CloudFront about every file twice, about 5,000 requests a run, half the free plan's
- * month by 12 Dec 2026 (Lativ, Amazon's email). Keys seen without CORS are asked about again each time.
+ * month by 12 Dec 2026 (the owner, Amazon's email). Keys seen without CORS are asked about again each time.
  */
 const SEEN_FILE = process.env.HOST_SEEN;
 const seen = new Set(SEEN_FILE && existsSync(SEEN_FILE) ? readFileSync(SEEN_FILE, 'utf8').split('\n').filter(Boolean) : []);

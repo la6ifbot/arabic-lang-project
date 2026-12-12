@@ -2,7 +2,7 @@ import { setUiLang, UI_LANG_APP, useUiLang } from '../lib/uiLang';
 
 /**
  * EN | ع beside “?” in the iPhone app: a toggle switch for the menus' language (src/lib/uiLang.ts),
- * its knob on the language in use (Lativ, 10 Dec 2026: the single button "is confusing. Make it like a
+ * its knob on the language in use (the owner, 10 Dec 2026: the single button "is confusing. Make it like a
  * switch"). The ع is in the site's Arabic face, like the دُرَر beside it. Not on the website.
  */
 export function LangButton() {

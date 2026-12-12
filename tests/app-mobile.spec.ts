@@ -6,7 +6,7 @@ import { focused, focusedSlug, today, waitForScene } from './helpers';
 const asApp = (page: Page) => page.addInitScript(() => Object.assign(window, { Capacitor: { isNativePlatform: () => true } }));
 
 test.describe('fresh cards at every start of the app', () => {
-  // Lativ, 10 Dec 2026: "Make also the cards shiffle on every start of the app. So its always fresh words".
+  // The owner, 10 Dec 2026: "Make also the cards shiffle on every start of the app. So its always fresh words".
   test('the day’s first start opens on today’s pearl; a later start opens on a fresh card', async ({ page }) => {
     const pearl = today().slug;
     await asApp(page);
@@ -35,7 +35,7 @@ test.describe('fresh cards at every start of the app', () => {
 });
 
 test.describe('“What is Durar?” in the app', () => {
-  // Lativ, 10 Dec 2026: explain the sea (pearls are in the sea, and the design shows it), more
+  // The owner, 10 Dec 2026: explain the sea (pearls are in the sea, and the design shows it), more
   // professional, with the site's icon.
   test('in English: the sea explained, under the app’s icon', async ({ page }) => {
     await asApp(page);
@@ -74,7 +74,7 @@ test.describe('“What is Durar?” in the app', () => {
 });
 
 test.describe('Words to learn follows the menus’ language', () => {
-  // Lativ, 10 Dec 2026: "the switch of the language should switch the 'words to learn'".
+  // The owner, 10 Dec 2026: "the switch of the language should switch the 'words to learn'".
   test.use({ locale: 'ar' });
   test('in Arabic: its button, title and back button; the meanings stay in English', async ({ page }) => {
     await asApp(page);
@@ -90,7 +90,7 @@ test.describe('Words to learn follows the menus’ language', () => {
 });
 
 test.describe('the search box in the app’s Arabic', () => {
-  // Lativ, 11 Dec 2026: "this should go to the right when the user switch it to arabic".
+  // The owner, 11 Dec 2026: "this should go to the right when the user switch it to arabic".
   test.use({ locale: 'ar', viewport: { width: 402, height: 874 } });
   test('reads right to left: the magnifier on the right, the words from the right', async ({ page }) => {
     await asApp(page);
@@ -111,7 +111,7 @@ test.describe('the search box in the app’s Arabic', () => {
 });
 
 test.describe('the daily reminder in the app’s “?” menu', () => {
-  // Lativ, 11 Dec 2026: "send a notification daily from the time that user choose ... about the word of
+  // The owner, 11 Dec 2026: "send a notification daily from the time that user choose ... about the word of
   // the day". The notifications themselves only the iPhone can show (src/lib/dailyReminder.ts).
   test('off at first; on, it offers a time, and both are remembered', async ({ page }) => {
     await asApp(page);
@@ -143,7 +143,7 @@ test.describe('the daily reminder in the app’s “?” menu', () => {
 });
 
 test.describe('a held speaker plays slowly in the app', () => {
-  // Lativ, 11 Dec 2026: Slow voice's place in the "?" menu "doesnt make any sense"; press and hold instead.
+  // The owner, 11 Dec 2026: Slow voice's place in the "?" menu "doesnt make any sense"; press and hold instead.
   test('a tap plays at normal speed, a hold at three quarters; no Slow voice in the menu', async ({ page }) => {
     await asApp(page);
     // Records the speed of each play, without loading any sound.
@@ -172,7 +172,7 @@ test.describe('a held speaker plays slowly in the app', () => {
 });
 
 test.describe('the whole sea, shuffled, in the app’s sea menu', () => {
-  // Lativ, 11 Dec 2026: "make the whole sea a random. Indicate that to the user. Also somehow write topic
+  // The owner, 11 Dec 2026: "make the whole sea a random. Indicate that to the user. Also somehow write topic
   // so the user knows that the sea is topics".
   test('the menu says Topics; the whole sea is marked shuffled and deals a new order each time', async ({ page }) => {
     // Six changes of sea: on a busy machine it runs past the usual 45 s.
@@ -206,7 +206,7 @@ test.describe('the whole sea, shuffled, in the app’s sea menu', () => {
 });
 
 test.describe('the widget tip at the foot of the app’s “?” menu', () => {
-  // Lativ, 11 Dec 2026: "tell the users that they can add the widget ... and show them a little preview".
+  // The owner, 11 Dec 2026: "tell the users that they can add the widget ... and show them a little preview".
   test('a preview with today’s word, opening to the three steps; not on the website', async ({ page }) => {
     await asApp(page);
     await page.goto('/');

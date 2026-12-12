@@ -104,7 +104,7 @@ export async function copyLink(word: WordCore): Promise<boolean> {
 
 /** Saves durar-<slug>.png, the same signed image the phones share. */
 /**
- * The iPhone app: the image through iOS's own share sheet, whose “Save Image” puts it in Photos (Lativ,
+ * The iPhone app: the image through iOS's own share sheet, whose “Save Image” puts it in Photos (the owner,
  * 10 Dec 2026: saving the card worked on the website, not in the app). The app's web view can't
  * download a file, so it is written to the app's cache folder and handed to the sheet. The plugins
  * load only here. Resolves `false` when the sheet is closed without a choice.

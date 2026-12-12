@@ -27,7 +27,7 @@ export interface RootEntry {
 
 /**
  * Each root letter's code in a root page's address (/root/<id>): plain a–z, with the dotted letters
- * doubled so no two roots share an address (Lativ's choice, 7 Dec 2026). ʿayn is e, hamza is a.
+ * doubled so no two roots share an address (the owner's choice, 7 Dec 2026). ʿayn is e, hamza is a.
  */
 export const ROOT_LETTER_CODES: Readonly<Record<string, string>> = {
   ء: 'a',

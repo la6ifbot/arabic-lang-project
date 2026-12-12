@@ -4,7 +4,7 @@
 
 This is the next checklist from the brainstorming chat. It continues from the 16 Nov status (Phase 0.8 closed). Same rules as always:
 
-- Pull requests only. Lativ merges, and a merge goes live.
+- Pull requests only. The owner merges, and a merge goes live.
 - Database changes go through the migrations pipeline.
 - Keep costs near zero. Check in before anything that changes direction, adds a paid service, or adds a recurring cost.
 - At the end, write `docs/PHASE-0.9.md`, then stop and wait.
@@ -46,8 +46,8 @@ Threads 0, 2 and 3 can start at once. Thread 4's **data** PRs can start at once,
 2. **Swipe up = "I know it."** The card rises, catches the light, then sinks into the deep. The server rules stay the same: it only moves deeper when the word is new or due. Otherwise show "Already in the deep · returns in N days".
 3. **There's no gesture for "still learning."** Any word you don't mark comes back on its normal schedule. A due word you skip stays due.
 4. **Undo:** after "I know it", a quiet "Undo" for about 5 seconds. Swipe left and the back button bring back the previous card.
-5. **Keyboard:** ← next, → previous (matching the right-to-left page turn), ↑ "I know it". **Mouse and trackpad:** horizontal drag or two-finger swipe for next and previous; an upward drag or the button for "I know it". *Changed 6 Dec (Lativ): → next, ← previous, so the keys point the way the card goes.*
-6. **On-screen buttons replace the labelled arrows:** "Next" and "Previous" (icon plus text, placed to match the right-to-left direction), plus an "I know it" button for people who don't swipe. Proper labels for screen readers. *Changed 6 Dec (Lativ): Previous on the left (‹), Next on the right (›), matching the swipe.*
+5. **Keyboard:** ← next, → previous (matching the right-to-left page turn), ↑ "I know it". **Mouse and trackpad:** horizontal drag or two-finger swipe for next and previous; an upward drag or the button for "I know it". *Changed 6 Dec (the owner): → next, ← previous, so the keys point the way the card goes.*
+6. **On-screen buttons replace the labelled arrows:** "Next" and "Previous" (icon plus text, placed to match the right-to-left direction), plus an "I know it" button for people who don't swipe. Proper labels for screen readers. *Changed 6 Dec (the owner): Previous on the left (‹), Next on the right (›), matching the swipe.*
 7. **Show what will happen while dragging:** "Next", "Previous" or "↑ I know it" fades in with the drag distance. **Once, on someone's first card,** a gentle nudge to the right shows the direction.
 8. **Gesture conflicts:**
    - When a card is zoomed, a vertical drag pans the card; "I know it" doesn't fire.
@@ -74,7 +74,7 @@ Threads 0, 2 and 3 can start at once. Thread 4's **data** PRs can start at once,
 ### Speed (thread 3)
 16. **Measure first, then cut**:
     - live Lighthouse (mobile and desktop) and Core Web Vitals (LCP, INP, CLS)
-    - Lativ's iPhone and a Samsung
+    - The owner's iPhone and a Samsung
     - Search Console's Core Web Vitals report once it has data
 
     Targets: **mobile Lighthouse 80+** where the lab allows (a GPU-less lab may stay lower, so report both), LCP under 2.5 s, INP under 200 ms, CLS under 0.1. **The look must not get worse.**
@@ -82,7 +82,7 @@ Threads 0, 2 and 3 can start at once. Thread 4's **data** PRs can start at once,
 
 ### Root families (thread 4)
 18. **Every word gets a root** (e.g. ك ت ب). Loanwords and words without a meaningful root get `root: null` with a short reason.
-    - Same review standard as the words: checked against the dictionaries, uncertain items listed in each PR, Lativ approves.
+    - Same review standard as the words: checked against the dictionaries, uncertain items listed in each PR, the owner approves.
 19. **A roots registry** (`src/data/roots.json`). Each root has its letters, a core meaning (English and Arabic), and **2–4 well-known relatives** (Arabic, transliteration, meaning), even when they aren't Durar cards. That way every root family is useful.
     - Relatives that **are** Durar cards are tappable.
     - Relatives get Polly audio too (it costs cents).
@@ -101,7 +101,7 @@ Threads 0, 2 and 3 can start at once. Thread 4's **data** PRs can start at once,
 23. **One hint at a time, in this order:** the first-time tour → the right-swipe nudge (decision 7) → the reading-direction pearl → the "Tap the word" hint. Nothing ever stacks or overlaps.
 
 ### Cost safety (thread 0)
-24. **An AWS budget alert**, emailing Lativ at **$5 and $20 a month**. **No automatic stop**, because a stop could take down images, audio or email. (The first couple of AWS budgets are free.)
+24. **An AWS budget alert**, emailing the owner at **$5 and $20 a month**. **No automatic stop**, because a stop could take down images, audio or email. (The first couple of AWS budgets are free.)
 
 ---
 
@@ -133,7 +133,7 @@ Threads 0, 2 and 3 can start at once. Thread 4's **data** PRs can start at once,
   Then report how many pages are indexed after a few days
 - [ ] Word page template and title builder (decision 12), with uniqueness tested across all 497
 - [ ] Prerendered readable sections: meanings, examples, audio, letter breakdown, syllables, topic links. Leave a slot for the root section (thread 4)
-- [ ] Topic page intros and search-matched titles (decision 13), written fresh, in one PR for Lativ to read
+- [ ] Topic page intros and search-matched titles (decision 13), written fresh, in one PR for the owner to read
 - [ ] Structured data (decision 14), validated with Google's Rich Results Test
 - [ ] "Save to Pinterest" in the Share menu (decision 15)
 - [ ] Optional: add Search Console clicks and impressions to the weekly digest, using a read-only service account. Owner steps if chosen
@@ -182,7 +182,7 @@ Threads 0, 2 and 3 can start at once. Thread 4's **data** PRs can start at once,
 
 ---
 
-## Lativ's actions this phase
+## The owner's actions this phase
 
 1. The AWS budget alert.
 2. Search Console and Bing verification (one DNS record), and submit the sitemap.

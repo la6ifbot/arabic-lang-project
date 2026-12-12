@@ -70,11 +70,11 @@ export function useSwipeInput(target: React.RefObject<HTMLElement | null>, onFir
     /** Rubber-band slightly past the commit point, for weight. */
     const band = (d: number, lim: number) => (Math.abs(d) > lim ? Math.sign(d) * (lim + (Math.abs(d) - lim) * 0.35) : d);
 
-    // In the iPhone app a finger's lift can go missing (Lativ, 8 Dec 2026): the page then still counted
+    // In the iPhone app a finger's lift can go missing (the owner, 8 Dec 2026): the page then still counted
     // a finger on the card, every new touch became the second finger of a pinch, and swiping stopped
     // while the buttons still worked. So the app forgets the fingers on record when it is left, and
     // when a touch lands with no other finger down (the primary one), since any still on record are
-    // stale. App only for now, by Lativ's choice; the website keeps its code.
+    // stale. App only for now, by the owner's choice; the website keeps its code.
     const app = isNativeApp();
     const forgetFingers = () => {
       fingers.clear();

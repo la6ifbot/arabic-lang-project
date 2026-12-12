@@ -4,7 +4,7 @@
 
 This is the next checklist from the brainstorming chat. It continues from the Phase 0.7 report (closed 25 Oct). Same rules as always:
 
-- Pull requests only. Lativ merges, and a merge goes live.
+- Pull requests only. The owner merges, and a merge goes live.
 - Database changes go through the migrations pipeline.
 - Check in before anything that changes direction, adds a paid service, or adds a recurring cost.
 - At the end, write `docs/PHASE-0.8.md`, then stop and wait.
@@ -35,8 +35,8 @@ Suggested threads (all can run in parallel):
    - Files are stored in the existing S3 + CloudFront setup (e.g. `img.durar.space/audio/…`) with content-hashed names. Serving it costs nothing extra.
    - **Check in first** if the one-time generation would cost more than about $5. All ~500 words and sentences should cost well under $1, and may fit Polly's free tier.
    - Amazon allows storing and replaying Polly audio at no extra cost.
-2. **Voice audition first.** Before generating everything, make 10 words and 3 sentences in each suitable Polly Arabic voice (e.g. Zayd and Hala, which are neural, and Zeina, which is standard) and post them in a PR for Lativ to choose **by ear**. If none is good enough, check in about alternatives. Don't open accounts with new providers without asking.
-3. **Fixing mispronunciations:** an optional per-word override (a different spelling for the voice, or a phoneme override) in the word data, and a "regenerate this word" path. Report a spot-check list of words likely to be read wrong (shadda, hamza, al-, tanwīn, rare words), so Lativ can listen to those first.
+2. **Voice audition first.** Before generating everything, make 10 words and 3 sentences in each suitable Polly Arabic voice (e.g. Zayd and Hala, which are neural, and Zeina, which is standard) and post them in a PR for the owner to choose **by ear**. If none is good enough, check in about alternatives. Don't open accounts with new providers without asking.
+3. **Fixing mispronunciations:** an optional per-word override (a different spelling for the voice, or a phoneme override) in the word data, and a "regenerate this word" path. Report a spot-check list of words likely to be read wrong (shadda, hamza, al-, tanwīn, rare words), so the owner can listen to those first.
 4. **Speaker buttons:**
    - **Never autoplay.** Small speaker buttons next to the headword and next to the example sentence on the focused card, in the text-only view, on `/word/<slug>` pages, and as a whole-word button in the anatomy panel.
    - A **slow** option (about 0.75× in the browser, pitch preserved, no extra files).
@@ -67,7 +67,7 @@ Suggested threads (all can run in parallel):
 ### B. Voice (thread 1)
 - [ ] Owner steps: give the CI's AWS user **only** `polly:SynthesizeSpeech` (or a new Polly-only user), plus the GitHub secret
 - [ ] The audition PR (decision 2), with a short listening page or links
-- [ ] After Lativ picks: the generation script in CI, the content-hashed upload, and a manifest lookup (word → audio URL), plus a cost line in the report
+- [ ] After the owner picks: the generation script in CI, the content-hashed upload, and a manifest lookup (word → audio URL), plus a cost line in the report
 - [ ] Data fields: `audio` (generated) and an optional pronunciation override. The validator checks that every word and sentence has audio
 - [ ] The speaker buttons (decision 4): loading, failure ("Audio unavailable") and playing states; a live-region announcement; shortcut `P` (play the word; Shift+P for the sentence); prefetch the focused card's audio when idle; music ducking
 - [ ] Credits page: "Voice generated with Amazon Polly". Privacy page: no change at runtime, because audio comes from our own image host
@@ -103,11 +103,11 @@ Suggested threads (all can run in parallel):
 - **Privacy:** no new third parties at runtime.
 - **RTL:** everywhere new text appears.
 
-**Definition of done:** merged and verified on durar.space, audio live for every word and sentence in the voice Lativ chose, fullscreen working on desktop and Android, the iPhone install path checked, the anatomy polish live, `docs/PHASE-0.8.md` written. Then stop and wait.
+**Definition of done:** merged and verified on durar.space, audio live for every word and sentence in the voice the owner chose, fullscreen working on desktop and Android, the iPhone install path checked, the anatomy polish live, `docs/PHASE-0.8.md` written. Then stop and wait.
 
 ---
 
-## Lativ's actions this phase
+## The owner's actions this phase
 
 1. Add the Polly permission and the GitHub secret.
 2. Choose the voice from the audition by ear.

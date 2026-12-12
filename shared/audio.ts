@@ -12,10 +12,10 @@ export type { AudioLookup, Say, WordAudio };
  * finished keys through the word details chunk (vite.config.ts).
  */
 
-/** The voice Lativ picked by ear in the audition (13 Nov 2026; scripts/voice-audition.mjs). Changing it remakes all audio. */
+/** The voice the owner picked by ear in the audition (13 Nov 2026; scripts/voice-audition.mjs). Changing it remakes all audio. */
 export const VOICE = { id: 'zayd', name: 'Zayd', engine: 'neural' } as const satisfies Voice;
 /**
- * False until Lativ has picked the voice: CI then makes no audio (nothing is paid for in a voice that
+ * False until the owner has picked the voice: CI then makes no audio (nothing is paid for in a voice that
  * may not be kept) and doesn't check for it. Set to true with the chosen VOICE.
  */
 export const VOICE_PICKED = true;
@@ -23,7 +23,7 @@ export const VOICE_PICKED = true;
 export const AUDIO_VERSION = 1;
 export const AUDIO_REGION = 'eu-central-1';
 /**
- * Sentences are read a little slower than Polly's default, which Lativ found too quick to sound
+ * Sentences are read a little slower than Polly's default, which the owner found too quick to sound
  * natural (13 Nov 2026). Headwords keep the default rate (and so their files).
  */
 export const SENTENCE_RATE = '90%';
@@ -76,7 +76,7 @@ export function speech(item: Spoken, voice: Voice = VOICE, rate?: string): Speec
 }
 
 /**
- * When each word of a sentence starts in its audio (Lativ, 9 Dec 2026: in the iPhone app the word
+ * When each word of a sentence starts in its audio (the owner, 9 Dec 2026: in the iPhone app the word
  * being read lights up). Made from Polly's word "speech marks" for the very SSML the audio was made
  * from, and kept beside it on the host: `<hash>.words.json` next to `<hash>.mp3`.
  */

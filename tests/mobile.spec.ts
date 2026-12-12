@@ -34,7 +34,7 @@ test('in the iPhone app a finger whose lift never arrived doesn’t stop swiping
   await page.addInitScript(() => Object.assign(window, { Capacitor: { isNativePlatform: () => true } }));
   await page.goto('/');
   await waitForScene(page);
-  // A finger the page saw land but never saw lift: on Lativ's iPhone (8 Dec 2026) swiping then
+  // A finger the page saw land but never saw lift: on the owner's iPhone (8 Dec 2026) swiping then
   // stopped for good, while the buttons still worked.
   await page.getByTestId('scene').dispatchEvent('pointerdown', { pointerId: 77, pointerType: 'touch', isPrimary: true, button: 0 });
   const { width, height } = page.viewportSize()!;
@@ -205,7 +205,7 @@ test.describe('windows in the iPhone app', () => {
 
   test('keep their pearly edge on the box when they scroll', async ({ page }) => {
     // The edge was a layer over the box that scrolled with the text, leaving a stray curved line
-    // through it (Lativ's screenshot, 9 Dec 2026). Now it is the box's border, painted by its background.
+    // through it (the owner's screenshot, 9 Dec 2026). Now it is the box's border, painted by its background.
     const box = await openSignIn(page, true);
     await page.setViewportSize({ width: 402, height: 380 });
     await expect.poll(() => box.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
@@ -270,7 +270,7 @@ test.describe('the card’s transliteration', () => {
 });
 
 test.describe('sharp card text in the iPhone app', () => {
-  // An iPhone 17 Pro: 3× pixel density (Lativ, 9 Dec 2026: "no blur at all" on the card's text).
+  // An iPhone 17 Pro: 3× pixel density (the owner, 9 Dec 2026: "no blur at all" on the card's text).
   test.use({ viewport: { width: 402, height: 874 }, deviceScaleFactor: 3 });
 
   test.beforeEach(async ({ page }) => {
@@ -292,7 +292,7 @@ test.describe('sharp card text in the iPhone app', () => {
   });
 
   test('a resting card’s text is its own, at full sharpness: no sharp copy fades in over it', async ({ page }) => {
-    // Lativ, 10 Dec 2026: "the card is changing sharpness ... I want to remove that effect".
+    // The owner, 10 Dec 2026: "the card is changing sharpness ... I want to remove that effect".
     await page.goto('/word/najm');
     await sceneSettled(page);
     await expect(page.locator('.save-anchor')).toHaveAttribute('data-words', /0\./, { timeout: 15000 });
@@ -318,7 +318,7 @@ async function sentenceWordAt(page: Page, word: string) {
 }
 
 test.describe('word links in the iPhone app', () => {
-  // Lativ, 9 Dec 2026: a tap on a word of a card's sentence, in the Arabic or the English, lights its
+  // The owner, 9 Dec 2026: a tap on a word of a card's sentence, in the Arabic or the English, lights its
   // counterpart in the other language.
   test.use({ viewport: { width: 402, height: 874 }, deviceScaleFactor: 3 });
 
@@ -434,7 +434,7 @@ test.describe('word links in the iPhone app', () => {
   });
 
   test('a card shows only its first sentence, the one its speaker reads', async ({ page }) => {
-    // Lativ, 9 Dec 2026: "only keep one ... the one which already has a sound". ghaws has three.
+    // The owner, 9 Dec 2026: "only keep one ... the one which already has a sound". ghaws has three.
     await page.addInitScript(() => Object.assign(window, { Capacitor: { isNativePlatform: () => true } }));
     await page.goto('/word/ghaws');
     await sceneSettled(page);
@@ -448,7 +448,7 @@ test.describe('word links in the iPhone app', () => {
 });
 
 test.describe('choosing a sea in the iPhone app', () => {
-  // Lativ, 9 Dec 2026: with today's pearl on screen, choosing a sea it leads (the whole sea, or its own
+  // The owner, 9 Dec 2026: with today's pearl on screen, choosing a sea it leads (the whole sea, or its own
   // topic) left the card where it was, so the choice looked lost until a second sea was chosen.
   test('with today’s pearl on screen, the whole sea brings a new card up; Previous brings the pearl back', async ({ page }) => {
     const pearl = today();
@@ -473,7 +473,7 @@ test.describe('choosing a sea in the iPhone app', () => {
 });
 
 test.describe('a sea’s introduction in the iPhone app', () => {
-  // Lativ, 10 Dec 2026: "Decrease the amount of text here and make it more summerized and poetic ...
+  // The owner, 10 Dec 2026: "Decrease the amount of text here and make it more summerized and poetic ...
   // Translate it to arabic". The website keeps its long introduction (the topic page for search).
   const openFeeling = async (page: Page) => {
     await page.goto('/');
@@ -512,7 +512,7 @@ test.describe('a sea’s introduction in the iPhone app', () => {
 });
 
 test.describe('the iPhone app’s menus in Arabic', () => {
-  // Lativ, 9 Dec 2026: menus, help, “What is Durar?” and sign-in in Arabic; the phone's language
+  // The owner, 9 Dec 2026: menus, help, “What is Durar?” and sign-in in Arabic; the phone's language
   // first, and a visible ع / EN button (src/lib/uiLang.ts).
   test.use({ locale: 'ar' });
   const app = () => Object.assign(window, { Capacitor: { isNativePlatform: () => true } });
@@ -546,7 +546,7 @@ test.describe('the iPhone app’s menus in Arabic', () => {
   });
 
   test('the walk-through is in Arabic too', async ({ page }) => {
-    // Lativ, build 2612100649: "The guided tour is still in english even when aravic is selected".
+    // The owner, build 2612100649: "The guided tour is still in english even when aravic is selected".
     await page.addInitScript(app);
     await page.goto('/');
     await waitForScene(page);
@@ -571,7 +571,7 @@ test.describe('the iPhone app’s menus in Arabic', () => {
 });
 
 test.describe('the card’s place in the iPhone app', () => {
-  // Lativ, 11 Dec 2026, on an iPhone 17 Pro: "i want it to be in the middle of the screen exactly"
+  // The owner, 11 Dec 2026, on an iPhone 17 Pro: "i want it to be in the middle of the screen exactly"
   // (from 10 Dec it sat down on the controls); and the note after "I know it" covered its button row.
   test.use({ viewport: { width: 402, height: 874 }, deviceScaleFactor: 3 });
 

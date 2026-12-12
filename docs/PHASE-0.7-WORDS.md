@@ -1,6 +1,6 @@
 # Phase 0.7 · H: growing the sea to 500 words
 
-The plan for section H of [the Phase 0.7 checklist](PHASE-0.7-CHECKLIST.md) (decision 20). **Lativ approves this list before any writing starts.** Strike or swap any word in the review; the rest are written in eight batches of 25.
+The plan for section H of [the Phase 0.7 checklist](PHASE-0.7-CHECKLIST.md) (decision 20). **The owner approves this list before any writing starts.** Strike or swap any word in the review; the rest are written in eight batches of 25.
 
 ## Targets per topic
 
@@ -20,10 +20,10 @@ Each new word has one main topic and sometimes a second one, as today. 28 everyd
 
 ## How a batch goes through the pipeline
 
-Least work for Lativ: **each batch is its own pull request from `main` that changes `src/data/words.json`, and the Sheet catches up with one paste-free upload whenever Lativ likes.**
+Least work for the owner: **each batch is its own pull request from `main` that changes `src/data/words.json`, and the Sheet catches up with one paste-free upload whenever the owner likes.**
 
 - **Writing.** Claude writes each batch straight into `words.json` (all `draft`, `added` set to the day the PR opens), runs the validator, and opens the PR with the preview link and the uncertain-items list. Merging makes the batch live, as with the import PRs.
-- **The Sheet is never overwritten.** This PR changes the import so that words in the repo but not yet in the Sheet are **kept** (listed in the import summary as "In the repo, not in the Sheet yet"), instead of the whole import stopping on unconfirmed removals. So Lativ can keep editing the Sheet and importing at any time during the batches, and their unimported edits are never lost. Only a run with **Allow removals** ticked drops a word.
+- **The Sheet is never overwritten.** This PR changes the import so that words in the repo but not yet in the Sheet are **kept** (listed in the import summary as "In the repo, not in the Sheet yet"), instead of the whole import stopping on unconfirmed removals. So the owner can keep editing the Sheet and importing at any time during the batches, and their unimported edits are never lost. Only a run with **Allow removals** ticked drops a word.
 - **Catching the Sheet up.** Each merged batch comes with a small `durar-new-rows-batch-N.csv` in the project files (just that batch's rows, no header). In the Sheet: **File → Import → Upload → Append to current sheet**. That adds the rows at the bottom and leaves every existing row alone. It can wait: one upload per batch, or all eight at the end. Only upload a batch's file after its PR is merged, or the next import would add the same words a second time in its own PR.
 - The import also skips a header row that turns up again in the middle of the Sheet, in case an upload brings one.
 

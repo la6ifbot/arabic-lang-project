@@ -1,4 +1,4 @@
-// The iPhone app's menus in Arabic or English (Lativ, 9 Dec 2026: "add arabic language to the menus
+// The iPhone app's menus in Arabic or English (the owner, 9 Dec 2026: "add arabic language to the menus
 // and help and about durar"; then "just the menus and login"). In Arabic: the “?” menu, “What is
 // Durar?”, the account menu, the sea menu's extra item and the sign-in window, each laid out right to
 // left. The cards, the walk-through and the buttons under the card stay as they are. It starts in the

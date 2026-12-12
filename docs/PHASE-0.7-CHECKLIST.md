@@ -6,8 +6,8 @@ This is the next checklist from the brainstorming chat. It starts from `durar-st
 
 How work happens in this project:
 
-- **You build in pull requests. Lativ merges, and a merge goes live.**
-- You can't reach the database or Vercel's production settings. Prepare small SQL files and click-by-click steps, and Lativ runs them. Once section C exists, migrations run through GitHub instead.
+- **You build in pull requests. The owner merges, and a merge goes live.**
+- You can't reach the database or Vercel's production settings. Prepare small SQL files and click-by-click steps, and the owner runs them. Once section C exists, migrations run through GitHub instead.
 
 Work top to bottom within each thread and stay in scope. At the end, write `docs/PHASE-0.7.md` in the usual report format, then stop and wait. Check in before anything that changes direction, adds a paid service, or adds a recurring cost.
 
@@ -28,7 +28,7 @@ Threads 0, 1, 2, 4 and 5 can run in parallel. Thread 4 is front-end only and nee
 - Live: 300 words in 7 topics, topic pages, mastery, the Library, Share, a branded 404, `/credits`, and the daily email (3 subscribers). Google sign-in shows "Durar".
 - **Backend:** Supabase (Frankfurt) for the database, sign-in and pg_cron. **Vercel functions currently run in Washington.** SES (Frankfurt). S3 + CloudFront for images (free plan).
 - **The repo became public on 4 Oct.**
-- Lativ's open steps from 0.6 (SES rate, MAIL FROM, the word review, the music track) are still open. Don't duplicate them, but keep them in the final list.
+- The owner's open steps from 0.6 (SES rate, MAIL FROM, the word review, the music track) are still open. Don't duplicate them, but keep them in the final list.
 
 ---
 
@@ -44,13 +44,13 @@ Threads 0, 1, 2, 4 and 5 can run in parallel. Thread 4 is front-end only and nee
 4. **Cloudflare Turnstile** (free) on subscribe, sign-up and password-reset requests. Use the least intrusive mode. Supabase Auth's built-in CAPTCHA support covers sign-up and reset. `/api/subscribe` verifies the token server-side.
 5. **Stricter security headers**, including a **Content-Security-Policy**. Run it in report-only mode on previews first, then enforce it once there are zero violations.
 6. **Vercel functions move to Frankfurt (`fra1`).**
-7. **A staging Supabase project** (free, Frankfurt) for preview deployments. It holds fake data only. Email there stays sandboxed to Lativ.
+7. **A staging Supabase project** (free, Frankfurt) for preview deployments. It holds fake data only. Email there stays sandboxed to the owner.
 8. **Database migrations run through GitHub:**
    - on a PR → applied to staging
-   - on merge → applied to production, **after a fresh backup**, behind a GitHub "production" environment with **Lativ as required approver**
+   - on merge → applied to production, **after a fresh backup**, behind a GitHub "production" environment with **the owner as required approver**
 9. **Monitoring:**
    - a **free external uptime monitor**, external on purpose so it still alerts if our own stack is down
-   - a **weekly digest email to Lativ** (Mondays 08:00 Amsterdam) with aggregate numbers only
+   - a **weekly digest email to the owner** (Mondays 08:00 Amsterdam) with aggregate numbers only
    - no visitor analytics, no cookies
 10. **GDPR-minded completeness:**
     - **Download my data** (JSON)
@@ -94,7 +94,7 @@ Threads 0, 1, 2, 4 and 5 can run in parallel. Thread 4 is front-end only and nee
     - Use the existing Sheet → PR pipeline, in **batches of about 25** (about 8 PRs).
     - Same rules as `docs/CONTENT.md`: original writing, a recorded source for every etymology and star-name claim, `added` dates so Pearl of the Day stays stable, no near-duplicates of existing words (variants, plurals, the same root with the same meaning).
     - Choose words that are **beautiful and genuinely useful**. Mix striking words with common words a learner will actually meet.
-    - New words are `draft`, like the rest. Before opening each batch, do a **second self-check pass** on diacritics, examples and etymologies, and list anything uncertain in the PR, so Lativ's review starts with the doubtful ones.
+    - New words are `draft`, like the rest. Before opening each batch, do a **second self-check pass** on diacritics, examples and etymologies, and list anything uncertain in the PR, so the owner's review starts with the doubtful ones.
     - **Don't add new topics.** Topic names stay as they are until the refinements phase.
 
 ---
@@ -121,16 +121,16 @@ Threads 0, 1, 2, 4 and 5 can run in parallel. Thread 4 is front-end only and nee
 - [ ] **Backups.** Owner steps for:
   - the S3 bucket (Frankfurt, private, versioning, encryption, lifecycle rules)
   - an upload-only IAM user
-  - an encryption key pair: the public key is committed; the **private key is kept by Lativ in two safe places**, because without it the backups can't be read
+  - an encryption key pair: the public key is committed; the **private key is kept by the owner in two safe places**, because without it the backups can't be read
   - GitHub secrets for the database connection (use Supabase's **pooler** connection string; the direct one may not work from GitHub's runners) and the AWS upload key
-- [ ] The nightly workflow: dump → encrypt → upload → verify the upload. A failure emails Lativ (GitHub's own failure notification is fine, and a line in the weekly digest)
+- [ ] The nightly workflow: dump → encrypt → upload → verify the upload. A failure emails the owner (GitHub's own failure notification is fine, and a line in the weekly digest)
 - [ ] The monthly restore test, as in decision 1
 - [ ] A **restore runbook** in `OPERATIONS.md`: how to decrypt, how to restore all of it or one table, and how long it takes. Actually run through it once on staging with fake data
 - [ ] **Staging.** Owner steps to create the second free Supabase project (Frankfurt) and put its URL and anon key into Vercel's **Preview** environment. Apply every migration to it. Seed fake users and progress. Email stays sandboxed. No production cron on staging
 - [ ] **CI migrations.**
   - Baseline the existing migrations, so the ones already applied by hand are recognized as applied
   - On a PR: apply to staging
-  - On merge to `main`: take a fresh backup, then apply to production, behind the "production" environment with Lativ's approval
+  - On merge to `main`: take a fresh backup, then apply to production, behind the "production" environment with the owner's approval
   - Owner steps for the access token and secrets
 - [ ] From now on, every new SQL change in this project goes through this pipeline
 
@@ -138,7 +138,7 @@ Threads 0, 1, 2, 4 and 5 can run in parallel. Thread 4 is front-end only and nee
 - [ ] A lightweight `/api/health` that checks the database and that email settings are present. It sends nothing and reveals no details publicly
 - [ ] Owner steps for a free external uptime monitor watching `/`, a word page, `/api/health` and an image on `img.durar.space`, alerting `hello@durar.space`
 - [ ] A small error log: API functions record failures (no personal data, kept 30 days)
-- [ ] **Weekly digest** to Lativ via pg_cron → a protected route:
+- [ ] **Weekly digest** to the owner via pg_cron → a protected route:
   - subscribers (total, new, unsubscribed)
   - emails sent, bounces, complaints
   - accounts (total, new)
@@ -171,7 +171,7 @@ Threads 0, 1, 2, 4 and 5 can run in parallel. Thread 4 is front-end only and nee
   - the weekly reset at Monday 00:00 Amsterdam
   - tie-break: whoever reached the score first
 - [ ] A `/deep` page in Durar's style. Tabs: **This week** / **All time**. The top 10, then your row and "#23 of 140 divers", with scores like "58 pearls in the deep · 212 depth". Signed-out visitors see the board and an invitation to join. `noindex`. Text-only parity. Empty-state copy in Durar's voice
-- [ ] Moderation runbook in `OPERATIONS.md`: how Lativ hides a name with one SQL line
+- [ ] Moderation runbook in `OPERATIONS.md`: how the owner hides a name with one SQL line
 - [ ] No rank notifications, emails or badges
 
 ### G. The anatomy of a word (thread 4)
@@ -186,7 +186,7 @@ Threads 0, 1, 2, 4 and 5 can run in parallel. Thread 4 is front-end only and nee
 - [ ] Lazy-loaded, with a tiny first-paint cost
 
 ### H. Content: 500 words (thread 5)
-- [ ] First, a plan PR: the target count per topic, and a candidate list of about 200 words (Arabic, transliteration, one-line meaning), with near-duplicates of existing words checked. Lativ approves the list before writing starts
+- [ ] First, a plan PR: the target count per topic, and a candidate list of about 200 words (Arabic, transliteration, one-line meaning), with near-duplicates of existing words checked. The owner approves the list before writing starts
 - [ ] Write and import in batches of about 25 through the Sheet pipeline, one PR each, with the preview link and the "uncertain items" list (decision 20)
 - [ ] Card images render and upload through CI as usual. Word pages, topic pages and the sitemap update automatically
 - [ ] **Scale check at 500:**
@@ -227,7 +227,7 @@ Threads 0, 1, 2, 4 and 5 can run in parallel. Thread 4 is front-end only and nee
 
 ---
 
-## Lativ's actions this phase (one ordered list with click-by-click steps in the report)
+## The owner's actions this phase (one ordered list with click-by-click steps in the report)
 
 1. Turn on GitHub's security features. Rotate anything the scan finds.
 2. Create the backup bucket and upload user, keep the private key safe in two places, and add the GitHub secrets.

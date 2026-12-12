@@ -144,7 +144,7 @@ export function drawCard(canvas: HTMLCanvasElement, word: Word, head?: { top: nu
   ctx.textBaseline = 'alphabetic';
   const u = W / 900;
 
-  // Transliteration, letter-spaced like an engraved label. In the iPhone app (Lativ, 9 Dec 2026) it was
+  // Transliteration, letter-spaced like an engraved label. In the iPhone app (the owner, 9 Dec 2026) it was
   // too small to read and its fine italic strokes went soft on the 3D card (the card is a picture the
   // phone resizes a little), so there it is larger and brighter, and a hairline outline in its own colour
   // gives the thin strokes a little weight (only the 500 weight is loaded; a faked bold smudges).
@@ -171,7 +171,7 @@ export function drawCard(canvas: HTMLCanvasElement, word: Word, head?: { top: nu
     ctx.font = `600 ${size}px ${FONT_AR}`;
   }
   const headBase = 150 * u + size * 1.25;
-  // A soft glow round the word; not in the iPhone app, where Lativ wants no blur at all (9 Dec 2026).
+  // A soft glow round the word; not in the iPhone app, where the owner wants no blur at all (9 Dec 2026).
   ctx.shadowColor = 'rgba(170, 235, 240, 0.35)';
   ctx.shadowBlur = app ? 0 : 24 * u;
   ctx.fillStyle = INK;
@@ -183,7 +183,7 @@ export function drawCard(canvas: HTMLCanvasElement, word: Word, head?: { top: nu
     head.bottom = Math.min(1, (headBase + size * 0.45) / H);
   }
 
-  // Ornament: a hairline with a small pearl. In the iPhone app (Lativ, 9 Dec 2026) the line sat right
+  // Ornament: a hairline with a small pearl. In the iPhone app (the owner, 9 Dec 2026) the line sat right
   // under deep letters (the kasra and yāʾ of هَجِير) and its pearl read as a letter's dot, so there it
   // starts clear of the headword's lowest mark and has no pearl. App only for now; the website keeps it.
   const inkBottom = headBase + ctx.measureText(word.ar).actualBoundingBoxDescent;
@@ -206,7 +206,7 @@ export function drawCard(canvas: HTMLCanvasElement, word: Word, head?: { top: nu
   const bottom = H - 110 * u;
   let lines: Line[] = [];
   let fit = { scale: 0.72, maxEx: 1 };
-  // In the iPhone app only the first sentence, the one its speaker reads (Lativ, 9 Dec 2026: "only keep
+  // In the iPhone app only the first sentence, the one its speaker reads (the owner, 9 Dec 2026: "only keep
   // one ... the one which already has a sound"); it then grows into the room the others left.
   outer: for (let maxEx = app ? 1 : 3; maxEx >= 1; maxEx--) {
     for (let scale = 1; scale >= 0.72; scale -= 0.04) {

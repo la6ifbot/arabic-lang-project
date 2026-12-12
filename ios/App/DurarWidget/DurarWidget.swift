@@ -1,4 +1,4 @@
-// Durar's widget: the Pearl of the Day, one Arabic word a day, quietly (Lativ, 10 Dec 2026: "a word
+// Durar's widget: the Pearl of the Day, one Arabic word a day, quietly (the owner, 10 Dec 2026: "a word
 // everyday in a minimalistic way and very mindfull ... with aviable sizes as like standards").
 //
 // Home Screen: small (the word and how to say it), medium (with its meaning, and a sentence that uses it)
@@ -173,7 +173,7 @@ struct DurarWidgetView: View {
     }
 
     /// The word and its meaning above, and under a hairline the sentence that uses it with its translation
-    /// (Lativ, 12 Dec 2026: "I want this size of widget to also include the sentence"). Long sentences
+    /// (the owner, 12 Dec 2026: "I want this size of widget to also include the sentence"). Long sentences
     /// take two lines and shrink a little; the sentence gets its room first.
     private var medium: some View {
         VStack(spacing: 0) {
@@ -296,7 +296,7 @@ struct DurarWidget: Widget {
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: DayProvider()) { entry in
-            // A tap opens this word in the app, not just the app (Lativ, 11 Dec 2026).
+            // A tap opens this word in the app, not just the app (the owner, 11 Dec 2026).
             DurarWidgetView(entry: entry)
                 .widgetURL(entry.word.link)
                 .containerBackground(for: .widget) { Background() }

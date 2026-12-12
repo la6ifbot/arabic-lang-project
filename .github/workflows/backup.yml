@@ -11,7 +11,7 @@ on:
 permissions:
   contents: read
   actions: read # when the monthly restore test last passed
-  issues: write # a failure opens an issue, which emails Lativ
+  issues: write # a failure opens an issue, which emails the owner
 
 concurrency:
   group: backup
@@ -33,7 +33,7 @@ jobs:
           aws-access-key-id: ${{ secrets.BACKUP_AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.BACKUP_AWS_SECRET_ACCESS_KEY }}
           github-token: ${{ github.token }}
-      - name: Tell Lativ
+      - name: Tell the owner
         if: failure()
         env:
           GH_TOKEN: ${{ github.token }}

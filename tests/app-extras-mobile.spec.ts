@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { waitForScene } from './helpers';
 
-// The iPhone app's letters window, below the letters (src/ui/WordExtras.tsx; Lativ, 12 Dec 2026): the word
+// The iPhone app's letters window, below the letters (src/ui/WordExtras.tsx; the owner, 12 Dec 2026): the word
 // in calligraphy styles, "build the word", and its story as the game's reward. Runs in the mobile project.
 test.use({ viewport: { width: 402, height: 874 } });
 
@@ -82,7 +82,7 @@ test('the website’s letters window has none of it', async ({ page }) => {
 });
 
 test('the hint to tap a letter sits with the letters, not over the calligraphy', async ({ page }) => {
-  // Lativ, 12 Dec 2026: the hint above the calligraphy "mixes and confuses the user".
+  // The owner, 12 Dec 2026: the hint above the calligraphy "mixes and confuses the user".
   await asApp(page);
   await openLetters(page, 'usturah');
   const hint = (await page.getByTestId('anatomy-hint').boundingBox())!;

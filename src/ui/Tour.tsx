@@ -35,7 +35,7 @@ function wordBox(): Box | null {
     const w = (card.right - card.left) * 0.78;
     // In the iPhone app the box frames the whole band the transliteration and word cover: the fixed
     // height below cut off the bottom of the word there (first TestFlight build, 7 Dec 2026). App
-    // only for now, by Lativ's choice; the website keeps the box below.
+    // only for now, by the owner's choice; the website keeps the box below.
     const band = anchor.dataset.headBand?.split(',').map(Number);
     if (isNativeApp() && band && band[1] - band[0] > 8) {
       return { left: x - w / 2, right: x + w / 2, top: band[0], bottom: band[1] };
@@ -52,7 +52,7 @@ interface Step {
   text: (tap: string) => string;
   target: () => Box | null;
   demo?: boolean;
-  /** The step in the app's Arabic (src/lib/uiLang.ts; Lativ, 10 Dec 2026: it stayed English). */
+  /** The step in the app's Arabic (src/lib/uiLang.ts; the owner, 10 Dec 2026: it stayed English). */
   ar: { title: string; text: string };
 }
 
@@ -60,7 +60,7 @@ interface Step {
 const en = (name: string) => `\u2068${name}\u2069`;
 
 /**
- * The iPhone app's steps say what the app does now (Lativ, 10 Dec 2026: "Update this information"):
+ * The iPhone app's steps say what the app does now (the owner, 10 Dec 2026: "Update this information"):
  * the sentence's words light their partners, the sentence speaker lights each word as it is read, the
  * card can be saved as an image, and EN | ع switches the menus. The website keeps its steps.
  */

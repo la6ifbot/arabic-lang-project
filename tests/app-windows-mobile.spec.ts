@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { waitForScene } from './helpers';
 
-// Lativ, 11 Dec 2026, of the "?" menu, the account menu and the letters window in the iPhone app: "Center
+// The owner, 11 Dec 2026, of the "?" menu, the account menu and the letters window in the iPhone app: "Center
 // it. Remove the spaces from it" and "Bring all these opened windows in the middle. Make it also one
 // size". Runs in the mobile project (playwright.config.ts).
 test.use({ viewport: { width: 402, height: 874 } });

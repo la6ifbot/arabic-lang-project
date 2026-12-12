@@ -1,5 +1,5 @@
 // The iPhone app's daily reminder: a notification with the Pearl of the Day at a time the user chooses
-// (Lativ, 11 Dec 2026: "send a notification daily from the time that user choose ... about the word of
+// (the owner, 11 Dec 2026: "send a notification daily from the time that user choose ... about the word of
 // the day"). Off until turned on in the "?" menu (src/ui/HelpBox.tsx). Nothing leaves the phone: the
 // app knows the coming days' words (shared/pearlOfTheDay.ts), so it schedules the next DAYS reminders on
 // the phone itself, each with its day's word, and again at every start and every change of setting.

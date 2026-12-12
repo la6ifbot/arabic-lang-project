@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Durar · Tell Lativ a backup job failed: opens an issue (or comments on the open one with the same
+# Durar · Tell the owner a backup job failed: opens an issue (or comments on the open one with the same
 # title). GitHub emails the repository's owner about new issues and comments, whoever last edited the
 # workflow (GitHub's own failure email for scheduled runs goes to that person). The issue only links
 # the run; the log itself holds no data.

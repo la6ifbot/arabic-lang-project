@@ -42,7 +42,7 @@ export function SaveAnchor() {
     const transform = `translate3d(${x}px, ${y}px, 0)`;
     if (el.style.transform !== transform) el.style.transform = transform;
     // Where the row ends, for the iPhone app's note under it (“Marked known · …”, src/ui/ProgressNote.tsx):
-    // it sat a fixed distance above the screen's foot and covered the row once the card sat low (Lativ,
+    // it sat a fixed distance above the screen's foot and covered the row once the card sat low (the owner,
     // 11 Dec 2026). The row hangs 8 px below the anchor (styles.css).
     const rowBottom = `${y + 8 + cardZone.rowHeight}px`;
     if (rowBottom !== lastRowBottom) {
@@ -77,7 +77,7 @@ export function SaveAnchor() {
     const bandEdges = `${Math.round(((1 - headTop.y) / 2) * size.height)},${Math.round(((1 - headBottom.y) / 2) * size.height)}`;
     if (el.dataset.headBand !== bandEdges) el.dataset.headBand = bandEdges;
 
-    // The iPhone app's save pearl, inside the card's top-right corner (Lativ, 10 Dec 2026).
+    // The iPhone app's save pearl, inside the card's top-right corner (the owner, 10 Dec 2026).
     const pin = cornerAnchor.el;
     if (pin) {
       inCorner.set(CARD_W / 2 - CORNER_INSET, CARD_H / 2 - CORNER_INSET, 0).applyMatrix4(focusedCard.matrix).project(camera);

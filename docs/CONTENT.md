@@ -6,7 +6,7 @@ live in `scripts/lib/word-schema.mjs` (`npm run validate:data`); this page is fo
 ## How a word reaches the site
 
 ```
-Google Sheet ──Run "Import from the Sheet"──▶ pull request (summary + preview) ──Lativ merges──▶ durar.space
+Google Sheet ──Run "Import from the Sheet"──▶ pull request (summary + preview) ──the owner merges──▶ durar.space
 ```
 
 1. Edit the **Durar words** Google Sheet: add rows, fix cells, mark reviews.

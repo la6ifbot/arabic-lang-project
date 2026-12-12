@@ -1,8 +1,8 @@
 name: iOS TestFlight
 
-# Builds the iPhone app, signs it with Lativ's Apple team and sends it to TestFlight, where it appears
-# in the TestFlight app on Lativ's iPhone 5–30 minutes later (docs/IOS-APP.md). By hand only:
-# Actions → iOS TestFlight → Run workflow. Lativ decides when (8 Dec 2026): several fixes go into one
+# Builds the iPhone app, signs it with the owner's Apple team and sends it to TestFlight, where it appears
+# in the TestFlight app on the owner's iPhone 5–30 minutes later (docs/IOS-APP.md). By hand only:
+# Actions → iOS TestFlight → Run workflow. The owner decides when (8 Dec 2026): several fixes go into one
 # build, rather than a build for every change.
 #
 # It uses the App Store Connect API key from the repository's secrets, so it never runs for pull

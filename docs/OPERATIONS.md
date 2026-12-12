@@ -469,9 +469,9 @@ our SHA-256 and refuses it if anything differs. The repository is public, so not
 printed or kept as a workflow artifact.
 
 - **Keys.** Each backup is locked to the two public keys in `supabase/backup/recipients.txt`, and
-  either private key opens it: **Lativ's own key**, kept by Lativ in two safe places and nowhere
+  either private key opens it: **the owner's own key**, kept by the owner in two safe places and nowhere
   else, and the **restore-test key**, the `RESTORE_AGE_KEY` secret of the `restore-test`
-  environment. If Lativ's key is lost, the backups can still be opened with the restore-test key,
+  environment. If the owner's key is lost, the backups can still be opened with the restore-test key,
   but make a new key pair at once and swap the public key in `recipients.txt`.
 - **Kept:** `daily/<UTC time>.tar.gz.age` for 31 days and `monthly/<YYYY-MM>.tar.gz.age` (from the
   first three nights of each month) for a year, by the bucket's lifecycle rules. Versioning is on and
@@ -479,7 +479,7 @@ printed or kept as a workflow artifact.
   key can't read or delete backups.
 - **A fresh backup also runs** before every production migration (section 13).
 - **Failure:** the run opens (or comments on) a GitHub issue "Nightly backup failed", which emails
-  Lativ, and records the failure for the weekly digest (`public.ops_report('backup', false)`). A
+  The owner, and records the failure for the weekly digest (`public.ops_report('backup', false)`). A
   success records `ops_report('backup', true, {"bytes": …})`. The nightly run also copies the time of
   the latest successful restore test into `ops_report('restore_test', …)`.
 - **Monthly restore test** (`.github/workflows/restore-test.yml`, the 2nd of each month): downloads
@@ -495,7 +495,7 @@ printed or kept as a workflow artifact.
 | --- | --- |
 | GitHub → Settings → Secrets → Actions (repository) | `BACKUP_BUCKET`, `BACKUP_AWS_ACCESS_KEY_ID`, `BACKUP_AWS_SECRET_ACCESS_KEY` (IAM user `durar-backup-uploader`, inline policy `DurarBackupUploadOnly`: `s3:PutObject` on `daily/*` and `monthly/*` only). |
 | GitHub environment `backup` (main only) | `PROD_DB_URL`: production's **session pooler** URI (port 5432). |
-| GitHub environment `production` (main only, Lativ must approve) | `PROD_DB_URL`. |
+| GitHub environment `production` (main only, the owner must approve) | `PROD_DB_URL`. |
 | GitHub environment `restore-test` (main only) | `RESTORE_AGE_KEY`, `RESTORE_AWS_ACCESS_KEY_ID`, `RESTORE_AWS_SECRET_ACCESS_KEY` (IAM user `durar-backup-restore-test`, policy `DurarBackupReadDailies`: list and read `daily/*` only). |
 | GitHub environment `staging` (any branch) | `STAGING_DB_URL`: staging's session pooler URI. |
 
@@ -514,7 +514,7 @@ check takes under a minute; making a new Supabase project and putting its settin
 half an hour more.
 
 **What you need:** a computer with `psql` and [`age`](https://github.com/FiloSottile/age/releases),
-this repository, and Lativ's key file (a text file with the `AGE-SECRET-KEY-…` line).
+this repository, and the owner's key file (a text file with the `AGE-SECRET-KEY-…` line).
 
 1. **Download a backup:** AWS console (Frankfurt) → S3 → `durar-backups-…` → `daily/` (or
    `monthly/`) → the one from before the problem → **Download**.
@@ -551,7 +551,7 @@ A second free Supabase project, `durar-staging` (Frankfurt), used by Vercel **pr
 only: accounts `diver1…12@example.com` (no passwords), a few `reader…@example.com` subscribers,
 saved pearls and progress, from `supabase/seed.sql`, which the Migrations workflow loads after each
 run. No cron jobs run there, and Supabase's built-in email only reaches the project's own team, so
-nothing can email anyone but Lativ. Real data never goes to staging, not even from a backup.
+nothing can email anyone but the owner. Real data never goes to staging, not even from a backup.
 
 Free projects pause after about a week without use. If a pull request's staging job can't connect,
 open `durar-staging` in the Supabase dashboard → **Restore project**, wait for it to come up, and
@@ -565,7 +565,7 @@ Every database change is a new file in `supabase/migrations/` (`YYYYMMDDHHMMSS_n
 edited once merged), and `.github/workflows/migrations.yml` applies it:
 
 - **Pull request:** applied to staging, then the fake data is loaded again.
-- **Merged to `main`:** the production job waits for Lativ (GitHub emails "review pending
+- **Merged to `main`:** the production job waits for the owner (GitHub emails "review pending
   deployment": Actions → the run → **Review deployments** → `production` → **Approve and deploy**).
   Then it takes a fresh encrypted backup and applies the new files.
 - **By hand:** Actions → **Migrations** → Run workflow → `staging` or `production`.

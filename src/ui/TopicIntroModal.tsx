@@ -19,7 +19,7 @@ let appIntros: AppIntros | null = null;
  * from the topic picker. The same text as the prerendered topic page, so what a search finds is what
  * a visitor reads. Its own chunk: the intros load only when one opens.
  *
- * In the iPhone app (Lativ, 10 Dec 2026: "Decrease the amount of text here and make it more summerized
+ * In the iPhone app (the owner, 10 Dec 2026: "Decrease the amount of text here and make it more summerized
  * and poetic ... Translate it to arabic") each sea has a short, poetic introduction of its own, in the
  * menus' language (src/lib/uiLang.ts); it loads only in the app.
  */

@@ -53,7 +53,7 @@ export function SearchBar() {
 
   return (
     // In the app's Arabic it reads right to left: the magnifier on the right, the words from the right
-    // (Lativ, 11 Dec 2026: "this should go to the right when the user switch it to arabic").
+    // (the owner, 11 Dec 2026: "this should go to the right when the user switch it to arabic").
     <div className="search" role="search" data-rtl={UI_LANG_APP && ar ? '' : undefined}>
       <label htmlFor={`${listId}-input`} className="sr-only">
         Search for a word in Arabic, transliteration or English

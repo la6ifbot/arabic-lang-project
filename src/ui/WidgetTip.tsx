@@ -3,7 +3,7 @@ import { TODAY, WORD_BY_SLUG } from '../lib/words';
 
 /**
  * The foot of the iPhone app's “?” menu: a small preview of the Home Screen widget (ios/App/DurarWidget)
- * with today's word, which opens to the three steps for adding it (Lativ, 11 Dec 2026: "tell the users
+ * with today's word, which opens to the three steps for adding it (the owner, 11 Dec 2026: "tell the users
  * that they can add the widget ... and show them a little preview of it"). Loaded with the menu, not
  * at first paint (src/ui/HelpBox.tsx).
  */

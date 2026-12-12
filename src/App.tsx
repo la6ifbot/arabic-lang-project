@@ -41,7 +41,7 @@ import { useCardZone } from './ui/useCardZone';
 const Experience = lazy(() => import('./scene/Experience').then((m) => ({ default: m.Experience })));
 // Pages and dialogs that most visits never open are their own small chunks too.
 const LibraryPage = lazy(() => import('./pages/LibraryPage'));
-// The iPhone app's My Pearls is only the saved pearls (Lativ, 9 Dec 2026).
+// The iPhone app's My Pearls is only the saved pearls (the owner, 9 Dec 2026).
 const SavedPearlsPage = lazy(() => import('./pages/SavedPearlsPage'));
 const DeepPage = lazy(() => import('./pages/DeepPage'));
 const PrivacyPage = lazy(() => import('./pages/PrivacyPage'));
@@ -302,7 +302,7 @@ function Sea() {
           </div>
         )}
         {use3D && APP && (
-          // The app's save pearl, inside the card's top-right corner (Lativ, 10 Dec 2026: "Move the saving
+          // The app's save pearl, inside the card's top-right corner (the owner, 10 Dec 2026: "Move the saving
           // peral inside the card on the top right"); src/scene/SaveAnchor.tsx keeps it there.
           <div
             className="corner-anchor"

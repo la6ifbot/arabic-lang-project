@@ -3,7 +3,7 @@ import { useDurar } from '../state/store';
 /**
  * The bottom row (Phase 0.9, decision 6): Previous on the left, Next on the right, and “I know it”
  * between them for anyone who doesn't swipe. Each points the way its card goes, as the swipe and the
- * arrow keys do (Lativ, 6 Dec). Each has its icon and its word on screen (on phones the word sits
+ * arrow keys do (the owner, 6 Dec). Each has its icon and its word on screen (on phones the word sits
  * under a round button).
  */
 export function SwipeControls({ onUse }: { onUse: () => void }) {

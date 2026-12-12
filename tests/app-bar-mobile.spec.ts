@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { focused, waitForScene } from './helpers';
 
-// Lativ, 10 Dec 2026, of the row under the card in the iPhone app: "Optimize this bar. Move the saving
+// The owner, 10 Dec 2026, of the row under the card in the iPhone app: "Optimize this bar. Move the saving
 // peral inside the card on the top right." Runs in the mobile project (playwright.config.ts).
 test.use({ viewport: { width: 402, height: 874 } });
 

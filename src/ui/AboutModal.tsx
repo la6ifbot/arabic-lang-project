@@ -15,7 +15,7 @@ const APP = isNativeApp();
 
 /**
  * “What is Durar?”: the same dark-glass sheet as sign-in. In the app it can be in Arabic
- * (src/lib/uiLang.ts), and it explains the sea (Lativ, 10 Dec 2026: "explain the reason behind calling
+ * (src/lib/uiLang.ts), and it explains the sea (the owner, 10 Dec 2026: "explain the reason behind calling
  * it the sea as pearls are in the sea and design tries show that. Make it professional and add the
  * icon"), under the app's own icon. The website keeps its text and its glowing pearl.
  */

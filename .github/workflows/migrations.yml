@@ -3,7 +3,7 @@ name: Migrations
 # Every database change goes through here (docs/OPERATIONS.md, "Migrations"):
 #   a pull request that adds a file to supabase/migrations → applied to staging (fake data only);
 #   merged to main → a fresh encrypted backup of production, then applied to production, after
-#   Lativ approves the "production" environment's deployment.
+#   The owner approves the "production" environment's deployment.
 # Supabase records what it applied in supabase_migrations.schema_migrations and never runs a file
 # twice. The migrations applied by hand before this existed are recorded once, after
 # supabase/baseline-check.sql confirms production has them.
@@ -68,7 +68,7 @@ jobs:
         github.event_name == 'workflow_dispatch' && inputs.target == 'production')
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    # Waits for Lativ's approval; the environment only serves main.
+    # Waits for the owner's approval; the environment only serves main.
     environment: production
     permissions:
       contents: read
