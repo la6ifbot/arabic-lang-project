@@ -66,6 +66,10 @@ jobs:
     concurrency:
       group: images-${{ github.ref }}
       cancel-in-progress: false
+    env:
+      # The files already seen on img.durar.space (scripts/lib/image-host.mjs): each run asks the host only
+      # about new ones, not all ~2,500 twice (CloudFront's free plan counts every request).
+      HOST_SEEN: .host-seen/keys.txt
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -73,6 +77,12 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Files already seen on img.durar.space
+        uses: actions/cache@v6
+        with:
+          path: .host-seen
+          key: host-seen-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: host-seen-
       - name: Base branch's illustrations (the report lists what this pull request adds or changes)
         if: github.event_name == 'pull_request'
         run: |

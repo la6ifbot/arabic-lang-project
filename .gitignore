@@ -26,3 +26,6 @@ ios/App/DurarWidget/NotoNaskhArabic.ttf
 
 # App Store screenshots, made by scripts/app-store-shots.mjs
 app-store-shots/
+
+# CI: files already seen on img.durar.space (scripts/lib/image-host.mjs)
+.host-seen/

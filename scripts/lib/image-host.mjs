@@ -1,6 +1,24 @@
 // img.durar.space helpers shared by scripts/cards.mjs and scripts/illustrations.mjs.
 // Reads go through the public CloudFront host (the CI key can only PutObject); writes go to S3.
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
 import { IMAGE_BUCKET, IMAGE_ORIGIN, IMAGE_REGION } from '../../shared/cards.ts';
+
+/**
+ * The keys already seen on the host, served with CORS (one per line), when HOST_SEEN names a file: CI
+ * keeps it between runs (actions/cache in .github/workflows/ci.yml). Every key is a content hash, written
+ * once and never changed, so a key seen once is there for good and isn't asked about again. Without it
+ * each run asked CloudFront about every file twice, about 5,000 requests a run, half the free plan's
+ * month by 12 Dec 2026 (Lativ, Amazon's email). Keys seen without CORS are asked about again each time.
+ */
+const SEEN_FILE = process.env.HOST_SEEN;
+const seen = new Set(SEEN_FILE && existsSync(SEEN_FILE) ? readFileSync(SEEN_FILE, 'utf8').split('\n').filter(Boolean) : []);
+function rememberSeen(keys) {
+  if (!SEEN_FILE || !keys.length) return;
+  for (const k of keys) seen.add(k);
+  mkdirSync(dirname(SEEN_FILE), { recursive: true });
+  writeFileSync(SEEN_FILE, [...seen].sort().join('\n') + '\n');
+}
 
 /** Sent with every HEAD, so the answer shows whether CloudFront adds the CORS header the site needs. */
 const SITE_ORIGIN_HEADER = { Origin: 'https://durar.space' };
@@ -28,7 +46,10 @@ export async function pool(items, n, fn) {
  * 403/404 = missing (CloudFront answers 403 for absent objects in a private bucket); other errors throw.
  */
 export async function headOnHost(keys) {
-  const res = await pool(keys, 16, async (key) => {
+  const known = keys.filter((k) => seen.has(k));
+  const ask = keys.filter((k) => !seen.has(k));
+  if (known.length) console.log(`(${known.length} of ${keys.length} already seen on the host in an earlier run: not asked again)`);
+  const res = await pool(ask, 16, async (key) => {
     const url = `${IMAGE_ORIGIN}/${key}`;
     const r = await fetch(url, { method: 'HEAD', headers: SITE_ORIGIN_HEADER }).catch((e) => {
       throw new Error(`can't reach ${url} (${e.cause?.code ?? e.message}). Is img.durar.space set up?`);
@@ -37,6 +58,7 @@ export async function headOnHost(keys) {
     if (!r.ok) throw new Error(`${url} answered ${r.status}`);
     return { key, missing: false, cors: r.headers.get('access-control-allow-origin') !== null };
   });
+  rememberSeen(res.filter((r) => !r.missing && r.cors).map((r) => r.key));
   return {
     missing: res.filter((r) => r.missing).map((r) => r.key),
     noCors: res.filter((r) => !r.missing && !r.cors).map((r) => r.key),
