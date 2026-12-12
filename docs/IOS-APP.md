@@ -181,6 +181,10 @@ They are public by design (they ship in the site's JavaScript), so they go in as
 
 **Before the App Store** (not needed for TestFlight): App Store Connect → the app → App Privacy must
 list the email address (linked to the user, for app functionality) and the saved words and progress.
+All of it, with the listing in English and Arabic and the steps, is in docs/app-store/LISTING.md (12 Dec
+2026); the app's privacy manifest is ios/App/App/PrivacyInfo.xcprivacy (no tracking; those three data
+types; and the file plugin's file dates, reason C617.1), and scripts/app-store-shots.mjs makes the
+screenshots.
 
 ## Windows in the middle (11 Dec 2026)
 

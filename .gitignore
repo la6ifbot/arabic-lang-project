@@ -23,3 +23,6 @@ ios-simulator
 # The iPhone widget's files, made by `npm run build:ios` (scripts/ios-widget.mjs)
 ios/App/DurarWidget/widget-words.json
 ios/App/DurarWidget/NotoNaskhArabic.ttf
+
+# App Store screenshots, made by scripts/app-store-shots.mjs
+app-store-shots/
