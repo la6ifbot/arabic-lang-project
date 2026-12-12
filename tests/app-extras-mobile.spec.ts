@@ -1,0 +1,82 @@
+import { expect, test, type Page } from '@playwright/test';
+import { waitForScene } from './helpers';
+
+// The iPhone app's letters window, below the letters (src/ui/WordExtras.tsx; Lativ, 12 Dec 2026): the word
+// in calligraphy styles, "build the word", and its story as the game's reward. Runs in the mobile project.
+test.use({ viewport: { width: 402, height: 874 } });
+
+const asApp = (page: Page) => page.addInitScript(() => Object.assign(window, { Capacitor: { isNativePlatform: () => true } }));
+
+async function openLetters(page: Page, slug: string) {
+  await page.goto(`/word/${slug}`);
+  await waitForScene(page);
+  await page.locator('.save-anchor[data-visible="true"]').waitFor({ state: 'attached', timeout: 15000 });
+  const [x, y] = (await page.locator('.save-anchor').getAttribute('data-head'))!.split(',').map(Number);
+  await page.mouse.click(x, y);
+  await expect(page.getByTestId('word-extras')).toBeVisible();
+}
+
+/** Builds the word: for each letter in order, taps a pearl with its shape and marks. */
+async function build(page: Page) {
+  const want = await page.locator('.anat-letter .anat-alone').allTextContents();
+  const pearls = page.getByTestId('word-pearl');
+  for (const letter of want) {
+    const n = await pearls.count();
+    for (let i = 0; i < n; i++) {
+      const p = pearls.nth(i);
+      if (!(await p.isDisabled()) && (await p.textContent()) === letter) {
+        await p.click();
+        break;
+      }
+    }
+  }
+  return want.join('');
+}
+
+test('the word in five calligraphy styles; a dot changes the style', async ({ page }) => {
+  await asApp(page);
+  await openLetters(page, 'hikmah');
+  const cal = page.getByTestId('word-calligraphy');
+  await expect(cal.locator('.wx-cal-word')).toHaveCount(5);
+  await cal.locator('.wx-dots button').nth(3).click();
+  await expect(cal.locator('.wx-cal-name')).toContainText('Kufi');
+  await expect(cal.locator('.wx-cal-word[data-on]')).toHaveText('حِكْمَة');
+});
+
+test('build the word: a wrong pearl doesn’t count; in order, the shell opens on its story', async ({ page }) => {
+  await asApp(page);
+  await openLetters(page, 'ud');
+  await page.getByTestId('word-build-open').click();
+  const pearls = page.getByTestId('word-pearl');
+  await expect(pearls).toHaveCount(3);
+  // A pearl that isn't the first letter: nothing is built.
+  const first = (await page.locator('.anat-letter .anat-alone').allTextContents())[0];
+  for (let i = 0; i < 3; i++) {
+    if ((await pearls.nth(i).textContent()) !== first) {
+      await pearls.nth(i).click();
+      break;
+    }
+  }
+  await expect(page.getByTestId('word-built')).toHaveText(' ');
+  const word = await build(page);
+  await expect(page.getByTestId('word-built')).toHaveText(word);
+  await expect(page.getByTestId('word-story')).toContainText('Where it comes from');
+});
+
+test('a word without a story opens on its root', async ({ page }) => {
+  await asApp(page);
+  await openLetters(page, 'bahr');
+  await page.getByTestId('word-build-open').click();
+  await build(page);
+  await expect(page.getByTestId('word-root')).toContainText('Its root');
+});
+
+test('the website’s letters window has none of it', async ({ page }) => {
+  await page.goto('/word/hikmah');
+  await waitForScene(page);
+  await page.locator('.save-anchor[data-visible="true"]').waitFor({ state: 'attached', timeout: 15000 });
+  const [x, y] = (await page.locator('.save-anchor').getAttribute('data-head'))!.split(',').map(Number);
+  await page.mouse.click(x, y);
+  await expect(page.getByTestId('anatomy-letters')).toBeVisible();
+  await expect(page.getByTestId('word-extras')).toHaveCount(0);
+});

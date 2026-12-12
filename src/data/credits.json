@@ -20,6 +20,21 @@
       "family": "IBM Plex Sans Arabic",
       "package": "@fontsource/ibm-plex-sans-arabic",
       "copyright": "Copyright 2019 IBM Corp. All rights reserved."
+    },
+    {
+      "family": "Amiri",
+      "package": "@fontsource/amiri",
+      "copyright": "Copyright 2010-2022 The Amiri Project Authors (https://github.com/aliftype/amiri)"
+    },
+    {
+      "family": "Reem Kufi",
+      "package": "@fontsource/reem-kufi",
+      "copyright": "Copyright 2015-2022 The Reem Kufi Project Authors (https://github.com/aliftype/reem-kufi)"
+    },
+    {
+      "family": "Rakkas",
+      "package": "@fontsource/rakkas",
+      "copyright": "Copyright 2017 The Rakkas Project Authors (https://github.com/zeynepakay/Rakkas)"
     }
   ]
 }

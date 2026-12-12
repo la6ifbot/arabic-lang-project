@@ -11,6 +11,7 @@ import { useDurar } from '../state/store';
 import { Modal } from './Modal';
 import './anatomy.css';
 import { isNativeApp } from '../lib/nativeApp';
+import { WordExtras } from './WordExtras';
 
 /** The iPhone app (read once at start, like src/scene/Runtime.tsx). */
 const APP = isNativeApp();
@@ -375,6 +376,13 @@ export default function Anatomy() {
             </p>
           )}
         </section>
+        {/* The app fills the space below with the word's calligraphy, a game and its story (src/ui/WordExtras.tsx);
+            kept mounted while a letter's shapes show, so a game in progress isn't lost. */}
+        {APP && (
+          <div hidden={(!!sel && !sylls) || undefined}>
+            <WordExtras word={word} letters={a.letters} />
+          </div>
+        )}
       </div>
     </Modal>
   );

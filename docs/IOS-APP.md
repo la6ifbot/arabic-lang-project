@@ -182,6 +182,24 @@ They are public by design (they ship in the site's JavaScript), so they go in as
 **Before the App Store** (not needed for TestFlight): App Store Connect → the app → App Privacy must
 list the email address (linked to the user, for app functionality) and the saved words and progress.
 
+## Calligraphy, a game and the word's story in the letters window (12 Dec 2026)
+
+Lativ, of the empty space under the letters: "fill something interesting and creative about the word";
+from the ideas, the calligraphy styles, "build the word" (tap the letters in order), and the word's
+story "presented in a hidden way", as the game's reward. In the app's letters window, before a letter
+is chosen (src/ui/WordExtras.tsx, loaded with the window, not at first paint):
+
+- **The word in five calligraphy styles**, changing every few seconds (not with reduced motion); swipe
+  or tap a dot. Naskh and Ruqʿa are the site's own faces; Amiri, Reem Kufi (Kufi) and Rakkas are trimmed
+  to the headwords' letters by scripts/subset-calligraphy.mjs (src/assets/fonts/calligraphy-*.woff2, 59
+  kB in all) and loaded with the window; all three are OFL and on the credits page. Lativ also asked
+  for Thuluth and Diwani: there is no openly licensed font for either, so they wait for a bought licence.
+- **Build the word**: its letters float scrambled as pearls; tap them in order (any pearl with the next
+  letter's shape and marks). A wrong one shakes; the word grows, joined, as it's built. Finished, it is
+  read aloud and a shell opens on its pearl: where the word comes from (its `etymology`, 102 words), or
+  else its root (src/data/roots.json: the root's meaning and relatives, and the Durar cards from the
+  same root, which open that card), or else its meaning.
+
 ## Windows in the middle (11 Dec 2026)
 
 Lativ, build 2612111540, of the “?” menu: "Optimize this menu. Center it. Remove the spaces from it.";
