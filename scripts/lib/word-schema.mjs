@@ -27,15 +27,27 @@ const bilingual = (v) => v && typeof v === 'object' && text(v.en) && text(v.ar) 
 
 /**
  * A pronunciation fix for the voice (shared/audio.ts): { "ar": "…" } (a spelling for the voice only),
- * or { "ipa": "…" } (the exact sounds), optionally with "take": 2, 3… to remake a bad file.
+ * or { "ipa": "…" } (the exact sounds), optionally with "ipaWords": { "<word>": "<sounds>" } (the exact
+ * sounds of single words, each a word of the text the voice reads: say.ar, else `ar`, the second
+ * argument) and "take": 2, 3… to remake a bad file.
  */
-export function sayError(say) {
+export function sayError(say, ar) {
   if (say === undefined) return null;
-  const msg = 'say must be { "ar": "<Arabic spelling for the voice>" } or { "ipa": "<sounds>" }, optionally with "take": 2';
+  const msg = 'say must be { "ar": "<Arabic spelling for the voice>" } or { "ipa": "<sounds>" }, optionally with "ipaWords" or "take": 2';
   if (!say || typeof say !== 'object' || Array.isArray(say)) return msg;
   const keys = Object.keys(say);
-  if (keys.some((k) => !['ar', 'ipa', 'take'].includes(k)) || keys.length === 0) return msg;
+  if (keys.some((k) => !['ar', 'ipa', 'ipaWords', 'take'].includes(k)) || keys.length === 0) return msg;
   if (say.ar !== undefined && say.ipa !== undefined) return 'say: use "ar" or "ipa", not both';
+  if (say.ipaWords !== undefined) {
+    const w = say.ipaWords;
+    if (say.ipa !== undefined) return 'say: use "ipa" or "ipaWords", not both';
+    if (!w || typeof w !== 'object' || Array.isArray(w) || Object.keys(w).length === 0) return 'say.ipaWords must be { "<word>": "<sounds>" }';
+    const words = new Set((say.ar ?? ar ?? '').split(/\s+/));
+    for (const [word, ipa] of Object.entries(w)) {
+      if (!words.has(word)) return `say.ipaWords: "${word}" is not a word of the text the voice reads (copy it exactly, marks included)`;
+      if (!(text(ipa) && !/["<>&]/.test(ipa))) return `say.ipaWords: the sounds for "${word}" must be IPA text (no quotes or < > &)`;
+    }
+  }
   if (say.ar !== undefined && !(text(say.ar) && ARABIC.test(say.ar))) return 'say.ar must be Arabic text';
   if (say.ipa !== undefined && !(text(say.ipa) && !/["<>&]/.test(say.ipa))) return 'say.ipa must be IPA text (no quotes or < > &)';
   if (say.take !== undefined && !(Number.isInteger(say.take) && say.take >= 2)) return 'say.take must be a whole number, 2 or more';
@@ -96,12 +108,12 @@ export function validateWords(words, topics = []) {
     if (!Array.isArray(w.examples) || w.examples.length < 1 || w.examples.length > 3) err('needs 1–3 examples');
     for (const ex of w.examples ?? []) {
       if (!ARABIC.test(ex.ar ?? '') || !text(ex.en)) err('example needs ar + en');
-      const bad = sayError(ex.say);
+      const bad = sayError(ex.say, ex.ar);
       if (bad) err(`example "${ex.ar}": ${bad}`);
       // The voice reads each sentence from a fully vowelled copy (docs/CONTENT.md, Voice).
       else if (!ex.say?.ar && !ex.say?.ipa) warnings.push(`${at}: example "${ex.ar}" has no fully vowelled say.ar for the voice`);
     }
-    const badSay = sayError(w.say);
+    const badSay = sayError(w.say, w.ar);
     if (badSay) err(badSay);
     if (w.audio !== undefined) err('audio is generated at build time (shared/audio.ts); use "say" to fix a pronunciation');
 
