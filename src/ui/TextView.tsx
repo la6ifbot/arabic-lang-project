@@ -6,10 +6,14 @@ import { openAnatomy } from '../state/dialogs';
 import { noteWordTap } from '../lib/wordTap';
 import { gesture, setMaxZoom, setPan, useDurar, ZOOM_FIT } from '../state/store';
 import { useSwipeInput } from '../scene/useSwipeInput';
+import { isNativeApp } from '../lib/nativeApp';
 import { CardActions } from './CardActions';
 import { PearlLabel } from './PearlLabel';
 import { WordDetails } from './WordDetails';
 import { useAnimationFrame } from './useAnimationFrame';
+
+/** The iPhone app (read once at start, like src/scene/Runtime.tsx). */
+const APP = isNativeApp();
 
 /**
  * The quiet, non-3D version: used when WebGL is unavailable, and on request as an accessible,
@@ -86,11 +90,15 @@ export function TextView({ notice, onFirstSwipe }: { notice?: string; onFirstSwi
         </article>
       )}
       <article ref={card} key={slug} className="html-card" data-testid="html-card" data-glint={glinting || undefined}>
-        <CardActions slug={slug} className="card-actions-in-card" />
+        {!APP && <CardActions slug={slug} className="card-actions-in-card" />}
         <WordDetails word={word} onHeadword={() => {
             noteWordTap();
             openAnatomy(slug);
           }} speakers />
+        {/* The app (the owner, 15 Dec 2026: the buttons at the top "are not optimized and it's getting mixed with
+            the words under"): as on the 3D card, the save pearl in the card's corner and the other buttons in a
+            row under the words. */}
+        {APP && <CardActions slug={slug} className="card-actions-in-card card-actions-app" />}
         {label && (
           <p className="card-depth" data-testid="card-depth">
             {label}

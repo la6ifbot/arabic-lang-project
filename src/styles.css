@@ -1207,6 +1207,19 @@ body[data-cursor='pointer'] .scene {
   top: 14px;
   z-index: 1;
 }
+/* The app's text-only card (src/ui/TextView.tsx): the buttons in a centred row under the words, and the save
+   pearl alone in the card's top-right corner, where the 3D card has it. */
+.card-actions-in-card.card-actions-app {
+  position: static;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+.card-actions-app .save {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
 .save {
   position: relative;
   display: flex;

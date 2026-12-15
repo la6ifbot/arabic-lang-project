@@ -260,3 +260,36 @@ test.describe('the widget tip at the foot of the app’s “?” menu', () => {
     await expect(page.getByTestId('widget-tip')).toHaveCount(0);
   });
 });
+
+test.describe('the app’s text-only card', () => {
+  // The owner, 15 Dec 2026: the buttons at the top of the text-only card "are not optimized and it's getting mixed
+  // with the words under".
+  test('its buttons sit in a row under the words, the save pearl alone in the corner', async ({ page }) => {
+    await page.addInitScript(() => Object.assign(window, { Capacitor: { isNativePlatform: () => true }, __DURAR_MOCK__: true }));
+    await page.goto('/word/matrah');
+    await waitForScene(page);
+    await page.getByTestId('help-button').tap();
+    await page.getByTestId('menu-text-view').tap();
+    await page.keyboard.press('Escape');
+    const card = page.getByTestId('html-card');
+    await expect(card).toBeVisible();
+    const row = (await card.locator('.card-actions-app').boundingBox())!;
+    const lastLine = (await card.locator('.wd-ex-en').last().boundingBox())!;
+    // The transliteration's text itself (its line is as wide as the card).
+    const translit = await card.locator('.wd-tr').evaluate((el) => {
+      const r = document.createRange();
+      r.selectNodeContents(el);
+      const b = r.getBoundingClientRect();
+      return { x: b.x, width: b.width };
+    });
+    const save = (await card.locator('.card-actions-app .save').boundingBox())!;
+    const box = (await card.boundingBox())!;
+    expect(row.y).toBeGreaterThanOrEqual(lastLine.y + lastLine.height);
+    // The row is centred on the card.
+    expect(Math.abs(row.x + row.width / 2 - (box.x + box.width / 2))).toBeLessThan(4);
+    // The pearl: in the top-right corner, clear of the transliteration.
+    expect(save.x + save.width).toBeGreaterThan(box.x + box.width - 20);
+    expect(save.y).toBeLessThan(box.y + 20);
+    expect(save.x).toBeGreaterThan(translit.x + translit.width);
+  });
+});
