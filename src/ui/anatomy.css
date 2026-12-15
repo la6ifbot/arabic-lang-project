@@ -511,6 +511,31 @@
   text-transform: uppercase;
   text-align: center;
 }
+/* The app's letters window, simplified (the owner, 15 Dec 2026: "make it simple to understand"): the
+   Letters · Syllables switch under the word at the top, then the letters or syllables, then two short
+   lines kept the same height in both views, so the calligraphy below stays where it is. */
+:root[data-app] .anat-steps {
+  margin: 10px 0 2px;
+}
+/* As tall as the largest letters, so every word's window has the same shape (a long phrase still grows). */
+:root[data-app] .anat-stage {
+  min-height: 8.8rem;
+}
+.anat-caption {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-height: 5.4rem;
+  margin-top: 2px;
+  padding: 0 12px;
+}
+.anat-caption .anat-count {
+  margin: 0;
+  font: 500 1.15rem/1.35 var(--font-en);
+}
+.anat-caption .anat-hint-top {
+  margin: 0;
+}
 /* The app's hint, with the letters (src/ui/Anatomy.tsx). */
 .anat-hint-top {
   margin-top: 6px;
