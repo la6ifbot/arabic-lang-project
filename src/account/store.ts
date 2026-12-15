@@ -8,10 +8,7 @@ import { PENDING_SAVE_KEY } from './storageKeys';
 import type { AccountUser, AuthChange, Backend, SubscriptionStatus, UrlNotice } from './types';
 import { cleanAuthUrl, hasAuthCallback, isEmailLink, readAuthUrl } from './urlState';
 import { tNow } from '../lib/uiLang';
-import { isNativeApp } from '../lib/nativeApp';
 
-/** The iPhone app (read once at start: a test's stand-in for it doesn't outlive @capacitor/core loading). */
-const APP = isNativeApp();
 
 export type AccountStatus = 'off' | 'loading' | 'signed-out' | 'signed-in';
 export type AuthMode = 'signin' | 'signup' | 'forgot' | 'reset' | 'verify-sent' | 'reset-sent' | 'verified';
@@ -326,40 +323,14 @@ export const useDataExport = create<{ state: 'idle' | 'working' | 'done' | 'erro
   message: '',
 }));
 
+/** Loaded when it's asked for, not at first paint (src/account/dataExport.ts). */
 export async function downloadMyData() {
   if (useDataExport.getState().state === 'working') return;
   useDataExport.setState({ state: 'working', message: 'Preparing your data…' });
   try {
-    const data = await (await requireBackend()).exportMyData();
-    const exportedAt = new Date().toISOString();
-    const file = { about: 'Everything Durar (durar.space) keeps about your account.', exported_at: exportedAt, ...data };
-    const text = JSON.stringify(file, null, 2) + '\n';
-    const name = `durar-my-data-${exportedAt.slice(0, 10)}.json`;
-    if (APP) {
-      // The app can't download: iOS's share sheet instead, whose "Save to Files" keeps it (src/lib/appFiles.ts).
-      const kept = await (await import('../lib/appFiles')).shareTextFile(name, text);
-      const message = kept ? 'Your data is ready as a JSON file.' : '';
-      useDataExport.setState({ state: kept ? 'done' : 'idle', message });
-      if (kept) announce(message);
-      return;
-    }
-    const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = name;
-    document.body.append(a);
-    a.click();
-    a.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
-    const message = 'Your data has been downloaded as a JSON file.';
-    useDataExport.setState({ state: 'done', message });
-    announce(message);
-  } catch (e) {
-    const message = `We couldn’t prepare your data. ${friendlyMessage(e)}`;
-    useDataExport.setState({ state: 'error', message });
-    announce(message);
-    // The app's account menu has closed, so say it where it can be seen.
-    if (APP) window.alert(message);
+    await (await import('./dataExport')).downloadMyData(requireBackend);
+  } catch {
+    useDataExport.setState({ state: 'error', message: 'We couldn’t prepare your data. Please try again.' });
   }
 }
 
