@@ -398,7 +398,7 @@ body[data-cursor='pointer'] .scene {
   color: var(--ink-soft);
 }
 
-/* The app's search results (Lativ, 12 Dec 2026: "The search menu is very bad. Optimize it and center it and
+/* The app's search results (the owner, 12 Dec 2026: "The search menu is very bad. Optimize it and center it and
    make the content inside smaller like a list view"): across the screen under the search box, above the
    keyboard, one compact row per word: meaning and sound on the left, the Arabic on the right, topics as
    small words. */

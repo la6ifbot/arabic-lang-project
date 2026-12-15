@@ -85,16 +85,40 @@ test('the hint to tap a letter sits with the letters, not over the calligraphy',
   // The owner, 12 Dec 2026: the hint above the calligraphy "mixes and confuses the user".
   await asApp(page);
   await openLetters(page, 'usturah');
+  const letters = (await page.getByTestId('anatomy-letters').boundingBox())!;
   const hint = (await page.getByTestId('anatomy-hint').boundingBox())!;
-  const steps = (await page.locator('.anat-steps').boundingBox())!;
   const head = (await page.locator('.wx-head').boundingBox())!;
-  expect(hint.y + hint.height).toBeLessThanOrEqual(steps.y);
-  expect(head.y).toBeGreaterThan(steps.y + steps.height);
+  expect(hint.y).toBeGreaterThan(letters.y);
+  expect(head.y).toBeGreaterThan(hint.y + hint.height);
   await expect(page.locator('.wx-head')).toHaveText('In calligraphy');
 });
 
+test('the letters window is simple: the switch on top, one line between, and nothing moves', async ({ page }) => {
+  // The owner, 15 Dec 2026: "I don't like this double line … make it simple to understand for the user".
+  await asApp(page);
+  await openLetters(page, 'usturah');
+  const steps = (await page.locator('.anat-steps').boundingBox())!;
+  const letters = (await page.getByTestId('anatomy-letters').boundingBox())!;
+  expect(steps.y + steps.height).toBeLessThanOrEqual(letters.y);
+  await expect(page.getByRole('dialog')).toHaveAccessibleName('أُسْطُورَة');
+  // No empty details box drawing a second line above the calligraphy.
+  await expect(page.getByTestId('anatomy-detail')).toBeHidden();
+  await expect(page.getByTestId('anatomy-count')).toHaveText("6 letters. The gaps show where they don't join.");
+  const head = (await page.locator('.wx-head').boundingBox())!.y;
+
+  await page.getByTestId('anatomy-syllables-step').click();
+  // Each syllable's sound sits under its bead and isn't repeated below.
+  await expect(page.getByTestId('anatomy-count')).toHaveText('3 syllables');
+  expect((await page.locator('.wx-head').boundingBox())!.y).toBeCloseTo(head, 0);
+
+  await page.getByTestId('anatomy-letters-step').click();
+  await page.getByTestId('anatomy-letter').nth(1).click();
+  await expect(page.getByTestId('anatomy-detail')).toBeVisible();
+  await expect(page.getByTestId('word-extras')).toBeHidden();
+});
+
 test('search results: a centred list across the screen, under the search box and above everything', async ({ page }) => {
-  // Lativ, 12 Dec 2026: "Optimize it and center it and make the content inside smaller like a list view".
+  // The owner, 12 Dec 2026: "Optimize it and center it and make the content inside smaller like a list view".
   await asApp(page);
   await page.goto('/');
   await waitForScene(page);

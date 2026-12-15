@@ -15,6 +15,22 @@ import { WordExtras } from './WordExtras';
 
 /** The iPhone app (read once at start, like src/scene/Runtime.tsx). */
 const APP = isNativeApp();
+const syllableLabel = (n: number) => `${n} syllable${n === 1 ? '' : 's'}`;
+
+/**
+ * The app's one line about the letters (the owner, 15 Dec 2026: "make it simple to understand"): the count, and
+ * how they join in words that point at what the row shows, e.g. "6 letters. The gaps show where they don't
+ * join." The website keeps the fuller sentence (joinSentence), with each letter's name.
+ */
+function lettersLine(a: ReturnType<typeof anatomy>): string {
+  const count = countLabel(a.count);
+  const pairs = a.letters.filter((l, i) => a.letters[i + 1]?.word === l.word);
+  if (!pairs.length) return `${count}.`;
+  const breaks = pairs.filter((l) => !l.joinsNext).length;
+  if (!breaks) return `${count}, all joined.`;
+  if (breaks === pairs.length) return `${count}, none joined.`;
+  return `${count}. The gaps show where they don't join.`;
+}
 
 type Stage = 'threaded' | 'letters' | 'syllables';
 
@@ -191,6 +207,18 @@ export default function Anatomy() {
   const sylls = stage === 'syllables';
   const play = pronounce.play;
 
+  const steps = (
+    <div className="anat-steps">
+      <button type="button" className="anat-step" aria-pressed={!sylls} onClick={() => setStage('letters')} data-testid="anatomy-letters-step">
+        Letters
+      </button>
+      <button type="button" className="anat-step" aria-pressed={sylls} onClick={() => setStage('syllables')} data-testid="anatomy-syllables-step">
+        Syllables
+      </button>
+      {voice && <voice.Speaker slug={slug} className="anat-speak" />}
+    </div>
+  );
+
   return (
     <Modal
       labelledBy={titleId}
@@ -229,8 +257,13 @@ export default function Anatomy() {
           <span lang="ar" dir="rtl">
             {word.ar}
           </span>
-          <span> · </span>
-          <span>{sylls ? 'Syllables' : 'Letters'}</span>
+          {/* In the app the Letters · Syllables switch sits right below, so the title is the word alone. */}
+          {!APP && (
+            <>
+              <span> · </span>
+              <span>{sylls ? 'Syllables' : 'Letters'}</span>
+            </>
+          )}
         </h2>
         <p id={descId} className="anat-sr">
           {describe(a)}
@@ -240,6 +273,10 @@ export default function Anatomy() {
             <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
           </svg>
         </button>
+
+        {/* The app (the owner, 15 Dec 2026: "make it simple to understand"): choose Letters or Syllables
+            first, at the top like an iPhone switch, and see it below; the website keeps them under the word. */}
+        {APP && steps}
 
         <div className="anat-stage">
           <div
@@ -312,29 +349,38 @@ export default function Anatomy() {
           </ol>
         </div>
 
-        <p className="anat-count" data-testid="anatomy-count">
-          {sylls ? a.syllables.map((s) => s.tr).join(' · ') : countLabel(a.count)}
-        </p>
-        <p className="anat-joins">{sylls ? `${a.syllables.length} syllable${a.syllables.length === 1 ? '' : 's'}` : joinSentence(a)}</p>
-        {/* In the app the hint sits with the letters it is about, not above the calligraphy below, where it read as
-            if that word's letters were to be tapped (the owner, 12 Dec 2026: "This line mixes and confuses the user"). */}
-        {APP && !sylls && !sel && (
-          <p className="anat-hint anat-hint-top" data-testid="anatomy-hint">
-            {letterHint(coarse)}
-          </p>
+        {APP ? (
+          // Two short lines, the same height in both views, so the calligraphy below never moves. Each
+          // syllable's sound is already under its bead, so it isn't said again here (the owner, 15 Dec 2026).
+          <div className="anat-caption">
+            <p className="anat-count" data-testid="anatomy-count">
+              {sylls ? syllableLabel(a.syllables.length) : lettersLine(a)}
+            </p>
+            {sylls ? (
+              <p className="anat-hint anat-hint-top">{a.syllables.length === 1 ? 'Said in one beat.' : 'Each one is a beat of the word.'}</p>
+            ) : (
+              // The hint sits with the letters it is about, not over the calligraphy, where it read as if that
+              // word's letters were to be tapped (the owner, 12 Dec 2026: "This line mixes and confuses the user").
+              !sel && (
+                <p className="anat-hint anat-hint-top" data-testid="anatomy-hint">
+                  {letterHint(coarse)}
+                </p>
+              )
+            )}
+          </div>
+        ) : (
+          <>
+            <p className="anat-count" data-testid="anatomy-count">
+              {sylls ? a.syllables.map((s) => s.tr).join(' · ') : countLabel(a.count)}
+            </p>
+            <p className="anat-joins">{sylls ? syllableLabel(a.syllables.length) : joinSentence(a)}</p>
+            {steps}
+          </>
         )}
 
-        <div className="anat-steps">
-          <button type="button" className="anat-step" aria-pressed={!sylls} onClick={() => setStage('letters')} data-testid="anatomy-letters-step">
-            Letters
-          </button>
-          <button type="button" className="anat-step" aria-pressed={sylls} onClick={() => setStage('syllables')} data-testid="anatomy-syllables-step">
-            Syllables
-          </button>
-          {voice && <voice.Speaker slug={slug} className="anat-speak" />}
-        </div>
-
-        <section id={detailId} className="anat-detail" aria-live="polite" hidden={sylls} data-testid="anatomy-detail">
+        {/* In the app the details box shows only with a letter's shapes, so it draws no second line above the
+            calligraphy (the owner, 15 Dec 2026: "I don't like this double line"). */}
+        <section id={detailId} className="anat-detail" aria-live="polite" hidden={sylls || (APP && !sel)} data-testid="anatomy-detail">
           {sel ? (
             <>
               <p className="anat-name">
