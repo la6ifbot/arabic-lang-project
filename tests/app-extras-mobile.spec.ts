@@ -93,6 +93,30 @@ test('the hint to tap a letter sits with the letters, not over the calligraphy',
   await expect(page.locator('.wx-head')).toHaveText('In calligraphy');
 });
 
+test('a tap ripple shows the letters can be tapped, until one has been; a second tap goes back', async ({ page }) => {
+  // The owner, 15 Dec 2026: "the user should know that they can press these letters. There's already glow but
+  // it's not enough".
+  test.slow(); // two words' scenes: on a busy machine it runs past the usual 45 s
+  await asApp(page);
+  await openLetters(page, 'fakhr');
+  const ripple = page.getByTestId('anatomy-tap');
+  await expect(ripple).toHaveCount(1);
+  await expect(page.getByTestId('anatomy-letter').first().getByTestId('anatomy-tap')).toHaveCount(1);
+  await page.getByTestId('anatomy-letter').nth(1).tap();
+  await expect(ripple).toHaveCount(0);
+  await expect(page.getByTestId('anatomy-detail')).toBeVisible();
+  await expect(page.getByTestId('anatomy-hint')).toHaveText('Tap it again to go back.');
+  // The same letter again: back to the calligraphy.
+  await page.getByTestId('anatomy-letter').nth(1).tap();
+  await expect(page.getByTestId('anatomy-detail')).toBeHidden();
+  await expect(page.getByTestId('word-extras')).toBeVisible();
+  await expect(page.getByTestId('anatomy-hint')).toHaveText('Tap a letter to see its four shapes.');
+  // Learnt: no ripple on the next word either.
+  await openLetters(page, 'hikmah');
+  await expect(page.getByTestId('anatomy-letters')).toBeVisible();
+  await expect(ripple).toHaveCount(0);
+});
+
 test('the letters window is simple: the switch on top, one line between, and nothing moves', async ({ page }) => {
   // The owner, 15 Dec 2026: "I don't like this double line … make it simple to understand for the user".
   await asApp(page);

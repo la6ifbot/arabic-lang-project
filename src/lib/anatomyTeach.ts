@@ -52,6 +52,9 @@ export function takeTeach(reducedMotion: boolean): boolean {
   return true;
 }
 
+/** Whether a letter has ever been tapped on this device (the app's tap ripple then stops for good). */
+export const letterTapLearnt = () => read().tapped;
+
 /** A letter was tapped: the lesson is learnt, so it never plays again. */
 export function noteLetterTap() {
   const s = read();

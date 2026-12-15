@@ -535,6 +535,52 @@
 }
 .anat-caption .anat-hint-top {
   margin: 0;
+  color: var(--ink-soft);
+}
+/* The tap ripple on the first letter, until a letter has been tapped (src/ui/Anatomy.tsx): a soft ring
+   that opens out from the letter, as iPhone tutorials show a tap, every few seconds. */
+.anat-tap {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: 1.15em;
+  height: 1.15em;
+  margin: -0.575em 0 0 -0.575em;
+  border: 2px solid rgba(200, 248, 248, 0.75);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+.anat-tap::before {
+  content: '';
+  position: absolute;
+  inset: 32%;
+  border-radius: 50%;
+  background: rgba(220, 250, 250, 0.4);
+}
+.anat-panel[data-settled] .anat-tap {
+  animation: anat-tap 2.6s var(--ease-water) 0.4s infinite;
+}
+@keyframes anat-tap {
+  0% {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  18% {
+    opacity: 0.95;
+    transform: scale(0.7);
+  }
+  65%,
+  100% {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .anat-panel[data-settled] .anat-tap {
+    animation: none;
+    opacity: 0.6;
+  }
 }
 /* The app's hint, with the letters (src/ui/Anatomy.tsx). */
 .anat-hint-top {
