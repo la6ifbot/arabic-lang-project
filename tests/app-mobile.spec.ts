@@ -169,6 +169,36 @@ test.describe('a held speaker plays slowly in the app', () => {
     await expect(page.getByTestId('menu-slow-voice')).toHaveCount(0);
     await expect(page.getByTestId('help-box')).toContainText('Hold a speaker');
   });
+
+  test('a bubble over the speaker says a hold plays it slowly, until a speaker has been held', async ({ page }) => {
+    // The owner, 15 Dec 2026: "there should be a little smart hint … that they can hold it for slow speech".
+    await asApp(page);
+    await page.addInitScript(() => {
+      HTMLMediaElement.prototype.play = () => Promise.resolve();
+    });
+    await page.goto('/word/durrah');
+    await waitForScene(page);
+    const speaker = page.locator('.save-anchor').getByTestId('speak-word');
+    const bubble = page.getByTestId('slow-hint');
+    await speaker.tap();
+    await expect(bubble).toHaveCount(0);
+    await speaker.tap();
+    await expect(bubble).toHaveText('Hold for a slower voice');
+    // Over the speaker, and within the screen.
+    const b = (await bubble.boundingBox())!;
+    const s = (await speaker.boundingBox())!;
+    expect(b.y + b.height).toBeLessThanOrEqual(s.y);
+    expect(b.x).toBeGreaterThanOrEqual(0);
+    expect(b.x + b.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+    // A hold: the bubble goes, and never comes back.
+    await speaker.dispatchEvent('pointerdown', { pointerType: 'touch', isPrimary: true, button: 0 });
+    await page.waitForTimeout(700);
+    await speaker.dispatchEvent('pointerup', { pointerType: 'touch', isPrimary: true, button: 0 });
+    await speaker.dispatchEvent('click');
+    await expect(bubble).toHaveCount(0);
+    const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('durar-slow-hint') ?? 'null'));
+    expect(stored).toEqual({ taps: 2, held: true });
+  });
 });
 
 test.describe('the whole sea, shuffled, in the app’s sea menu', () => {
