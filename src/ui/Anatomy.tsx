@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { anatomy, countLabel, describe, joinSentence, positional, shapes, type Form, type Letter } from '../../shared/anatomy';
-import { hasCoarsePointer, letterHint, noteLetterTap, takeTeach } from '../lib/anatomyTeach';
+import { hasCoarsePointer, letterHint, letterTapLearnt, noteLetterTap, takeTeach } from '../lib/anatomyTeach';
 import { prefersReducedMotion } from '../lib/device';
 import { pronounce } from '../lib/pronounce';
 import { useVoiceModule, withVoice } from '../lib/voiceLoader';
@@ -86,6 +86,9 @@ export default function Anatomy() {
   const [closingNow, setClosingNow] = useState(false);
   const [settled, setSettled] = useState(false);
   const [selected, setSelected] = useState<number | null>(null);
+  // The app's tap ripple on the first letter (the owner, 15 Dec 2026: "the user should know that they can
+  // press these letters. There's already glow but it's not enough"): until a letter has been tapped, ever.
+  const [tapLearnt, setTapLearnt] = useState(() => !APP || letterTapLearnt());
   const [focusIdx, setFocusIdx] = useState(0);
   const [style, setStyle] = useState<CSSProperties>({});
   // The teaching animation (peek and glint) plays once the letters settle, the first few times only.
@@ -185,8 +188,10 @@ export default function Anatomy() {
 
   const select = (i: number) => {
     setFocusIdx(i);
-    setSelected(i);
+    // In the app a second tap on the open letter closes it, back to the calligraphy.
+    setSelected(APP && selected === i ? null : i);
     if (teach) setTeach(false);
+    setTapLearnt(true);
     noteLetterTap();
   };
   const onRowKey = (e: KeyboardEvent) => {
@@ -321,6 +326,7 @@ export default function Anatomy() {
                   {l.base + l.marks}
                 </span>
                 {l.doubled && <span className="anat-doubled" aria-hidden="true" />}
+                {i === 0 && !tapLearnt && !sel && <i className="anat-tap" aria-hidden="true" data-testid="anatomy-tap" />}
                 {i === 0 && teach && (
                   <span className="anat-peek" aria-hidden="true" data-testid="anatomy-peek">
                     {l.base + l.marks}
@@ -361,11 +367,9 @@ export default function Anatomy() {
             ) : (
               // The hint sits with the letters it is about, not over the calligraphy, where it read as if that
               // word's letters were to be tapped (the owner, 12 Dec 2026: "This line mixes and confuses the user").
-              !sel && (
-                <p className="anat-hint anat-hint-top" data-testid="anatomy-hint">
-                  {letterHint(coarse)}
-                </p>
-              )
+              <p className="anat-hint anat-hint-top" data-testid="anatomy-hint">
+                {sel ? 'Tap it again to go back.' : letterHint(coarse)}
+              </p>
             )}
           </div>
         ) : (
