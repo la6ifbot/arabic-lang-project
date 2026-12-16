@@ -8,22 +8,27 @@ Connect, never into this file.
 The screenshots: `scripts/app-store-shots.mjs` photographs eight screens of the app in each language, and
 `scripts/app-store-frames.mjs` sets each on Durar's deep sea under a one-line headline
 (`app-store-shots/en-store` and `app-store-shots/ar-store`, 1290 × 2796, Apple's 6.9-inch iPhone size). Run
-both again after changes to the screens.
+both again after changes to the screens. App Store Connect's slot (December 2026) is *iPhone with Dynamic
+Island (medium display)*, which takes 1179 × 2556: the same shape, so the pictures are scaled down to it
+(16 Dec 2026, the copies the owner uploaded).
 
 ## The steps
 
 1. **Upload a build with the privacy file** (`ios/App/App/PrivacyInfo.xcprivacy`): any TestFlight build from
    after it was merged.
 2. App Store Connect → **Apps → Durar · Arabic Words → Distribution → iOS App 1.0** (left column).
-3. **Screenshots**: under *iPhone 6.9" Display*, drag in `app-store-shots/en-store/1-card.png` to `8-…png`, in
-   order.
+3. **Screenshots**: under *iPhone with Dynamic Island (medium display)*, drag in
+   `app-store-shots/en-store/1-card.png` to `8-…png` scaled to 1179 × 2556, in order. Leave iPad, Apple Watch
+   and iPhone Duo empty (the app is iPhone-only; Apple reuses the iPhone pictures).
 4. **Texts** for English (below): promotional text, description, keywords, support URL, marketing URL.
 5. **Arabic**: at the top right of the version page, the language menu (*English (U.S.)*) → **Add
    Language → Arabic**. Then the Arabic texts (below) and `app-store-shots/ar-store/1…8`.
 6. **Build**: *Add Build*, then choose the newest one.
 7. **App Information** (left column): name and subtitle in each language, category, content rights, age
    rating (all below).
-8. **Pricing and Availability**: *Free*, all countries and regions.
+8. **Pricing and Availability**: *Free*, all countries and regions **except China mainland**, which needs
+   Chinese filings (a security assessment, and one for AI-made content: the voice) that need a company there
+   (16 Dec 2026).
 9. **App Privacy** (left column): the answers below, and the privacy policy URL.
 10. **App Review Information** on the version page: your contact details, the review account (below),
     and the notes.
@@ -133,7 +138,8 @@ pass, nothing about the person. **Privacy Policy URL**: https://durar.space/priv
 
 ## App Review Information
 
-**Sign-in required**: *No* (everything works without an account). Still give a review account, so the
+**Sign-in required**: everything works without an account, but tick the box anyway: it is the only way to
+open the *Sign-In Information* fields. The notes say an account is optional. Give a review account, so the
 reviewer can try My Pearls without waiting for a confirmation email:
 
 1. On durar.space, **Sign in → Create an account** with an address you can read (for example your own
