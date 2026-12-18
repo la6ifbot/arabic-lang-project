@@ -177,7 +177,7 @@
   "fard": [{"ex": 0, "w": "جنوب", "ar": "جَنُوب", "en": "south", "src": "Hans Wehr"}],
   "shawlah": [{"ex": 0, "w": "ذيل", "ar": "ذَيْل", "en": "tail", "src": "Hans Wehr"}],
   "thuban": [{"ex": 0, "w": "خمسة", "ar": "خَمْسَة", "en": "five", "src": "Hans Wehr"}, {"ex": 1, "w": "بين", "ar": "بَيْنَ", "en": "between", "src": "Hans Wehr"}],
-  "qaid": [{"ex": 0, "w": "آخر", "ar": "آخِر", "en": "last", "src": "Hans Wehr"}, {"ex": 1, "w": "جيشه", "ar": "جَيْش", "en": "army", "src": "Hans Wehr"}],
+  "qaid": [{"ex": 0, "w": "جيشه", "ar": "جَيْش", "en": "army", "src": "Hans Wehr"}, {"ex": 1, "w": "آخر", "ar": "آخِر", "en": "last", "src": "Hans Wehr"}],
   "dubb": [{"ex": 0, "w": "الأكبر", "ar": "أَكْبَر", "en": "bigger, biggest", "src": "Hans Wehr"}],
   "suhayl": [{"ex": 0, "w": "برد", "ar": "بَرَدَ", "en": "to get cold, cool down", "src": "Hans Wehr"}],
   "shira-star": [{"ex": 0, "w": "سمائنا", "ar": "سَمَاء", "en": "sky", "src": "Hans Wehr"}],
