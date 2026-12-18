@@ -12,9 +12,21 @@ test.describe('over the 3D card', () => {
     const anchor = page.locator('.save-anchor');
 
     const tapHeadword = async () => {
-      // Let the card finish settling, so the tap lands where the headword is now.
-      await page.waitForTimeout(800);
-      const [x, y] = (await anchor.getAttribute('data-head'))!.split(',').map(Number);
+      // Let the card finish settling, so the tap lands where the headword is now: its place unchanged for
+      // half a second (a fixed wait raced the last move when the speakers loaded sooner, 18 Dec 2026).
+      let last = '';
+      let since = Date.now();
+      await expect
+        .poll(
+          async () => {
+            const now = (await anchor.getAttribute('data-head')) ?? '';
+            if (now !== last) [last, since] = [now, Date.now()];
+            return Date.now() - since >= 500;
+          },
+          { timeout: 10_000, intervals: [100] },
+        )
+        .toBe(true);
+      const [x, y] = last.split(',').map(Number);
       await page.mouse.click(x, y);
     };
 

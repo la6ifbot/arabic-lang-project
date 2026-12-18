@@ -2,7 +2,6 @@ import { useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { isNativeApp } from '../lib/nativeApp';
 import { audioOf } from '../lib/audioKeys';
-import { noteHeld, noteTap } from '../lib/slowHint';
 import { play, setSlow, useVoice, type Sentence } from '../lib/voice';
 import { WORD_BY_SLUG } from '../lib/words';
 
@@ -62,13 +61,9 @@ function SpeakButton({
         aria-keyshortcuts={keys}
         aria-busy={phase === 'loading' || undefined}
         title={APP ? `${label} (hold to hear it slowly)` : keys ? `${label} (${keys})` : label}
-        onClick={(e) => {
+        onClick={() => {
           if (hold.current.slow) hold.current.slow = false;
-          else {
-            play(audio, what, sentence);
-            // Now and then, a bubble says a hold plays it slowly (src/lib/slowHint.ts).
-            if (APP) noteTap(e.currentTarget);
-          }
+          else play(audio, what, sentence);
         }}
         onPointerDown={(e) => {
           e.stopPropagation();
@@ -77,7 +72,6 @@ function SpeakButton({
           endHold();
           hold.current.timer = window.setTimeout(() => {
             hold.current.slow = true;
-            noteHeld();
             play(audio, what, sentence, true);
           }, HOLD_MS);
         }}

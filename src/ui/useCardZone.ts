@@ -5,6 +5,8 @@ import { cardZone } from '../state/anchors';
 /** Space between the card and the controls around it, and between the card and its button row. */
 const GAP = 12;
 const ROW_GAP = 8;
+/** Between the app's button row and the line under it (styles.css, .slow-line). */
+const LINE_GAP = 6;
 /** Never closer than this to the screen's sides (inside the safe area). */
 const SIDE = 14;
 
@@ -43,7 +45,10 @@ export function useCardZone(enabled: boolean) {
       const right = inset('right') + SIDE;
       const cx = (left + width - right) / 2;
       const row = app.querySelector<HTMLElement>('.save-anchor .card-actions');
-      const rowH = Math.max(44, row?.offsetHeight ?? 0);
+      // The app's line under the row (.slow-line, src/ui/CardActions.tsx) needs room too.
+      const line = row?.querySelector<HTMLElement>('.slow-line');
+      const lineH = line ? line.offsetHeight + LINE_GAP : 0;
+      const rowH = Math.max(44, row?.offsetHeight ?? 0) + lineH;
       const rowW = Math.max(4 * 46, row?.offsetWidth ?? 0);
 
       const tops = visible(TOP.join(','));
@@ -68,7 +73,8 @@ export function useCardZone(enabled: boolean) {
         left,
         right,
         rowWidth: row?.offsetWidth ?? 0,
-        rowHeight: row?.offsetHeight ?? 0,
+        // With the line, so the note under the row (src/ui/ProgressNote.tsx, --row-bottom) sits below it.
+        rowHeight: (row?.offsetHeight ?? 0) + lineH,
         version: cardZone.version + 1,
       });
       app.dataset.zone = `${Math.round(top)},${Math.round(bottom - rowH - ROW_GAP)}`;
