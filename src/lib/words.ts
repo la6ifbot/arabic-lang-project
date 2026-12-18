@@ -12,11 +12,12 @@ export const WORD_BY_SLUG: ReadonlyMap<string, WordCore> = new Map(WORDS.map((w)
 export const TODAY = pearlOfTheDay(WORDS);
 
 /**
- * Words the iPhone app leaves out of its cards and search (the owner, 9 Dec 2026: زَبَرْجَد). They stay in
- * the data, so the website, the daily email and the Pearl of the Day schedule are unchanged (zabarjad's
- * day there is 24 Jan 2028), and a saved one still shows in My Pearls.
+ * Words the iPhone app leaves out of its cards and search (the owner, 9 Dec 2026: زَبَرْجَد; 18 Dec 2026:
+ * طَرْخُون, "remove"). They stay in the data, so the website, the daily email and the Pearl of the Day
+ * schedule are unchanged (their days there: zabarjad 24 Jan 2028, tarkhun 16 Mar 2028), and a saved one
+ * still shows in My Pearls.
  */
-const APP_HIDDEN: ReadonlySet<string> = new Set(['zabarjad']);
+const APP_HIDDEN: ReadonlySet<string> = new Set(['zabarjad', 'tarkhun']);
 export const inApp = (slug: string) => !(APP_HIDDEN.has(slug) && typeof window !== 'undefined' && isNativeApp());
 
 const AR_MARKS = /[ؐ-ًؚ-ٰٟۖ-ۭـ]/g;
