@@ -118,7 +118,7 @@
   "mintaqah": [{"ex": 0, "w": "الطرف", "ar": "طَرَف", "en": "end, edge", "src": "Hans Wehr"}],
   "shawlah": [{"ex": 0, "w": "ذيل", "ar": "ذَيْل", "en": "tail", "src": "Hans Wehr"}],
   "thuban": [{"ex": 0, "w": "القطب", "ar": "قُطْب", "en": "pole", "src": "Hans Wehr"}, {"ex": 1, "w": "زحف", "ar": "زَحَفَ", "en": "to crawl, creep", "src": "Hans Wehr"}],
-  "qaid": [{"ex": 0, "w": "الدب", "ar": "دُبّ", "en": "bear", "src": "Hans Wehr"}, {"ex": 1, "w": "جيشه", "ar": "جَيْش", "en": "army", "src": "Hans Wehr"}],
+  "qaid": [{"ex": 0, "w": "جيشه", "ar": "جَيْش", "en": "army", "src": "Hans Wehr"}, {"ex": 1, "w": "الدب", "ar": "دُبّ", "en": "bear", "src": "Hans Wehr"}],
   "suhayl": [{"ex": 0, "w": "طلع", "ar": "طَلَعَ", "en": "to rise (of a star or the sun)", "src": "Hans Wehr"}],
   "shira-star": [{"ex": 0, "w": "لمعانا", "ar": "لَمَعَان", "en": "brightness, shine", "src": "Hans Wehr"}],
   "jady": [{"ex": 0, "w": "خافتا", "ar": "خَافِت", "en": "faint, dim", "src": "Hans Wehr"}],
