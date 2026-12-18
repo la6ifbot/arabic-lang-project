@@ -170,34 +170,29 @@ test.describe('a held speaker plays slowly in the app', () => {
     await expect(page.getByTestId('help-box')).toContainText('Hold a speaker');
   });
 
-  test('a bubble over the speaker says a hold plays it slowly, until a speaker has been held', async ({ page }) => {
-    // The owner, 15 Dec 2026: "there should be a little smart hint … that they can hold it for slow speech".
+  test('a quiet line under the row always says a hold plays it slowly', async ({ page }) => {
+    // The owner, 18 Dec 2026, on the bubble of 15 Dec: "I want it somehow always be there for users"; chose "a
+    // small line, always there".
     await asApp(page);
-    await page.addInitScript(() => {
-      HTMLMediaElement.prototype.play = () => Promise.resolve();
-    });
     await page.goto('/word/durrah');
     await waitForScene(page);
-    const speaker = page.locator('.save-anchor').getByTestId('speak-word');
-    const bubble = page.getByTestId('slow-hint');
-    await speaker.tap();
-    await expect(bubble).toHaveCount(0);
-    await speaker.tap();
-    await expect(bubble).toHaveText('Hold for a slower voice');
-    // Over the speaker, and within the screen.
-    const b = (await bubble.boundingBox())!;
-    const s = (await speaker.boundingBox())!;
-    expect(b.y + b.height).toBeLessThanOrEqual(s.y);
-    expect(b.x).toBeGreaterThanOrEqual(0);
-    expect(b.x + b.width).toBeLessThanOrEqual(page.viewportSize()!.width);
-    // A hold: the bubble goes, and never comes back.
-    await speaker.dispatchEvent('pointerdown', { pointerType: 'touch', isPrimary: true, button: 0 });
-    await page.waitForTimeout(700);
-    await speaker.dispatchEvent('pointerup', { pointerType: 'touch', isPrimary: true, button: 0 });
-    await speaker.dispatchEvent('click');
-    await expect(bubble).toHaveCount(0);
-    const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('durar-slow-hint') ?? 'null'));
-    expect(stored).toEqual({ taps: 2, held: true });
+    const row = page.locator('.save-anchor .card-actions');
+    const line = page.getByTestId('slow-line');
+    await expect(line).toHaveText('Hold a speaker for a slower voice');
+    await expect(line).toBeVisible();
+    // Under the row, centred on it, on one line, and clear of the Previous / I know it / Next buttons.
+    const r = (await row.boundingBox())!;
+    const l = (await line.boundingBox())!;
+    const controls = (await page.getByTestId('swipe-controls').boundingBox())!;
+    expect(l.y).toBeGreaterThanOrEqual(r.y + r.height);
+    expect(Math.abs(l.x + l.width / 2 - (r.x + r.width / 2))).toBeLessThan(2);
+    expect(l.height).toBeLessThan(24);
+    expect(l.y + l.height).toBeLessThanOrEqual(controls.y);
+    expect(l.x).toBeGreaterThanOrEqual(0);
+    expect(l.x + l.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+    // In Arabic menus, in Arabic.
+    await page.getByTestId('lang-button').tap();
+    await expect(line).toHaveText('اضغط مطوّلًا على السمّاعة لصوت أبطأ');
   });
 });
 

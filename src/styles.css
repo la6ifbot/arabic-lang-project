@@ -1184,6 +1184,20 @@ body[data-cursor='pointer'] .scene {
 :root[data-app] .listen:not([data-played]) .listen-sentence {
   display: inline-flex;
 }
+/* The app's line under the row: a hold plays it slowly (src/ui/CardActions.tsx). It hangs below the row's
+   pill, centred, so it moves and fades with it; src/ui/useCardZone.ts leaves room for it above the controls. */
+.slow-line {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  white-space: nowrap;
+  color: var(--ink-soft);
+  font: 500 0.78rem/1.25 var(--font-ui);
+  opacity: 0.85;
+  pointer-events: none;
+}
 /* Listen: the word, and its sentence (on phones once something has played). */
 .listen {
   display: inline-flex;
