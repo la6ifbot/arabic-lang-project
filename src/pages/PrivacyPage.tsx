@@ -90,7 +90,7 @@ export default function PrivacyPage() {
 
         <h2>Cookies</h2>
         <p>
-          None, and no analytics. Your browser only remembers what Durar needs to work, such as keeping you signed in and
+          Durar sets no cookies and uses no analytics. Your browser only remembers what Durar needs to work, such as keeping you signed in and
           which tips you’ve already seen.
         </p>
 
