@@ -1,5 +1,6 @@
 import { useRef } from 'react';
-import { ACTION_LABEL, dragPreview, type SwipeAction } from '../lib/swipeGesture';
+import { ACTION_LABEL, ACTION_LABEL_AR, dragPreview, type SwipeAction } from '../lib/swipeGesture';
+import { tNow } from '../lib/uiLang';
 import { gesture } from '../state/store';
 import { useAnimationFrame } from './useAnimationFrame';
 
@@ -25,7 +26,7 @@ export function DragLabel() {
     // Faint at first, clear once the drag has gone far enough to commit.
     const opacity = preview ? (0.15 + 0.85 * preview.strength).toFixed(2) : '0';
     if (action !== shown.current.action && action) {
-      p.textContent = ACTION_LABEL[action];
+      p.textContent = tNow(ACTION_LABEL[action], ACTION_LABEL_AR[action]);
       p.dataset.action = action;
     }
     if (opacity !== shown.current.opacity) {

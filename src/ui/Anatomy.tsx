@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
-import { anatomy, countLabel, describe, joinSentence, positional, shapes, TATWEEL, ZWJ, type Form, type Letter } from '../../shared/anatomy';
+import { anatomy, countLabel, describe, joinSentence, positional, shapes, TATWEEL, type Form, type Letter } from '../../shared/anatomy';
 import { hasCoarsePointer, letterHint, letterTapLearnt, noteLetterTap, takeTeach } from '../lib/anatomyTeach';
 import { prefersReducedMotion } from '../lib/device';
 import { pronounce } from '../lib/pronounce';
@@ -16,10 +16,10 @@ import { useT, useUiDir, useUiLang } from '../lib/uiLang';
 
 /** The iPhone app (read once at start, like src/scene/Runtime.tsx). */
 const APP = isNativeApp();
-/** What joins a letter's shape to its neighbours. The app runs on Apple's text engine, which ignores a lone zero-width
- *  joiner (every shape came out as the standalone one; the owner, 23 Dec 2026), so there the joins are tatweels:
- *  مـ ـمـ ـم, as a textbook writes them. The website keeps the invisible joiner. */
-const JOIN = APP ? TATWEEL : ZWJ;
+/** What joins a letter's shape to its neighbours: tatweels, مـ ـمـ ـم, as a textbook writes them. Apple's text engine
+ *  (the app, and Safari on the website) ignores a lone zero-width joiner, so every shape came out as the standalone one
+ *  (the owner, 23 Dec 2026); a tatweel joins everywhere. The website too (the owner, 23 Dec 2026: "yes"). */
+const JOIN = TATWEEL;
 const syllableLabel = (n: number) => `${n} syllable${n === 1 ? '' : 's'}`;
 
 /** A count in Arabic: حرف واحد, حرفان, 3 أحرف … 10 أحرف, 11 حرفًا (digits as in the app's other Arabic text). */

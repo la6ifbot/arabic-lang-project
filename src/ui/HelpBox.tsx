@@ -14,6 +14,8 @@ import { ReminderToggle } from './ReminderToggle';
 
 /** The app's widget tip at the menu's foot, loaded with the open menu (src/ui/WidgetTip.tsx). */
 const WidgetTip = lazy(() => import('./WidgetTip'));
+const loadHelpAr = () => import('./HelpListAr');
+const HelpListAr = lazy(loadHelpAr);
 import { useDurar } from '../state/store';
 
 // Read at startup, before the site tidies the URL. An email or sign-in link landing never opens it,
@@ -60,6 +62,10 @@ export function HelpBox({ ready = false, textToggle = false }: { ready?: boolean
   const t = useT();
   const ar = useUiLang((s) => s.lang === 'ar');
   const dir = useUiDir();
+  // Ready before the box opens.
+  useEffect(() => {
+    if (ar) void loadHelpAr();
+  }, [ar]);
 
   useEffect(() => {
     // Not over a dialog or a linked word or topic: those visitors came for something else.
@@ -112,45 +118,10 @@ export function HelpBox({ ready = false, textToggle = false }: { ready?: boolean
           {t('How it works', 'طريقة الاستخدام')}
         </h2>
         {ar ? (
-          <ul className="help-list">
-            {/* First (the owner, 23 Dec 2026: "make the users aware that they can press the letter... it's not in ?"). */}
-            <li>
-              <span className="help-key">اضغط على الكلمة العربية الكبيرة</span> لترى حروفها، وأشكال كل حرف، ومقاطعها.
-            </li>
-            <li>
-              <span className="help-key">اسحب يمينًا</span> للكلمة التالية، كأنك تقلّب صفحة في كتاب عربي.
-            </li>
-            <li>
-              <span className="help-key">اسحب يسارًا</span> للعودة إلى الكلمة السابقة، وزرّ <bdi lang="en">Previous</bdi> يفعل
-              الشيء نفسه.
-            </li>
-            <li>
-              <span className="help-key">اسحب للأعلى</span> إذا كنت تعرف الكلمة، فتغوص اللؤلؤة في الأعماق وتعود لاحقًا. غيّرت
-              رأيك؟ اضغط <bdi lang="en">Undo</bdi>.
-            </li>
-            <li>الكلمات التي لا تحدّدها تعود من تلقاء نفسها في موعدها.</li>
-            <li>
-              <bdi lang="en" className="help-key">
-                Words to learn
-              </bdi>
-              : يعرض الكتاب تحت البطاقة كلمةً لتتعلّمها من كل جملة، مع معناها.
-            </li>
-            <li>
-              <span className="help-key">اضغط مطوّلًا على مكبّر الصوت</span> لتسمع الكلمة أو الجملة ببطء.
-            </li>
-            <li>
-              <span className="help-key">اضغط على لؤلؤة</span> في الخلفية لتقريبها.
-            </li>
-            <li>
-              <span className="help-key">ابحث</span> بالعربية أو الإنجليزية في الأعلى.
-            </li>
-            {accountsMode !== 'off' && (
-              <li>
-                <span className="help-key">احفظ</span> كلمةً باللؤلؤة الصغيرة على بطاقتها، وسجّل الدخول لتبقى لآلئك على كل
-                أجهزتك.
-              </li>
-            )}
-          </ul>
+          // Only the app shows it, so it loads apart: the website's first paint doesn't carry it.
+          <Suspense fallback={null}>
+            <HelpListAr />
+          </Suspense>
         ) : (
           <ul className="help-list">
             <li>

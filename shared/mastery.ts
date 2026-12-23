@@ -93,6 +93,15 @@ export function returnsIn(p: Pick<Progress, 'dueAt'>, now: number): string {
   return d === 0 ? 'now' : d === 1 ? 'tomorrow' : `in ${d} days`;
 }
 
+/** The same in Arabic, with Western digits as in the app's menus: الآن، غدًا، بعد يومين، بعد 3 أيام، بعد 11 يومًا. */
+export function returnsInAr(p: Pick<Progress, 'dueAt'>, now: number): string {
+  const d = daysUntilDue(p, now);
+  if (d === 0) return 'الآن';
+  if (d === 1) return 'غدًا';
+  if (d === 2) return 'بعد يومين';
+  return `بعد ${d} ${d <= 10 ? 'أيام' : 'يومًا'}`;
+}
+
 /** Validates an untrusted value (browser storage, the network) as a Progress row. */
 export function asProgress(v: unknown): Progress | null {
   if (!v || typeof v !== 'object') return null;
