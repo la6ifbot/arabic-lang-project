@@ -11,7 +11,7 @@ import { loadConfig } from '../../server/config';
 import { memorySender } from '../../server/email/memory';
 import type { EmailWord } from '../../server/email/templates';
 import { buildMime } from '../../server/email/mime';
-import { handleConfirm, handleDaily, handleHealth, handleSubscribe, handleUnsubscribe, type AccountUser, type Deps } from '../../server/handlers';
+import { handleConfirm, handleDaily, handleHealth, handleReport, handleSubscribe, handleUnsubscribe, type AccountUser, type Deps } from '../../server/handlers';
 import { pgStore } from '../../server/store';
 import { pearlForDate } from '../../shared/pearlOfTheDay';
 
@@ -311,5 +311,77 @@ describe.skipIf(!ADMIN_URL)('email handlers (PostgreSQL)', () => {
     expect(mailer.sent[0].to).toBe('alerts@example.com');
     expect(mailer.sent[0].text).toContain('2 send(s) failed.');
     clock = new Date(`${Y}-10-01T05:15:00Z`);
+  });
+
+  test('reports on a card: kept anonymously, 10 an hour from one address, emailed to the owner once a morning', async () => {
+    const slug = (words as EmailWord[])[0].slug;
+    const { deps } = makeDeps();
+    for (let i = 0; i < 10; i++) {
+      expect((await handleReport(post('/api/report', { slug, kind: 'voice', note: i ? null : 'the ج is wrong', lang: 'ar' }), deps)).status).toBe(200);
+    }
+    expect((await handleReport(post('/api/report', { slug, kind: 'voice' }), deps)).status).toBe(429);
+    // Another address still can.
+    expect((await handleReport(post('/api/report', { slug, kind: 'meaning' }, { 'x-forwarded-for': '198.51.100.4' }), deps)).status).toBe(200);
+    const { rows } = await client.query(`select word_slug, kind, note, ui_lang, source, ip_hash from public.card_reports order by id`);
+    expect(rows).toHaveLength(11);
+    expect(rows[0]).toMatchObject({ word_slug: slug, kind: 'voice', note: 'the ج is wrong', ui_lang: 'ar', source: 'app' });
+    expect(rows[0].ip_hash).not.toContain('203.0.113.9');
+
+    clock = new Date(`${Y}-10-05T05:15:00Z`);
+    const reportMails = (m: { sent: { subject: string; to: string }[] }) => m.sent.filter((e) => /new reports? on cards/.test(e.subject));
+    const first = makeDeps();
+    expect(await (await handleDaily(cron(), first.deps)).json()).toMatchObject({ reports: 11 });
+    expect(reportMails(first.mailer)).toEqual([expect.objectContaining({ to: OWNER, subject: 'Durar: 11 new reports on cards' })]);
+    expect(Number((await client.query(`select count(*) from public.card_reports where emailed_at is null`)).rows[0].count)).toBe(0);
+
+    // Ten minutes later, same morning: nothing more.
+    clock = new Date(`${Y}-10-05T05:25:00Z`);
+    const again = makeDeps();
+    await handleReport(post('/api/report', { slug, kind: 'other' }, { 'x-forwarded-for': '198.51.100.5' }), again.deps);
+    expect(await (await handleDaily(cron(), again.deps)).json()).toMatchObject({ reports: 'already_sent' });
+    expect(reportMails(again.mailer)).toHaveLength(0);
+
+    // The next morning it goes out; a test run would have left it alone.
+    clock = new Date(`${Y}-10-06T05:15:00Z`);
+    const test1 = makeDeps();
+    await handleDaily(cron('?test=1'), test1.deps);
+    expect(reportMails(test1.mailer)).toHaveLength(0);
+    const next = makeDeps();
+    expect(await (await handleDaily(cron(), next.deps)).json()).toMatchObject({ reports: 1 });
+    expect(reportMails(next.mailer)[0].subject).toBe('Durar: 1 new report on cards');
+
+    // The Google Sheet asks for what it doesn't have yet, oldest first.
+    const all = await pgStore(client).reportsAfter(0, 500);
+    expect(all).toHaveLength(12);
+    expect(all.map((r) => r.id)).toEqual(all.map((r) => r.id).sort((a, b) => a - b));
+    expect((await pgStore(client).reportsAfter(all[9].id, 500)).map((r) => r.id)).toEqual([all[10].id, all[11].id]);
+    expect(await pgStore(client).reportsAfter(0, 3)).toHaveLength(3);
+
+    // Each morning's look also tidies up: address hashes go after an hour, reports after a year.
+    await client.query(`update public.card_reports set created_at = created_at - interval '2 hours'`);
+    await client.query(`update public.card_reports set created_at = now() - interval '13 months' where id = (select min(id) from public.card_reports)`);
+    await pgStore(client).reportsUnsent(10);
+    const left = (await client.query(`select count(*)::int as n, count(ip_hash)::int as hashed from public.card_reports`)).rows[0];
+    expect(left).toEqual({ n: 11, hashed: 0 });
+    clock = new Date(`${Y}-10-01T05:15:00Z`);
+  });
+
+  test('nobody reaches card_reports through the API directly', async () => {
+    for (const role of ['anon', 'authenticated']) {
+      await client.query('begin');
+      try {
+        await client.query(`set local role ${role}`);
+        await expect(client.query(`select * from public.card_reports`)).rejects.toThrow(/permission denied/);
+      } finally {
+        await client.query('rollback');
+      }
+      await client.query('begin');
+      try {
+        await client.query(`set local role ${role}`);
+        await expect(client.query(`select public.card_report('x', 'voice', null, 'en', 'app', null)`)).rejects.toThrow(/permission denied/);
+      } finally {
+        await client.query('rollback');
+      }
+    }
   });
 });

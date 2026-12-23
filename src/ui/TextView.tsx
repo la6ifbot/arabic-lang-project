@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useAccount } from '../account/store';
 import { WORD_BY_SLUG } from '../lib/words';
 import { progressLabel, useProgress } from '../state/progress';
@@ -14,6 +14,8 @@ import { useAnimationFrame } from './useAnimationFrame';
 
 /** The iPhone app (read once at start, like src/scene/Runtime.tsx). */
 const APP = isNativeApp();
+// The app's report flag (src/ui/ReportButton.tsx) loads after the first paint.
+const ReportButton = lazy(() => import('./ReportButton'));
 
 /**
  * The quiet, non-3D version: used when WebGL is unavailable, and on request as an accessible,
@@ -99,6 +101,13 @@ export function TextView({ notice, onFirstSwipe }: { notice?: string; onFirstSwi
             the words under"): as on the 3D card, the save pearl in the card's corner and the other buttons in a
             row under the words. */}
         {APP && <CardActions slug={slug} className="card-actions-in-card card-actions-app" />}
+        {APP && (
+          <div className="card-report">
+            <Suspense fallback={null}>
+              <ReportButton slug={slug} />
+            </Suspense>
+          </div>
+        )}
         {label && (
           <p className="card-depth" data-testid="card-depth">
             {label}

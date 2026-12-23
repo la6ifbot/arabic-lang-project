@@ -1,6 +1,6 @@
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { cardZone, cornerAnchor, headAnchor, saveAnchor, wordTap } from '../state/anchors';
+import { cardZone, cornerAnchor, headAnchor, reportAnchor, saveAnchor, wordTap } from '../state/anchors';
 import { gesture } from '../state/store';
 import { CARD_H, CARD_W } from './layout';
 import { focusedCard } from './PearlCard';
@@ -84,6 +84,14 @@ export function SaveAnchor() {
       const at = `translate3d(${Math.round(((inCorner.x + 1) / 2) * size.width)}px, ${Math.round(((1 - inCorner.y) / 2) * size.height)}px, 0)`;
       if (pin.style.transform !== at) pin.style.transform = at;
       if ((pin.dataset.visible === 'true') !== settled) pin.dataset.visible = String(settled);
+    }
+    // Its report flag, in the top-left corner (the owner, 23 Dec 2026).
+    const flag = reportAnchor.el;
+    if (flag) {
+      inCorner.set(-CARD_W / 2 + CORNER_INSET, CARD_H / 2 - CORNER_INSET, 0).applyMatrix4(focusedCard.matrix).project(camera);
+      const at = `translate3d(${Math.round(((inCorner.x + 1) / 2) * size.width)}px, ${Math.round(((1 - inCorner.y) / 2) * size.height)}px, 0)`;
+      if (flag.style.transform !== at) flag.style.transform = at;
+      if ((flag.dataset.visible === 'true') !== settled) flag.dataset.visible = String(settled);
     }
     // The headword's glow and hint (src/ui/WordTapHint.tsx): over the word, as wide as its text.
     const tap = wordTap.el;

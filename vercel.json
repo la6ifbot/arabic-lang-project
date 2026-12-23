@@ -121,6 +121,9 @@
     "api/unsubscribe.ts": {
       "maxDuration": 10
     },
+    "api/report.ts": {
+      "maxDuration": 10
+    },
     "api/cron/weekly.ts": {
       "maxDuration": 30
     },

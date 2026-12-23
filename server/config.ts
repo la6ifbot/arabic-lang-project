@@ -18,6 +18,8 @@ export interface Config {
   subjectStyle: 'a' | 'b' | 'c';
   tokenSecret: string;
   cronSecret: string | null;
+  /** The key of the owner's Google Sheet of reports (GET /api/report; docs/reports-sheet.gs). Null: off. */
+  reportsSheetKey: string | null;
   /** Cloudflare Turnstile secret. Set: /api/subscribe requires a valid token from anyone not signed in. */
   turnstileSecret: string | null;
   /** Amsterdam hour in which the daily email goes out. */
@@ -56,6 +58,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     subjectStyle: style === 'a' || style === 'c' ? style : 'b', // b chosen by the owner
     tokenSecret: env.EMAIL_TOKEN_SECRET || '',
     cronSecret: env.CRON_SECRET || null,
+    reportsSheetKey: env.REPORTS_SHEET_KEY?.trim() || null,
     turnstileSecret: env.TURNSTILE_SECRET_KEY || null,
     sendHour: Number(env.EMAIL_SEND_HOUR ?? 7),
     healthHour: Number(env.EMAIL_HEALTH_HOUR ?? 8),

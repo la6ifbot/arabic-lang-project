@@ -12,7 +12,7 @@ import { isNativeApp } from './lib/nativeApp';
 import { loadedVoice, useVoiceModule, withVoice } from './lib/voiceLoader';
 import { WORD_BY_SLUG } from './lib/words';
 import { linkHandler, syncUrl, useRoute } from './lib/router';
-import { cornerAnchor, crispText, saveAnchor } from './state/anchors';
+import { cornerAnchor, crispText, reportAnchor, saveAnchor } from './state/anchors';
 import { loadAnatomy, openAnatomy, openWords, useDialogs } from './state/dialogs';
 import { startProgress } from './state/progress';
 import { useDurar } from './state/store';
@@ -48,6 +48,8 @@ const PrivacyPage = lazy(() => import('./pages/PrivacyPage'));
 const CreditsPage = lazy(() => import('./pages/CreditsPage'));
 const SupportPage = lazy(() => import('./pages/SupportPage'));
 const EmailLinkPage = lazy(() => import('./pages/EmailLinkPage'));
+// The app's report flag (and its window) loads after the first paint.
+const ReportButton = lazy(() => import('./ui/ReportButton'));
 const SubscribeModal = lazy(() => import('./ui/SubscribeModal'));
 const AuthModal = lazy(() => import('./ui/AuthModal'));
 const DeleteAccountDialog = lazy(() => import('./ui/DeleteAccountDialog'));
@@ -312,6 +314,21 @@ function Sea() {
             }}
           >
             <SaveButton slug={focused} />
+          </div>
+        )}
+        {use3D && APP && ready && (
+          // The report flag, in the card's other top corner (the owner, 23 Dec 2026: "a little report button
+          // for the card or a flag so they report something is not correct").
+          <div
+            className="report-anchor"
+            data-visible="false"
+            ref={(el) => {
+              reportAnchor.el = el;
+            }}
+          >
+            <Suspense fallback={null}>
+              <ReportButton slug={focused} />
+            </Suspense>
           </div>
         )}
         {use3D && <WordTapHint />}

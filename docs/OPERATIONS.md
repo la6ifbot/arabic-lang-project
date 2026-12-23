@@ -38,6 +38,7 @@ variable can't be turned into a Secret: delete it and add it again.
 | `CRON_SECRET` | The password pg_cron sends to `/api/cron/daily`, `/api/cron/health` and `/api/cron/weekly`. Must match the Supabase vault secret `durar_cron_secret`. | Secret |
 | `SES_ACCESS_KEY_ID` | IAM user `durar-email-sender`, send-only policy `DurarSendEmailOnly`. | Secret |
 | `SES_SECRET_ACCESS_KEY` | Same IAM user. | Secret |
+| `REPORTS_SHEET_KEY` | The key of the owner's Google Sheet of reports, made by the sheet itself (§9, The Google Sheet of reports). Unset or shorter than 32 characters: the sheet gets nothing. | Secret |
 | `EMAIL_FROM` | The sender: `Durar <pearl@durar.space>`. Must be on an identity verified in SES. | Config |
 | `EMAIL_REPLY_TO` | Where replies go: `hello@durar.space`. Unset: replies go to the sender. | Config |
 | `EMAIL_MODE` | `sandbox` (default when unset), `live` or `dry-run`. See §5. | Config |
@@ -443,6 +444,8 @@ for 30 hours), a restore test older than 35 days, failed sends, complaints, or e
 | Daily send log (`daily_sends`) | 60 days | same |
 | Daily run summaries (`daily_runs`) | 60 days | same |
 | Error log (`error_log`) | 30 days | same |
+| Reports on cards (`card_reports`) | 1 year | `card_reports_unsent()`, run by the first daily email call each morning |
+| Hashed IP addresses (report rate limit) | 1 hour | same, and every new report |
 | pg_cron run history (`cron.job_run_details`) | 30 days | `durar-cron-history-cleanup` |
 | pg_net responses | 6 hours | pg_net's own default |
 | Encrypted backups (S3) | 30 dailies, 12 monthlies | S3 lifecycle rules (Phase 0.7, section C) |
@@ -451,6 +454,44 @@ for 30 hours), a restore test older than 35 days, failed sends, complaints, or e
 The send log is kept 60 days, which is stricter than the 90 days the Phase 0.7 checklist allows.
 Because the housekeeping runs with the daily email, it stops if the daily email stops; the
 health check and the weekly digest would both show that.
+
+### Reports on cards
+
+The iPhone app has a small flag in each card's top-left corner. People tap it to say something on the
+card is wrong (the meaning, the sentence or its translation, the voice, the spelling or vowel marks,
+or something else), with an optional note. `POST /api/report` keeps it in `public.card_reports`:
+the card, the kind, the note, the app's language, and no account, name or address. A hashed IP
+address is kept with it for an hour, for the limit of 10 reports an hour from one address (and 500 a
+day from everyone).
+
+The first daily email call each morning (07:00 Amsterdam) emails the owner (`ALERT_EMAIL`, else the
+first `EMAIL_SANDBOX_TO`) the new reports, each with a link to its card, then marks them emailed. No
+new reports, no email. A run with `?test=1` or `?dry=1`, or `EMAIL_MODE=dry-run`, sends none.
+
+- All of them: `select created_at, word_slug, kind, note, ui_lang from public.card_reports order by id desc;`
+- Not emailed yet: `… where emailed_at is null`.
+- After fixing a card, nothing needs doing here: the report just ages out after a year.
+
+### The Google Sheet of reports
+
+A sheet the owner keeps open: every report on a row, with a **Fixed** box to tick. Its script
+(`docs/reports-sheet.gs`) asks `GET /api/report` for the reports it doesn't have yet, with a key only
+the sheet and Vercel know. Set it up once:
+
+1. Open [sheets.new](https://sheets.new) and name the sheet *Durar reports*.
+2. **Extensions → Apps Script**. Delete what's there, paste all of `docs/reports-sheet.gs`, press the
+   save icon, and close that tab.
+3. Reload the sheet. A **Durar** menu appears after a few seconds: choose **1. Show my key**. Google asks
+   for permission the first time: choose your account. It says it hasn't verified the app, because you
+   just made it yourself: **Advanced → Go to … (unsafe) → Allow**. Then choose **1. Show my key** again.
+4. Copy the key. In Vercel → the project → **Settings → Environment Variables**, add
+   `REPORTS_SHEET_KEY` with that value, for **Production**, as *Sensitive*. Save, then
+   **Deployments → … → Redeploy** the newest production one.
+5. Back in the sheet: **Durar → 3. Do it every hour**.
+
+- Keep the sheet private: whoever can edit it can read the key.
+- A row you delete doesn't come back. Rows older than a year are removed, as the Privacy page says.
+- New key: in Apps Script, **Project Settings → Script properties**, delete `KEY`; then steps 3 and 4 again.
 
 ### Download my data
 
