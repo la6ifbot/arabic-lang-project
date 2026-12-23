@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
-import { anatomy, countLabel, describe, joinSentence, positional, shapes, type Form, type Letter } from '../../shared/anatomy';
+import { anatomy, countLabel, describe, joinSentence, positional, shapes, TATWEEL, ZWJ, type Form, type Letter } from '../../shared/anatomy';
 import { hasCoarsePointer, letterHint, letterTapLearnt, noteLetterTap, takeTeach } from '../lib/anatomyTeach';
 import { prefersReducedMotion } from '../lib/device';
 import { pronounce } from '../lib/pronounce';
@@ -12,24 +12,43 @@ import { Modal } from './Modal';
 import './anatomy.css';
 import { isNativeApp } from '../lib/nativeApp';
 import { WordExtras } from './WordExtras';
+import { useT, useUiDir, useUiLang } from '../lib/uiLang';
 
 /** The iPhone app (read once at start, like src/scene/Runtime.tsx). */
 const APP = isNativeApp();
+/** What joins a letter's shape to its neighbours. The app runs on Apple's text engine, which ignores a lone zero-width
+ *  joiner (every shape came out as the standalone one; the owner, 23 Dec 2026), so there the joins are tatweels:
+ *  مـ ـمـ ـم, as a textbook writes them. The website keeps the invisible joiner. */
+const JOIN = APP ? TATWEEL : ZWJ;
 const syllableLabel = (n: number) => `${n} syllable${n === 1 ? '' : 's'}`;
+
+/** A count in Arabic: حرف واحد, حرفان, 3 أحرف … 10 أحرف, 11 حرفًا (digits as in the app's other Arabic text). */
+function arCount(n: number, [one, two, few, many]: readonly [string, string, string, string]): string {
+  if (n === 1) return one;
+  if (n === 2) return two;
+  return `${n} ${n % 100 >= 3 && n % 100 <= 10 ? few : many}`;
+}
+const AR_LETTERS = ['حرف واحد', 'حرفان', 'أحرف', 'حرفًا'] as const;
+const AR_SYLLABLES = ['مقطع واحد', 'مقطعان', 'مقاطع', 'مقطعًا'] as const;
+/** The letter table's notes (src/data/letters.json, English for the website), for the app in Arabic. */
+const AR_NOTES: Record<string, string> = {
+  'ل': 'قبل الألف تُكتب اللام والألف شكلًا واحدًا، لا، لكنهما حرفان.',
+  'ء': 'الهمزة على السطر لا تتصل بشيء قبلها ولا بعدها.',
+};
 
 /**
  * The app's one line about the letters (the owner, 15 Dec 2026: "make it simple to understand"): the count, and
  * how they join in words that point at what the row shows, e.g. "6 letters. The gaps show where they don't
  * join." The website keeps the fuller sentence (joinSentence), with each letter's name.
  */
-function lettersLine(a: ReturnType<typeof anatomy>): string {
-  const count = countLabel(a.count);
+function lettersLine(a: ReturnType<typeof anatomy>, ar = false): string {
+  const count = ar ? arCount(a.count, AR_LETTERS) : countLabel(a.count);
   const pairs = a.letters.filter((l, i) => a.letters[i + 1]?.word === l.word);
   if (!pairs.length) return `${count}.`;
   const breaks = pairs.filter((l) => !l.joinsNext).length;
-  if (!breaks) return `${count}, all joined.`;
-  if (breaks === pairs.length) return `${count}, none joined.`;
-  return `${count}. The gaps show where they don't join.`;
+  if (!breaks) return ar ? `${count}، كل الحروف متصلة.` : `${count}, all joined.`;
+  if (breaks === pairs.length) return ar ? `${count}، كل الحروف منفصلة.` : `${count}, none joined.`;
+  return ar ? `${count}. الفراغات تُظهر أين لا تتصل.` : `${count}. The gaps show where they don't join.`;
 }
 
 type Stage = 'threaded' | 'letters' | 'syllables';
@@ -42,11 +61,11 @@ const FADE_MS = 400;
 const GUIDE_FIRST_MS = 6000;
 const GUIDE_EVERY_MS = 9000;
 
-const FORMS: { form: Form; label: string }[] = [
-  { form: 'alone', label: 'Alone' },
-  { form: 'start', label: 'Start' },
-  { form: 'middle', label: 'Middle' },
-  { form: 'end', label: 'End' },
+const FORMS: { form: Form; label: string; ar: string }[] = [
+  { form: 'alone', label: 'Alone', ar: 'منفصل' },
+  { form: 'start', label: 'Start', ar: 'في البداية' },
+  { form: 'middle', label: 'Middle', ar: 'في الوسط' },
+  { form: 'end', label: 'End', ar: 'في النهاية' },
 ];
 
 /** Where the headword is on screen: over the 3D card, or the text-only card's heading. */
@@ -99,6 +118,11 @@ export default function Anatomy() {
   const [coarse, setCoarse] = useState(hasCoarsePointer);
   // The whole-word speaker (Phase 0.8, section D): the voice chunk, once the browser has loaded it.
   const voice = useVoiceModule();
+  // The app in Arabic (the ع button; the owner, 23 Dec 2026: "I'm on Arabic language but they don't show Arabic"):
+  // the window's words in Arabic, right to left. The website is always English (src/lib/uiLang.ts).
+  const t = useT();
+  const ar = useUiLang((s) => s.lang === 'ar');
+  const uiDir = useUiDir();
   const closing = useRef(false);
   const panel = useRef<HTMLDivElement>(null);
   const row = useRef<HTMLDivElement>(null);
@@ -213,12 +237,12 @@ export default function Anatomy() {
   const play = pronounce.play;
 
   const steps = (
-    <div className="anat-steps">
+    <div className="anat-steps" {...uiDir}>
       <button type="button" className="anat-step" aria-pressed={!sylls} onClick={() => setStage('letters')} data-testid="anatomy-letters-step">
-        Letters
+        {t('Letters', 'الحروف')}
       </button>
       <button type="button" className="anat-step" aria-pressed={sylls} onClick={() => setStage('syllables')} data-testid="anatomy-syllables-step">
-        Syllables
+        {t('Syllables', 'المقاطع')}
       </button>
       {voice && <voice.Speaker slug={slug} className="anat-speak" />}
     </div>
@@ -273,7 +297,7 @@ export default function Anatomy() {
         <p id={descId} className="anat-sr">
           {describe(a)}
         </p>
-        <button type="button" className="modal-close" onClick={close} aria-label="Close" data-testid="anatomy-close">
+        <button type="button" className="modal-close" onClick={close} aria-label={t('Close', 'إغلاق')} data-testid="anatomy-close">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
           </svg>
@@ -288,7 +312,11 @@ export default function Anatomy() {
             ref={row}
             className="anat-row"
             role="group"
-            aria-label={`${countLabel(a.count)}. Use the arrow keys to move between them.`}
+            aria-label={
+              ar
+                ? `${arCount(a.count, AR_LETTERS)}. استخدم مفاتيح الأسهم للتنقل بينها.`
+                : `${countLabel(a.count)}. Use the arrow keys to move between them.`
+            }
             dir="rtl"
             lang="ar"
             data-state={stage === 'threaded' ? 'threaded' : 'apart'}
@@ -314,18 +342,22 @@ export default function Anatomy() {
                 aria-pressed={selected === i}
                 aria-controls={detailId}
                 // The shape shown leads the name, so a voice user can say what they see (WCAG 2.5.3).
-                aria-label={`${l.base + l.marks} ${l.info.name.tr}${l.doubled ? ', doubled' : ''}. Show its four shapes.`}
+                aria-label={
+                  ar
+                    ? `${l.base + l.marks} ${l.info.name.ar}${l.doubled ? '، مشدّد' : ''}. اعرض أشكاله الأربعة.`
+                    : `${l.base + l.marks} ${l.info.name.tr}${l.doubled ? ', doubled' : ''}. Show its four shapes.`
+                }
                 onClick={() => select(i)}
                 onFocus={() => setFocusIdx(i)}
                 data-testid="anatomy-letter"
               >
                 <span className="anat-in" aria-hidden="true">
-                  {positional(l)}
+                  {positional(l, JOIN)}
                 </span>
                 <span className="anat-alone" aria-hidden="true">
                   {l.base + l.marks}
                 </span>
-                {l.doubled && <span className="anat-doubled" aria-hidden="true" />}
+                {l.doubled && <span className="anat-doubled" aria-hidden="true" data-label={t('doubled', 'مشدّد')} />}
                 {i === 0 && !tapLearnt && !sel && <i className="anat-tap" aria-hidden="true" data-testid="anatomy-tap" />}
                 {i === 0 && teach && (
                   <span className="anat-peek" aria-hidden="true" data-testid="anatomy-peek">
@@ -336,7 +368,7 @@ export default function Anatomy() {
             ))}
           </div>
 
-          <ol className="anat-beads" dir="rtl" aria-label="Syllables" aria-hidden={!sylls || undefined} inert={!sylls || undefined} data-testid="anatomy-syllables">
+          <ol className="anat-beads" dir="rtl" aria-label={t('Syllables', 'المقاطع')} aria-hidden={!sylls || undefined} inert={!sylls || undefined} data-testid="anatomy-syllables">
             {a.syllables.map((s, i) => (
               <li key={i} className="anat-bead-item" data-word-start={(i > 0 && a.syllables[i - 1].word !== s.word) || undefined}>
                 <span className="anat-bead" lang="ar">
@@ -347,7 +379,8 @@ export default function Anatomy() {
                 </span>
                 {play && (
                   <button type="button" className="anat-listen" onClick={() => play({ kind: 'syllable', slug, index: i, tr: s.tr })}>
-                    Listen<span className="anat-sr"> to {s.tr}</span>
+                    {t('Listen', 'استمع')}
+                    <span className="anat-sr"> {t('to', 'إلى')} {s.tr}</span>
                   </button>
                 )}
               </li>
@@ -358,17 +391,21 @@ export default function Anatomy() {
         {APP ? (
           // Two short lines, the same height in both views, so the calligraphy below never moves. Each
           // syllable's sound is already under its bead, so it isn't said again here (the owner, 15 Dec 2026).
-          <div className="anat-caption">
+          <div className="anat-caption" {...uiDir}>
             <p className="anat-count" data-testid="anatomy-count">
-              {sylls ? syllableLabel(a.syllables.length) : lettersLine(a)}
+              {sylls ? (ar ? arCount(a.syllables.length, AR_SYLLABLES) : syllableLabel(a.syllables.length)) : lettersLine(a, ar)}
             </p>
             {sylls ? (
-              <p className="anat-hint anat-hint-top">{a.syllables.length === 1 ? 'Said in one beat.' : 'Each one is a beat of the word.'}</p>
+              <p className="anat-hint anat-hint-top">
+                {a.syllables.length === 1
+                  ? t('Said in one beat.', 'تُنطق دفعةً واحدة.')
+                  : t('Each one is a beat of the word.', 'كل مقطع نبضة من نبضات الكلمة.')}
+              </p>
             ) : (
               // The hint sits with the letters it is about, not over the calligraphy, where it read as if that
               // word's letters were to be tapped (the owner, 12 Dec 2026: "This line mixes and confuses the user").
               <p className="anat-hint anat-hint-top" data-testid="anatomy-hint">
-                {sel ? 'Tap it again to go back.' : letterHint(coarse)}
+                {sel ? t('Tap it again to go back.', 'اضغط عليه مرة أخرى للرجوع.') : t(letterHint(coarse), 'اضغط على حرف لترى أشكاله الأربعة.')}
               </p>
             )}
           </div>
@@ -384,7 +421,7 @@ export default function Anatomy() {
 
         {/* In the app the details box shows only with a letter's shapes, so it draws no second line above the
             calligraphy (the owner, 15 Dec 2026: "I don't like this double line"). */}
-        <section id={detailId} className="anat-detail" aria-live="polite" hidden={sylls || (APP && !sel)} data-testid="anatomy-detail">
+        <section id={detailId} className="anat-detail" aria-live="polite" hidden={sylls || (APP && !sel)} data-testid="anatomy-detail" {...uiDir}>
           {sel ? (
             <>
               <p className="anat-name">
@@ -393,37 +430,40 @@ export default function Anatomy() {
                 </span>{' '}
                 <span className="anat-name-tr">{sel.info.name.tr}</span>
               </p>
-              <p className="anat-sound">Sounds like {sel.info.sound}.</p>
-              <ul className="anat-shapes" aria-label="Its four shapes">
-                {FORMS.map(({ form, label }) => {
-                  const shape = shapes(sel.info)[form];
+              {/* The sound is told with English words (“m”, as in “moon”), so the Arabic window leaves it out. */}
+              {!ar && <p className="anat-sound">Sounds like {sel.info.sound}.</p>}
+              <ul className="anat-shapes" aria-label={t('Its four shapes', 'أشكاله الأربعة')}>
+                {FORMS.map(({ form, label, ar: arLabel }) => {
+                  const shape = shapes(sel.info, JOIN)[form];
                   return (
                     <li key={form} data-here={sel.form === form || undefined}>
                       <span className="anat-shape" lang="ar" aria-hidden={!shape || undefined}>
                         {shape ?? '–'}
                       </span>
                       <span className="anat-shape-label">
-                        {label}
-                        {!shape && <span className="anat-sr">: never written there</span>}
-                        {sel.form === form && <span className="anat-sr">, its shape in this word</span>}
+                        {t(label, arLabel)}
+                        {!shape && <span className="anat-sr">{t(': never written there', '، لا يُكتب هنا')}</span>}
+                        {sel.form === form && <span className="anat-sr">{t(', its shape in this word', '، شكله في هذه الكلمة')}</span>}
                       </span>
                     </li>
                   );
                 })}
               </ul>
               <p className="anat-note anat-here-note">
-                The lit shape is the one it takes in{' '}
+                {t('The lit shape is the one it takes in', 'الشكل المضيء هو شكله في')}{' '}
                 <bdi lang="ar" className="anat-inline-ar">
                   {word.ar}
                 </bdi>
                 .
               </p>
-              {sel.doubled && <p className="anat-note">Doubled: written once with a shadda (ّ), said twice.</p>}
-              {sel.info.final && <p className="anat-note">Only ever written at the end of a word.</p>}
-              {sel.info.note && <p className="anat-note">{sel.info.note}</p>}
+              {sel.doubled && (
+                <p className="anat-note">{t('Doubled: written once with a shadda (ّ), said twice.', 'مشدّد: يُكتب مرة واحدة بشدّة (ّ) ويُنطق مرتين.')}</p>
+              )}
+              {sel.info.final && <p className="anat-note">{t('Only ever written at the end of a word.', 'لا يُكتب إلا في آخر الكلمة.')}</p>}
+              {sel.info.note && <p className="anat-note">{ar ? (AR_NOTES[sel.info.char] ?? sel.info.note) : sel.info.note}</p>}
               {play && (
                 <button type="button" className="anat-listen" onClick={() => play({ kind: 'letter', char: sel.base })}>
-                  Listen
+                  {t('Listen', 'استمع')}
                 </button>
               )}
             </>

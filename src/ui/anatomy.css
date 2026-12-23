@@ -186,7 +186,7 @@
   pointer-events: none;
 }
 .anat-doubled::after {
-  content: 'doubled';
+  content: attr(data-label);
   position: absolute;
   left: 50%;
   bottom: 0.1em;
@@ -382,6 +382,24 @@
   font-size: 0.72rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+/* The app in Arabic (src/lib/uiLang.ts): the menus' Arabic font, upright, and no spacing between letters,
+   which must touch. Cormorant has no Arabic, and its italic would only slant a stand-in. */
+.anat-caption[lang='ar'] .anat-count,
+.anat-caption[lang='ar'] .anat-hint,
+.anat-detail[lang='ar'] .anat-note {
+  font-family: var(--font-ui);
+  font-style: normal;
+}
+.anat-caption[lang='ar'] .anat-count {
+  font-size: 1.1rem;
+}
+.anat-caption[lang='ar'] .anat-hint {
+  font-size: 0.9rem;
+}
+.anat-detail[lang='ar'] .anat-shape-label {
+  font-size: 0.8rem;
+  letter-spacing: normal;
 }
 .anat-note {
   margin: 8px 0 0;

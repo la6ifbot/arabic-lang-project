@@ -65,6 +65,7 @@ export function WordTapHint() {
       }}
     >
       <span className="word-tap-glow" />
+      <span className="word-tap-ring" />
       <span className="word-tap-hint" data-on={hint === 'on' || undefined} data-testid="word-tap-hint">
         {wordHint(hasCoarsePointer())}
       </span>

@@ -1,6 +1,6 @@
 import { describe as group, expect, test } from 'vitest';
 import words from '../../src/data/words.json';
-import { anatomy, describe, joinSentence, LETTERS, positional, segment, shapes, spelled, ZWJ } from '../../shared/anatomy';
+import { anatomy, describe, joinSentence, LETTERS, positional, segment, shapes, spelled, TATWEEL, ZWJ } from '../../shared/anatomy';
 import { validateWords } from '../../scripts/lib/word-schema.mjs';
 import topics from '../../src/data/topics.json';
 import type { Word } from '../../src/types';
@@ -34,6 +34,15 @@ group('the letter table', () => {
     expect(shapes(info('د'))).toEqual({ alone: 'د', start: 'د', middle: `${ZWJ}د`, end: `${ZWJ}د` });
     expect(shapes(info('ء'))).toEqual({ alone: 'ء', start: 'ء', middle: 'ء', end: 'ء' });
     expect(shapes(info('ة'))).toEqual({ alone: 'ة', start: null, middle: null, end: `${ZWJ}ة` });
+  });
+
+  test('or with tatweels, for the text engine of Apple (the iPhone app)', () => {
+    const info = (c: string) => LETTERS.find((l) => l.char === c)!;
+    expect(shapes(info('م'), TATWEEL)).toEqual({ alone: 'م', start: 'مـ', middle: 'ـمـ', end: 'ـم' });
+    expect(shapes(info('و'), TATWEEL)).toEqual({ alone: 'و', start: 'و', middle: 'ـو', end: 'ـو' });
+    expect(shapes(info('ء'), TATWEEL)).toEqual({ alone: 'ء', start: 'ء', middle: 'ء', end: 'ء' });
+    const a = anatomy({ ar: 'مَوْرِد' });
+    expect(a.letters.map((l) => positional(l, TATWEEL))).toEqual(['مَـ', 'ـوْ', 'رِ', 'د']);
   });
 });
 

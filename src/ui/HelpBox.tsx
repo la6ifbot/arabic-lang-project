@@ -113,6 +113,10 @@ export function HelpBox({ ready = false, textToggle = false }: { ready?: boolean
         </h2>
         {ar ? (
           <ul className="help-list">
+            {/* First (the owner, 23 Dec 2026: "make the users aware that they can press the letter... it's not in ?"). */}
+            <li>
+              <span className="help-key">اضغط على الكلمة العربية الكبيرة</span> لترى حروفها، وأشكال كل حرف، ومقاطعها.
+            </li>
             <li>
               <span className="help-key">اسحب يمينًا</span> للكلمة التالية، كأنك تقلّب صفحة في كتاب عربي.
             </li>
@@ -136,9 +140,6 @@ export function HelpBox({ ready = false, textToggle = false }: { ready?: boolean
             </li>
             <li>
               <span className="help-key">اضغط على لؤلؤة</span> في الخلفية لتقريبها.
-            </li>
-            <li>
-              <span className="help-key">اضغط على الكلمة العربية</span> لترى حروفها، لؤلؤةً لؤلؤة.
             </li>
             <li>
               <span className="help-key">ابحث</span> بالعربية أو الإنجليزية في الأعلى.
@@ -188,7 +189,8 @@ export function HelpBox({ ready = false, textToggle = false }: { ready?: boolean
             <li>
               <span className="help-key">Tap a pearl</span> in the background to bring it forward.
             </li>
-            <li>
+            {/* In the app this one shows first (.help-first in src/styles.css), so new users meet it. */}
+            <li className="help-first">
               <span className="help-key">Tap the Arabic word</span>
               <span className="help-kbd"> or press L</span> to see its letters, one pearl at a time.
             </li>

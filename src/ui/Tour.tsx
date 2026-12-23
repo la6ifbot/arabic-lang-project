@@ -135,8 +135,21 @@ const STEPS: Step[] = [
 
 const PAD = 8;
 const GAP = 14;
+/**
+ * How far the target may drift before the light and the bubble follow it. In the iPhone app the card bobs on
+ * the water all the time, and following every pixel of it shook the walk-through (users, 23 Dec 2026: "the
+ * intro page has a bit of shaking"). So there they hold still, and glide (styles.css) only when the target
+ * really moves, as when the browser bars come and go. The website follows within a pixel, as before.
+ */
+const SLACK = APP ? 28 : 1;
 const same = (a: Box | null, b: Box | null) =>
-  a === b || (!!a && !!b && Math.abs(a.left - b.left) < 1 && Math.abs(a.top - b.top) < 1 && Math.abs(a.right - b.right) < 1 && Math.abs(a.bottom - b.bottom) < 1);
+  a === b ||
+  (!!a &&
+    !!b &&
+    Math.abs(a.left - b.left) < SLACK &&
+    Math.abs(a.top - b.top) < SLACK &&
+    Math.abs(a.right - b.right) < SLACK &&
+    Math.abs(a.bottom - b.bottom) < SLACK);
 
 /**
  * A short first-time walk-through: a soft light on one part of the screen at a time (the card, the
