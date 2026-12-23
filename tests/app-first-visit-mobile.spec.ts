@@ -12,16 +12,32 @@ const asApp = (page: Page, ar = false) =>
     if (ar) localStorage.setItem('durar-ui-lang', 'ar');
   }, ar);
 
-/** Where the bubble is, every 100 ms for `ms`. */
-async function track(page: Page, ms: number) {
-  const seen: { x: number; y: number }[] = [];
-  for (let t = 0; t < ms; t += 100) {
-    const b = (await page.locator('.tour-bubble').boundingBox())!;
-    seen.push({ x: b.x, y: b.y });
-    await page.waitForTimeout(100);
-  }
-  const spread = (k: 'x' | 'y') => Math.max(...seen.map((p) => p[k])) - Math.min(...seen.map((p) => p[k]));
-  return Math.max(spread('x'), spread('y'));
+/**
+ * How many times in `ms` the walk-through moves its bubble: its own `translate`, read every frame (not the
+ * glide in between). Shaking was a move each time the bobbing card shifted a pixel; now it stays put, and
+ * moves (once, gliding) only if its target really moves, as when a slow machine finishes drawing late.
+ */
+function moves(page: Page, ms: number) {
+  return page.evaluate(
+    (ms) =>
+      new Promise<number>((done) => {
+        const at = () => document.querySelector<HTMLElement>('.tour-bubble')?.style.translate ?? '';
+        let last = at();
+        let n = 0;
+        const start = performance.now();
+        const frame = () => {
+          const now = at();
+          if (now !== last) {
+            n++;
+            last = now;
+          }
+          if (performance.now() - start < ms) requestAnimationFrame(frame);
+          else done(n);
+        };
+        requestAnimationFrame(frame);
+      }),
+    ms,
+  );
 }
 
 test('the walk-through holds still while the card bobs on the water', async ({ page }) => {
@@ -29,13 +45,13 @@ test('the walk-through holds still while the card bobs on the water', async ({ p
   await page.goto('/');
   await expect(page.getByTestId('tour')).toBeVisible({ timeout: 20000 });
   await waitForScene(page);
-  // The card's step, then the word's: past the bubble's rise, it doesn't move.
+  // The card's step, then the word's: past the bubble's rise, it holds still.
   await page.waitForTimeout(1500);
-  expect(await track(page, 3000)).toBeLessThan(2);
+  expect(await moves(page, 3000)).toBeLessThanOrEqual(1);
   await page.getByTestId('tour').getByRole('button', { name: 'Next' }).click();
   await expect(page.getByTestId('tour')).toHaveAttribute('data-step', 'word');
   await page.waitForTimeout(1500);
-  expect(await track(page, 3000)).toBeLessThan(2);
+  expect(await moves(page, 3000)).toBeLessThanOrEqual(1);
 });
 
 test('a ripple on the word until it is tapped, and the "?" box starts with it', async ({ page }) => {
