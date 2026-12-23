@@ -9,13 +9,13 @@ import { join } from 'node:path';
 import { chromium } from 'playwright';
 
 const HEADLINES = {
-  card: ['One beautiful Arabic word at a time', 'كلمة عربية جميلة في كل مرة'],
-  'word-links': ['Tap a word to light its meaning', 'اضغط على كلمة لتضيء معناها'],
-  letters: ['See how every letter is written', 'انظر كيف يُكتب كل حرف'],
-  calligraphy: ['The word in beautiful calligraphy', 'الكلمة بخطوط عربية جميلة'],
-  'words-to-learn': ['An everyday word from every sentence', 'كلمة يومية من كل جملة'],
-  seas: ['Seas of topics, or the whole sea shuffled', 'بحور من المواضيع، أو البحر كله عشوائيًا'],
-  'sea-introduction': ['A short, poetic story for each sea', 'حكاية قصيرة شاعرية لكل بحر'],
+  card: ['One beautiful Arabic word at a time', 'كلمات عربية ومعانيها'],
+  'word-links': ['Tap a word to light its meaning', 'اضغط على الكلمة لترى معناها'],
+  letters: ['See how every letter is written', 'تعلّم طريقة كتابة كل حرف'],
+  calligraphy: ['The word in beautiful calligraphy', 'خطوط عربية جميلة'],
+  'words-to-learn': ['An everyday word from every sentence', 'كلمات للتعلّم من كل جملة'],
+  seas: ['Seas of topics, or the whole sea shuffled', 'مواضيع وكلمات ممتعة'],
+  'sea-introduction': ['A short, poetic story for each sea', 'حكاية قصيرة لكل بحر'],
   'reminder-and-widget': ['A daily reminder and a Home Screen widget', 'تذكير يومي وأداة للشاشة الرئيسية'],
 };
 
@@ -40,6 +40,7 @@ function page(headline, shot, lang) {
       margin: 64px 34px 0; text-align: center; color: #f2ede0;
       font: ${ar ? "700 34px/1.5 'Frame Arabic'" : "600 38px/1.12 'Frame Serif'"};
       letter-spacing: ${ar ? '0' : '-0.2px'};
+      text-wrap: balance;
       text-shadow: 0 2px 18px rgba(0, 0, 0, 0.35);
     }
     .pearl { width: 9px; height: 9px; margin-top: 22px; border-radius: 50%;

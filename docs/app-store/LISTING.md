@@ -8,22 +8,27 @@ Connect, never into this file.
 The screenshots: `scripts/app-store-shots.mjs` photographs eight screens of the app in each language, and
 `scripts/app-store-frames.mjs` sets each on Durar's deep sea under a one-line headline
 (`app-store-shots/en-store` and `app-store-shots/ar-store`, 1290 × 2796, Apple's 6.9-inch iPhone size). Run
-both again after changes to the screens.
+both again after changes to the screens. App Store Connect's slot (December 2026) is *iPhone with Dynamic
+Island (medium display)*, which takes 1179 × 2556: the same shape, so the pictures are scaled down to it
+(16 Dec 2026, the copies the owner uploaded).
 
 ## The steps
 
 1. **Upload a build with the privacy file** (`ios/App/App/PrivacyInfo.xcprivacy`): any TestFlight build from
    after it was merged.
 2. App Store Connect → **Apps → Durar · Arabic Words → Distribution → iOS App 1.0** (left column).
-3. **Screenshots**: under *iPhone 6.9" Display*, drag in `app-store-shots/en-store/1-card.png` to `8-…png`, in
-   order.
+3. **Screenshots**: under *iPhone with Dynamic Island (medium display)*, drag in
+   `app-store-shots/en-store/1-card.png` to `8-…png` scaled to 1179 × 2556, in order. Leave iPad, Apple Watch
+   and iPhone Duo empty (the app is iPhone-only; Apple reuses the iPhone pictures).
 4. **Texts** for English (below): promotional text, description, keywords, support URL, marketing URL.
 5. **Arabic**: at the top right of the version page, the language menu (*English (U.S.)*) → **Add
    Language → Arabic**. Then the Arabic texts (below) and `app-store-shots/ar-store/1…8`.
 6. **Build**: *Add Build*, then choose the newest one.
 7. **App Information** (left column): name and subtitle in each language, category, content rights, age
    rating (all below).
-8. **Pricing and Availability**: *Free*, all countries and regions.
+8. **Pricing and Availability**: *Free*, all countries and regions **except China mainland**, which needs
+   Chinese filings (a security assessment, and one for AI-made content: the voice) that need a company there
+   (16 Dec 2026).
 9. **App Privacy** (left column): the answers below, and the privacy policy URL.
 10. **App Review Information** on the version page: your contact details, the review account (below),
     and the notes.
@@ -133,7 +138,33 @@ pass, nothing about the person. **Privacy Policy URL**: https://durar.space/priv
 
 ## App Review Information
 
-**Sign-in required**: *No* (everything works without an account). Still give a review account, so the
+**Apple's 2.1 "Information Needed" (18 Dec 2026).** The first review asked for a screen recording on a real
+iPhone (from launching the app: sign-up, sign-in, account deletion) and seven answers, both in a reply and in
+*Notes* for later submissions. This text (2,882 of 4,000 characters) is the reply and now the **Notes**; the
+recording is attached to the reply:
+
+```text
+Hello, and thank you for reviewing Durar. Here is the information you asked for. The screen recording, made on an iPhone with the latest iOS, is attached.
+
+1. Screen recording: attached. It starts by opening the app and shows the word cards, the audio, the letters window, Words to learn, topics and the daily reminder. Then it creates an account, confirms the email, signs in, saves a word, and deletes the account (account menu > "Delete my account…").
+
+2. Purpose and audience: Durar helps people learn and enjoy Arabic vocabulary, one word at a time. It is for teenagers and adults learning Arabic (beginner to intermediate), people of Arab heritage, and anyone who loves the language. Many Arabic apps are drill-heavy; Durar shows one beautiful word at a time, with its full vowel marks, its pronunciation (audio and transliteration), its meaning, an example sentence with a translation, and how its letters join. Words the user knows come back after growing gaps (spaced repetition), so they are remembered.
+
+3. Instructions: No account is needed; everything works from the first launch. Swipe left or right (or Previous / Next) to turn cards; swipe up or tap "I know it" when you know a word. Tap a speaker to hear the word or the sentence (hold it to hear it slowly). Tap the big Arabic word to see its letters. Tap a word of the sentence to light its translation. "Words to learn" gives an everyday word from the sentence. The menu at the top chooses a topic. The "?" menu sets a daily reminder and explains the Home Screen widget. EN | ع switches the menus to Arabic. An account is optional and keeps saved words and progress across devices: Sign in > Create an account. The demo account in Sign-In Information is ready to use. To delete an account: account menu (the round button at the top) > "Delete my account…" > confirm.
+
+4. External services: Supabase (sign-in, and the database for accounts, saved words and progress); Cloudflare Turnstile (bot check on sign-up and sign-in); Vercel (hosts durar.space and its small server functions); Amazon S3 and CloudFront (serve the audio and images); Amazon SES (account emails and the optional Pearl of the Day email). The voice recordings were made in advance with Amazon Polly (text-to-speech) and are played as audio files. The app has no AI features while it runs, and no analytics, ads or tracking.
+
+5. Regions: The app works the same in every region where it is offered. It is not offered in China mainland.
+
+6. Durar is not in a regulated industry. Third-party material: the fonts are under the SIL Open Font License; the voice is made with Amazon Polly, whose terms allow its use in apps; the meanings follow published dictionaries (Hans Wehr, Lane's Lexicon, Lisan al-Arab, al-Mu'jam al-Wasit). Credits: https://durar.space/credits
+
+7. In-App Purchase: none. Durar is free, with no purchases, subscriptions or ads.
+```
+
+The first notes, kept for reference:
+
+**Sign-in required**: everything works without an account, but tick the box anyway: it is the only way to
+open the *Sign-In Information* fields. The notes say an account is optional. Give a review account, so the
 reviewer can try My Pearls without waiting for a confirmation email:
 
 1. On durar.space, **Sign in → Create an account** with an address you can read (for example your own
