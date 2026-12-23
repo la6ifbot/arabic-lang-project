@@ -39,6 +39,7 @@ export type AccountErrorCode =
   | 'email_unavailable'
   | 'invalid_email'
   | 'rate_limited'
+  | 'email_rate_limited'
   | 'captcha_failed'
   | 'network'
   | 'limit_reached'

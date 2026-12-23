@@ -40,7 +40,7 @@ function imageTags(image) {
   const { src } = image;
   return [
     `<meta property="og:image" content="${src}" />`,
-    `<meta property="og:image:type" content="image/png" />`,
+    `<meta property="og:image:type" content="${src.endsWith('.jpg') ? 'image/jpeg' : 'image/png'}" />`,
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,
     `<meta property="og:image:alt" content="${esc(image.alt)}" />`,
@@ -242,6 +242,52 @@ for (const page of pages) {
   writeFileSync(out, inject(template, head({ ...page, type: 'website' }), ''));
 }
 
+// durar.space/app: the link to share for the iPhone app (the owner, 23 Dec 2026: WhatsApp zooms into the picture of
+// Apple's own link). A page by itself, without the site's code; its picture is drawn by scripts/app-preview.mjs.
+const APP_ID = '6844095030';
+const appPage = {
+  path: '/app',
+  title: 'Durar for iPhone: Arabic words, like pearls',
+  description: 'Meet one beautiful Arabic word at a time, with its meaning, a sentence and its sound. Free on the App Store.',
+};
+mkdirSync(join(dist, 'app'), { recursive: true });
+writeFileSync(
+  join(dist, 'app/index.html'),
+  `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#04141d" />
+    <meta name="apple-itunes-app" content="app-id=${APP_ID}" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    ${head({ ...appPage, type: 'website', image: { src: `${site}/app-preview.jpg`, alt: 'Durar (دُرَر) for iPhone: Arabic words, like pearls' } })}
+    <style>
+      body { margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; background: linear-gradient(#17505c, #04141d 70%) #04141d; color: #f2eee4; font: 1.05rem/1.6 -apple-system, 'Segoe UI', Roboto, sans-serif; }
+      main { max-width: 26rem; padding: 2.5rem 1.5rem; text-align: center; }
+      img { border-radius: 26px; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.4); }
+      h1 { margin: 1.2rem 0 0; font: 500 2.2rem/1.3 Georgia, 'Times New Roman', serif; }
+      p { margin: 0.8rem 0 0; color: #c9dde0; }
+      .get { display: inline-block; margin-top: 1.8rem; padding: 0.85rem 1.7rem; border-radius: 999px; background: #e8f5f4; color: #06222d; font-weight: 600; text-decoration: none; }
+      .web { color: #c9dde0; }
+      a:focus-visible { outline: 3px solid #7fd6d6; outline-offset: 3px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="/icons/icon-512.png" width="120" height="120" alt="" />
+      <h1>Durar · <span lang="ar" dir="rtl">دُرَر</span></h1>
+      <p>Meet one beautiful Arabic word at a time, with its meaning, a sentence and its sound.</p>
+      <p lang="ar" dir="rtl">كلمات عربية جميلة كاللآلئ، كلمةً كلمة، بمعناها وجملتها وصوتها.</p>
+      <a class="get" href="https://apps.apple.com/app/id${APP_ID}">Get it on the App Store</a>
+      <p>Free, for iPhone. Or <a class="web" href="/">open Durar in your browser</a>.</p>
+    </main>
+  </body>
+</html>
+`,
+);
+
 // The fonts' licence texts (SIL OFL 1.1 asks for them to travel with the font files we serve), linked from /credits.
 const credits = JSON.parse(readFileSync(join(root, 'src/data/credits.json'), 'utf8'));
 mkdirSync(join(dist, 'licenses'), { recursive: true });
@@ -396,7 +442,7 @@ const notFound = `<!doctype html>
 writeFileSync(join(dist, '404.html'), notFound);
 
 if (site) {
-  const urls = ['/', ...pages.filter((p) => !p.noindex).map((p) => p.path), ...topics.map((t) => `/sea/${t.id}`), ...words.map((w) => `/word/${w.slug}`)];
+  const urls = ['/', appPage.path, ...pages.filter((p) => !p.noindex).map((p) => p.path), ...topics.map((t) => `/sea/${t.id}`), ...words.map((w) => `/word/${w.slug}`)];
   writeFileSync(
     join(dist, 'sitemap.xml'),
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls

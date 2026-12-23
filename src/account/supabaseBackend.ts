@@ -29,7 +29,8 @@ const AUTH_CODES: Partial<Record<string, AccountErrorCode>> = {
   weak_password: 'weak_password',
   same_password: 'same_password',
   over_request_rate_limit: 'rate_limited',
-  over_email_send_rate_limit: 'rate_limited',
+  // One email a minute to an address, and a limit an hour for the whole site.
+  over_email_send_rate_limit: 'email_rate_limited',
   // Until custom SMTP is set up, Supabase's built-in mailer refuses addresses outside the team.
   email_address_not_authorized: 'email_unavailable',
   email_address_invalid: 'invalid_email',
