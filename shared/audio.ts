@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import type { AudioLookup, Say, WordAudio } from '../src/types.js';
+import { sentenceWordKey } from './wordKey.js';
 
 export type { AudioLookup, Say, WordAudio };
 
@@ -150,6 +151,34 @@ export function wordTimes(ssml: string, text: string, marks: SpeechMark[]): Word
     return { n, t };
   }
   return { n, t: said.length === n ? said.map((m) => m.time) : null };
+}
+
+/**
+ * A sentence's word as it is said by itself: no punctuation, and without the ending it has only inside a
+ * sentence (الْبِذْرَةَ → الْبِذْرَة, صَبَاحٍ → صَبَاح, بَيْتِ → بَيْت, اسْتَيْقَظَتِ → اسْتَيْقَظَت). Only where that is sure: after ة, a
+ * tanwīn, a noun with the article (الْتَـ starts a verb, as in الْتَقَى), and a final kasra in a word of three letters
+ * or more (not أَنْتِ). Other verbs and small words keep their vowels (كَانَ، هُوَ). A shadda stays, on either side of the vowel.
+ */
+export function aloneText(word: string): string {
+  const w = word.replace(/[^\u0621-\u0652\u0670\u0671]/g, '');
+  const drop = (vowels: string) => w.replace(new RegExp(`[${vowels}](\u0651?)$`), '$1');
+  const letters = w.replace(/[^\u0621-\u064A]/g, '').length;
+  if (/ة[\u064B-\u0650]$/.test(w)) return drop('\u064B-\u0650');
+  if (/^(?:[وف]َ)?(?:[بك][َِ])?(?:ال|لِل)/.test(w) && !/^(?:[وف]َ)?الْتَ/.test(w)) return drop('\u064C-\u0650');
+  if (letters >= 3 && w !== 'أَنْتِ') return drop('\u064C\u064D\u0650');
+  return drop('\u064C\u064D');
+}
+
+/** Each word of a sentence, read by itself at a headword's pace, with its exact sounds if it has any (say.ipaWords). */
+export function sentenceWords(ex: Spoken, voice: Voice = VOICE): Speech[] {
+  const { key, text } = speech(ex, voice, SENTENCE_RATE);
+  return text
+    .trim()
+    .split(/\s+/)
+    .map((w, i) => {
+      const ipa = ex.say?.ipaWords?.[w];
+      return { key: sentenceWordKey(key, i), ...speechSsml({ ar: aloneText(w), ...(ipa ? { say: { ipa } } : {}) }) };
+    });
 }
 
 interface AudioWord extends Spoken {

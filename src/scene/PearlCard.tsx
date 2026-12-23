@@ -10,6 +10,7 @@ import { isNativeApp } from '../lib/nativeApp';
 import { cardLinks, litKey, tapCard } from '../lib/sentenceLinks';
 import { drawCard } from '../lib/cardTexture';
 import { cancelIdle, whenIdle } from '../lib/idle';
+import { withVoice } from '../lib/voiceLoader';
 import { saveAnchor } from '../state/anchors';
 import { depthOf } from '../progress/queue';
 import { useProgress } from '../state/progress';
@@ -329,7 +330,11 @@ export function PearlCard({ slug, index, departAt, drift, leaving, layout, reduc
       if (onHeadword(e.uv, texture.userData.head) && (sim.current?.focus ?? 0) > 0.6) {
         noteWordTap();
         openAnatomy(slug);
-      } else if (APP && e.uv) tapCard(slug, word.examples, e.uv.x, 1 - e.uv.y);
+      } else if (APP && e.uv) {
+        // And the voice says it (the owner, 23 Dec 2026: "the voice says that word that is highlighted").
+        const lit = tapCard(slug, word.examples, e.uv.x, 1 - e.uv.y);
+        withVoice((v) => v.sayWords(slug, lit));
+      }
       return;
     }
     useDurar.getState().surface(slug);

@@ -12,7 +12,7 @@ const HOLD_MS = 420;
 
 // The voice chunk: everything here loads while the browser is idle (src/lib/voiceLoader.ts), so
 // first paint only carries the loader.
-export { playWord, prefetchWord, stop } from '../lib/voice';
+export { playWord, prefetchWord, sayWords, stop } from '../lib/voice';
 
 /**
  * The speaker for a word's headword (`example` absent) or one of its sentences. `what` names the
