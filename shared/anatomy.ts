@@ -88,28 +88,30 @@ const SUKUN = 'ْ';
 const DAGGER_ALIF = 'ٰ';
 /** Tanwin, short vowels, shadda, sukun, maddah, hamzah above/below, dagger alif. */
 const MARK = /[ً-ٰٕ]/;
-const TATWEEL = 'ـ';
+/** The tatweel: a visible joining stroke. Apple's text engine (Safari, the iPhone app) ignores a lone zero-width
+ *  joiner, so م+ZWJ stays the standalone م there; a tatweel joins everywhere, as in a textbook's مـ ـمـ ـم. */
+export const TATWEEL = 'ـ';
 /** Letters a preceding al- assimilates into (the “sun letters”). */
 const SUN = new Set([...'تثدذرزسشصضطظلن']);
 
 const joinsForward = (info: LetterInfo) => info.joins === 'both';
 const joinsBackward = (info: LetterInfo) => info.joins !== 'none';
 
-/** The four shapes of a letter, drawn with zero-width joiners. `null`: the letter never takes it. */
-export function shapes(info: LetterInfo): Record<Form, string | null> {
+/** The four shapes of a letter, drawn with zero-width joiners (or tatweels). `null`: the letter never takes it. */
+export function shapes(info: LetterInfo, joiner: string = ZWJ): Record<Form, string | null> {
   const c = info.char;
   // ء never changes shape. A letter that never joins the next one starts a word as it stands alone,
   // and sits mid-word as it ends one.
   if (info.joins === 'none') return { alone: c, start: c, middle: c, end: c };
-  const end = ZWJ + c;
+  const end = joiner + c;
   if (info.final) return { alone: c, start: null, middle: null, end };
   if (info.joins === 'back') return { alone: c, start: c, middle: end, end };
-  return { alone: c, start: c + ZWJ, middle: ZWJ + c + ZWJ, end };
+  return { alone: c, start: c + joiner, middle: joiner + c + joiner, end };
 }
 
-/** The letter with its marks, in the shape it has inside the word. */
-export function positional(l: Pick<Letter, 'base' | 'marks' | 'joinsPrev' | 'joinsNext'>): string {
-  return (l.joinsPrev ? ZWJ : '') + l.base + l.marks + (l.joinsNext ? ZWJ : '');
+/** The letter with its marks, in the shape it has inside the word (zero-width joiners, or tatweels). */
+export function positional(l: Pick<Letter, 'base' | 'marks' | 'joinsPrev' | 'joinsNext'>, joiner: string = ZWJ): string {
+  return (l.joinsPrev ? joiner : '') + l.base + l.marks + (l.joinsNext ? joiner : '');
 }
 
 /** Headword → letters with their marks, joins and shapes. */

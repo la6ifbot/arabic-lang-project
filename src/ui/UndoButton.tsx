@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useT } from '../lib/uiLang';
 import { UNDO_MS, useDurar } from '../state/store';
 
 /**
@@ -6,6 +7,7 @@ import { UNDO_MS, useDurar } from '../state/store';
  * back into focus and its review is never sent (src/progress/engine.ts holds it back that long).
  */
 export function UndoButton() {
+  const t = useT();
   const known = useDurar((s) => s.known);
   const undo = useDurar((s) => s.undo);
   const [open, setOpen] = useState(false);
@@ -31,7 +33,7 @@ export function UndoButton() {
       }}
       data-testid="btn-undo"
     >
-      Undo
+      {t('Undo', 'تراجع')}
     </button>
   );
 }

@@ -1,8 +1,9 @@
-import { asProgress, isDue, mergeProgress, returnsIn, review, type Direction, type Progress } from '../../shared/mastery';
+import { asProgress, isDue, mergeProgress, returnsIn, returnsInAr, review, type Direction, type Progress } from '../../shared/mastery';
 import { accountsMode } from '../account/backend';
 import { bootAccounts, useAccount } from '../account/store';
 import { PROGRESS_KEY, PROGRESS_OUTBOX_KEY, SEA_DEPTH_KEY } from '../account/storageKeys';
 import { topicSlugs } from '../lib/topics';
+import { tNow } from '../lib/uiLang';
 import { WORDS } from '../lib/words';
 import { useProgress } from '../state/progress';
 import { swipeHook, UNDO_MS, useDurar, type SwipeEvent } from '../state/store';
@@ -278,11 +279,13 @@ function record(e: SwipeEvent, announce = true) {
   if (announce && p) {
     const when = returnsIn(p, e.at);
     // A known word that isn't due stays where it is (and doesn't count on The Deep until it is).
+    // In the app's Arabic, in Arabic (the owner, 23 Dec 2026); the website is always English.
+    const whenAr = returnsInAr(p, e.at);
     const text = moves
-      ? `Marked known · returns ${when}`
+      ? tNow(`Marked known · returns ${when}`, `معروفة · تعود ${whenAr}`)
       : p.box > 1
-        ? `Already in the deep · returns ${when}`
-        : `Not due yet · back ${when}`;
+        ? tNow(`Already in the deep · returns ${when}`, `في الأعماق من قبل · تعود ${whenAr}`)
+        : tNow(`Not due yet · back ${when}`, `لم يحن موعدها · تعود ${whenAr}`);
     set((s) => ({ note: { text, id: s.note.id + 1 } }));
   }
 }

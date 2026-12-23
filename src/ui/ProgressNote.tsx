@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { TOPIC_BY_ID } from '../lib/topics';
+import { useT } from '../lib/uiLang';
 import { useProgress } from '../state/progress';
 import { useDurar } from '../state/store';
 import { chooseTopic } from '../state/topic';
@@ -17,6 +18,7 @@ export function ProgressNote() {
   const loaded = useProgress((s) => s.loaded);
   const topic = useDurar((s) => (s.topic ? TOPIC_BY_ID.get(s.topic) : undefined));
   const [shown, setShown] = useState(false);
+  const t = useT();
 
   useEffect(() => {
     if (!note.id) return;
@@ -30,19 +32,19 @@ export function ProgressNote() {
     <div className="progress-note" data-progress={loaded ? 'ready' : 'loading'} data-testid="progress-note">
       {metAll && !topic && (
         <p className="met-all" role="status" data-testid="met-all">
-          {MET_ALL}
+          {t(MET_ALL, 'التقيت بكل اللآلئ الآن. سيعيد البحر بعضها قريبًا.')}
         </p>
       )}
       {metAll && topic && (
         <p className="met-all" role="status" data-testid="met-all">
-          Nothing new or due in {topic.name.en} for now.{' '}
+          {t(`Nothing new or due in ${topic.name.en} for now.`, `لا جديد ولا مستحقّ في ${topic.name.ar} الآن.`)}{' '}
           <button type="button" className="met-all-link" onClick={() => chooseTopic(null)}>
-            Swim in the whole sea
+            {t('Swim in the whole sea', 'اسبح في البحر كله')}
           </button>
         </p>
       )}
       <div className="progress-row">
-        <p className="progress-caption" aria-hidden="true" data-shown={shown || undefined}>
+        <p className="progress-caption" aria-hidden="true" data-shown={shown || undefined} dir="auto">
           {note.text}
         </p>
         <UndoButton />

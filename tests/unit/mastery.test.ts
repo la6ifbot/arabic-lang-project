@@ -8,6 +8,7 @@ import {
   mergeProgress,
   pickRevisit,
   returnsIn,
+  returnsInAr,
   review,
   type Box,
   type Progress,
@@ -89,6 +90,15 @@ describe('schedule: box rules', () => {
     expect(returnsIn(at('x', 2, days(3)), T0)).toBe('in 3 days');
     expect(returnsIn(at('x', 2, days(2.2)), T0)).toBe('in 3 days');
     expect(returnsIn(at('x', 2, -5), T0)).toBe('now');
+  });
+
+  test('in the app’s Arabic: الآن، غدًا، بعد يومين، بعد 3 أيام، بعد 11 يومًا', () => {
+    expect(returnsInAr(at('x', 2, -5), T0)).toBe('الآن');
+    expect(returnsInAr(at('x', 1, days(1)), T0)).toBe('غدًا');
+    expect(returnsInAr(at('x', 2, days(2)), T0)).toBe('بعد يومين');
+    expect(returnsInAr(at('x', 2, days(3)), T0)).toBe('بعد 3 أيام');
+    expect(returnsInAr(at('x', 3, days(10)), T0)).toBe('بعد 10 أيام');
+    expect(returnsInAr(at('x', 4, days(11)), T0)).toBe('بعد 11 يومًا');
   });
 });
 

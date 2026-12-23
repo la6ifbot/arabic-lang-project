@@ -94,3 +94,5 @@ export function wheelAction(acc: number, width: number): SwipeAction | null {
 }
 
 export const ACTION_LABEL: Record<SwipeAction, string> = { next: 'Next', previous: 'Previous', know: '↑ I know it' };
+/** The same in the app's Arabic (src/lib/uiLang.ts). */
+export const ACTION_LABEL_AR: Record<SwipeAction, string> = { next: 'التالي', previous: 'السابق', know: '↑ أعرفها' };

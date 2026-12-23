@@ -288,3 +288,28 @@ test.describe('the app’s text-only card', () => {
     expect(save.x).toBeGreaterThan(translit.x + translit.width);
   });
 });
+
+test.describe('the bottom row follows the menus’ language', () => {
+  // The owner, 23 Dec 2026: Previous / I know it / Next in Arabic too, when the app is in Arabic.
+  test.use({ locale: 'ar' });
+  test('in Arabic: السابق، أعرفها، التالي; then the note and Undo in Arabic', async ({ page }) => {
+    await asApp(page);
+    await page.goto('/word/ghaws');
+    await waitForScene(page);
+    await expect(page.getByTestId('btn-previous')).toContainText('السابق');
+    await expect(page.getByTestId('btn-next')).toContainText('التالي');
+    const know = page.getByTestId('btn-know');
+    await expect(know).toContainText('أعرفها');
+    await expect(page.getByTestId('progress-note')).toHaveAttribute('data-progress', 'ready', { timeout: 15000 });
+    await know.tap();
+    await expect(page.getByTestId('progress-status')).toHaveText('معروفة · تعود بعد 3 أيام');
+    await expect(page.getByTestId('btn-undo')).toHaveText('تراجع');
+  });
+
+  test('the website stays in English', async ({ page }) => {
+    await page.goto('/word/ghaws');
+    await waitForScene(page);
+    await expect(page.getByTestId('btn-next')).toContainText('Next');
+    await expect(page.getByTestId('btn-know')).toContainText('I know it');
+  });
+});
