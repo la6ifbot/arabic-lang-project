@@ -8,8 +8,9 @@ import type { Config } from './config.js';
 import type { EmailMessage, EmailSender } from './email/types.js';
 import { renderAlert } from './email/alert.js';
 import { renderDigest } from './email/digest.js';
+import { renderReports } from './email/reports.js';
 import { renderConfirmation, renderDaily, type EmailWord } from './email/templates.js';
-import type { DayHealth, RevisitCandidate, Store } from './store.js';
+import { REPORT_KINDS, type DayHealth, type ReportKind, type RevisitCandidate, type Store } from './store.js';
 import { describeError } from './errors.js';
 import { ipHash, randomToken, sha256, unsubscribeToken, verifyUnsubscribeToken } from './tokens.js';
 
@@ -152,6 +153,70 @@ export async function handleSubscribe(req: Request, deps: Deps): Promise<Respons
 }
 
 // ---------------------------------------------------------------------------------------------
+// POST /api/report  { slug, kind, note?, lang?, source?, website? }   (website is a honeypot)
+// A report on a card (the owner, 23 Dec 2026: "a little report button for the card or a flag so they report
+// something is not correct so we can fix it"). Anonymous; the owner gets the new ones by email each morning.
+
+const NOTE_MAX = 500;
+
+export async function handleReport(req: Request, deps: Deps): Promise<Response> {
+  if (req.method !== 'POST') return json(405, { error: 'method_not_allowed' }, { Allow: 'POST' });
+  const { config, store } = deps;
+  const body = (await readBody(req)) as Record<string, unknown>;
+  if (body.website) {
+    deps.log('report: honeypot filled, ignoring');
+    return json(200, { ok: true });
+  }
+  const slug = typeof body.slug === 'string' ? body.slug : '';
+  if (!deps.words.some((w) => w.slug === slug)) return json(400, { error: 'invalid_word' });
+  const kind = REPORT_KINDS.find((k) => k === body.kind) as ReportKind | undefined;
+  if (!kind) return json(400, { error: 'invalid_kind' });
+  // Plain text only: no control characters, and at most NOTE_MAX characters.
+  const note =
+    typeof body.note === 'string'
+      ? [...body.note.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '').trim()].slice(0, NOTE_MAX).join('') || null
+      : null;
+  const ip = (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || req.headers.get('x-real-ip') || 'unknown';
+  const outcome = await store.report({
+    slug,
+    kind,
+    note,
+    lang: body.lang === 'ar' ? 'ar' : 'en',
+    source: body.source === 'web' ? 'web' : 'app',
+    ipHash: ip === 'unknown' ? null : ipHash(ip, config.tokenSecret),
+  });
+  if (outcome === 'rate_limited') return json(429, { error: 'rate_limited' }, { 'Retry-After': '3600' });
+  return json(200, { ok: true });
+}
+
+/**
+ * The owner's email of new reports: once a morning (the daily job runs every 10 minutes from 07:00), and only
+ * when there are some. Never throws: it must not stop the Pearl.
+ */
+export async function sendReports(deps: Deps): Promise<number | string> {
+  const { config, store } = deps;
+  try {
+    // Every morning, whatever else happens: this also forgets address hashes older than an hour and reports
+    // older than a year (supabase/migrations/20261223000000_card_reports.sql).
+    const reports = await store.reportsUnsent(200);
+    if (!config.alertTo) return 'no_recipient';
+    if (config.emailMode === 'dry-run') return 'dry_run_mode';
+    if (!reports.length) return 0;
+    const today = amsterdamDate(deps.now());
+    const last = (await store.opsStatus()).reports_email;
+    if (last?.last_ok && last.detail?.date === today) return 'already_sent';
+    const r = renderReports({ reports, words: deps.words, siteUrl: config.siteUrl });
+    await deps.mailer.send({ to: config.alertTo, from: config.from, ...r });
+    await store.reportsMarkSent(reports.map((x) => x.id));
+    await store.opsReport('reports_email', true, { date: today, reports: reports.length });
+    return reports.length;
+  } catch (e) {
+    await reportError(deps, 'daily:reports-email', e);
+    return 'failed';
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
 // POST /api/confirm  { token }
 
 export async function handleConfirm(req: Request, deps: Deps): Promise<Response> {
@@ -201,6 +266,9 @@ export async function handleDaily(req: Request, deps: Deps): Promise<Response> {
   if (!flag('force') && !flag('test') && !flag('dry') && amsterdamHour(now) !== config.sendHour) {
     return json(200, { skipped: 'outside_send_window', amsterdamHour: amsterdamHour(now) });
   }
+
+  // The morning's new reports on cards go to the owner first (a test run or a dry run leaves them be).
+  const reports = flag('test') || flag('dry') ? 'skipped' : await sendReports(deps);
 
   const date = amsterdamDate(now);
   const slug = pearlForDate(date, deps.words);
@@ -300,7 +368,7 @@ export async function handleDaily(req: Request, deps: Deps): Promise<Response> {
     void reportError(deps, 'daily:run-summary', e);
     return 'unrecorded';
   });
-  return json(200, { date, slug, mode: config.emailMode, sent, failed, remaining, status, housekeeping, suppressed });
+  return json(200, { date, slug, mode: config.emailMode, sent, failed, remaining, status, housekeeping, suppressed, reports });
 }
 
 // ---------------------------------------------------------------------------------------------

@@ -36,7 +36,36 @@ export interface DayHealth {
   sends: { sent: number; failed: number; reserved: number };
 }
 
+/** What a report on a card can be about (POST /api/report; supabase/migrations/20261223000000_card_reports.sql). */
+export const REPORT_KINDS = ['meaning', 'sentence', 'voice', 'spelling', 'other'] as const;
+export type ReportKind = (typeof REPORT_KINDS)[number];
+
+export interface CardReportInput {
+  slug: string;
+  kind: ReportKind;
+  note: string | null;
+  lang: 'en' | 'ar';
+  source: 'app' | 'web';
+  ipHash: string | null;
+}
+
+export interface CardReport {
+  id: number;
+  createdAt: string;
+  slug: string;
+  kind: ReportKind;
+  note: string | null;
+  lang: 'en' | 'ar';
+  source: 'app' | 'web';
+}
+
 export interface Store {
+  /** A report on a card: 'rate_limited' past 10 an hour from one address, or 500 a day from everyone. */
+  report(p: CardReportInput): Promise<'ok' | 'rate_limited'>;
+  /** The reports not emailed to the owner yet, oldest first; also forgets old address hashes and year-old reports. */
+  reportsUnsent(limit: number): Promise<CardReport[]>;
+  /** Marks them emailed. */
+  reportsMarkSent(ids: number[]): Promise<number>;
   request(p: { email: string; ipHash: string | null; userId: string | null; verified: boolean; tokenHash: string }): Promise<{
     outcome: RequestOutcome;
     subscriberId: string | null;
@@ -97,6 +126,25 @@ type Call = (fn: string, args: Record<string, unknown>, returnsSet: boolean) => 
 
 function storeFrom(call: Call): Store {
   return {
+    report: async (p) =>
+      (await call(
+        'card_report',
+        { p_slug: p.slug, p_kind: p.kind, p_note: p.note, p_lang: p.lang, p_source: p.source, p_ip_hash: p.ipHash },
+        false,
+      )) as 'ok' | 'rate_limited',
+    async reportsUnsent(limit) {
+      const rows = ((await call('card_reports_unsent', { p_limit: limit }, true)) ?? []) as Record<string, unknown>[];
+      return rows.map((r) => ({
+        id: Number(r.id),
+        createdAt: new Date(r.created_at as string).toISOString(),
+        slug: String(r.word_slug),
+        kind: r.kind as ReportKind,
+        note: typeof r.note === 'string' ? r.note : null,
+        lang: r.ui_lang === 'ar' ? 'ar' : 'en',
+        source: r.source === 'web' ? 'web' : 'app',
+      }));
+    },
+    reportsMarkSent: async (ids) => Number((await call('card_reports_mark_sent', { p_ids: ids }, false)) ?? 0),
     async request(p) {
       const rows = (await call(
         'subscription_request',

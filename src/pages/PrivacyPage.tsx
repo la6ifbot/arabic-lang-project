@@ -143,6 +143,14 @@ export default function PrivacyPage() {
           </>
         )}
 
+        <h2 id="reports">If you report a mistake on a card</h2>
+        <p>
+          In the iPhone app, the flag on a card sends us <strong>which card it is</strong>, the kind of mistake you chose,{' '}
+          <strong>what you write in the box</strong> (if anything) and whether the app was in English or Arabic. Not your
+          name, email address or account. To stop anyone flooding us with reports, a scrambled (hashed) form of your IP
+          address is kept with it for an hour. We read the reports, by email each morning, only to correct the cards.
+        </p>
+
         <h2 id="retention">How long we keep things</h2>
         <ul>
           <li>Your account, saved words and progress: until you delete them or your account.</li>
@@ -150,6 +158,7 @@ export default function PrivacyPage() {
           <li>Email sign-ups that are never confirmed: 7 days.</li>
           <li>Which day’s email was sent to whom: 60 days.</li>
           <li>The scrambled (hashed) IP address used to stop abuse of the subscribe form: 1 day.</li>
+          <li>Reports of a mistake on a card: 1 year (the scrambled IP address with one: 1 hour).</li>
           <li>
             Our error log, which notes which part of the site failed and how, never who it was for: 30 days.
           </li>

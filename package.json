@@ -20,7 +20,7 @@
     "test:unit": "vitest run",
     "cards": "tsx scripts/cards.mjs",
     "illustrations": "tsx scripts/illustrations.mjs",
-    "check:functions": "tsc -p tsconfig.functions.json && node -e \"Promise.all(['subscribe','confirm','unsubscribe','health','cron/daily','cron/health','cron/weekly'].map(f=>import('./node_modules/.functions-check/api/'+f+'.js').then(m=>{if(typeof (m.POST||m.GET)!=='function')throw new Error(f)}))).then(()=>console.log('functions: all 7 load in plain Node ESM'))\"",
+    "check:functions": "tsc -p tsconfig.functions.json && node -e \"Promise.all(['subscribe','confirm','unsubscribe','report','health','cron/daily','cron/health','cron/weekly'].map(f=>import('./node_modules/.functions-check/api/'+f+'.js').then(m=>{if(typeof (m.POST||m.GET)!=='function')throw new Error(f)}))).then(()=>console.log('functions: all 8 load in plain Node ESM'))\"",
     "email:render": "tsx scripts/email.ts render",
     "email:dry-run": "tsx scripts/email.ts dry-run",
     "email:test": "tsx scripts/email.ts test",
