@@ -16,5 +16,5 @@ test('the page to share: its own picture for WhatsApp, and the App Store button'
   expect((await picture.body()).length).toBeLessThan(300_000);
   expect(blocked).toEqual([]);
   await page.getByRole('link', { name: 'open Durar in your browser' }).click();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByTestId('scene')).toBeVisible();
 });
