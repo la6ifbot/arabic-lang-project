@@ -350,6 +350,13 @@ describe.skipIf(!ADMIN_URL)('email handlers (PostgreSQL)', () => {
     expect(await (await handleDaily(cron(), next.deps)).json()).toMatchObject({ reports: 1 });
     expect(reportMails(next.mailer)[0].subject).toBe('Durar: 1 new report on cards');
 
+    // The Google Sheet asks for what it doesn't have yet, oldest first.
+    const all = await pgStore(client).reportsAfter(0, 500);
+    expect(all).toHaveLength(12);
+    expect(all.map((r) => r.id)).toEqual(all.map((r) => r.id).sort((a, b) => a - b));
+    expect((await pgStore(client).reportsAfter(all[9].id, 500)).map((r) => r.id)).toEqual([all[10].id, all[11].id]);
+    expect(await pgStore(client).reportsAfter(0, 3)).toHaveLength(3);
+
     // Each morning's look also tidies up: address hashes go after an hour, reports after a year.
     await client.query(`update public.card_reports set created_at = created_at - interval '2 hours'`);
     await client.query(`update public.card_reports set created_at = now() - interval '13 months' where id = (select min(id) from public.card_reports)`);

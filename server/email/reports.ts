@@ -3,7 +3,8 @@ import type { EmailWord, Rendered } from './templates.js';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-const KIND: Record<ReportKind, string> = {
+/** The kinds in plain words, for the owner's email and Google Sheet. */
+export const KIND: Record<ReportKind, string> = {
   meaning: 'The meaning',
   sentence: 'The sentence or its translation',
   voice: 'The voice',

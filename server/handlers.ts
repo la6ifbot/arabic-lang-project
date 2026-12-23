@@ -8,11 +8,11 @@ import type { Config } from './config.js';
 import type { EmailMessage, EmailSender } from './email/types.js';
 import { renderAlert } from './email/alert.js';
 import { renderDigest } from './email/digest.js';
-import { renderReports } from './email/reports.js';
+import { KIND, renderReports } from './email/reports.js';
 import { renderConfirmation, renderDaily, type EmailWord } from './email/templates.js';
 import { REPORT_KINDS, type DayHealth, type ReportKind, type RevisitCandidate, type Store } from './store.js';
 import { describeError } from './errors.js';
-import { ipHash, randomToken, sha256, unsubscribeToken, verifyUnsubscribeToken } from './tokens.js';
+import { ipHash, randomToken, sameSecret, sha256, unsubscribeToken, verifyUnsubscribeToken } from './tokens.js';
 
 export interface AccountUser {
   id: string;
@@ -187,6 +187,34 @@ export async function handleReport(req: Request, deps: Deps): Promise<Response> 
   });
   if (outcome === 'rate_limited') return json(429, { error: 'rate_limited' }, { 'Retry-After': '3600' });
   return json(200, { ok: true });
+}
+
+// GET /api/report?after=<id>   (Authorization: Bearer <REPORTS_SHEET_KEY>)
+// The owner's Google Sheet of reports (docs/reports-sheet.gs) asks for the ones it doesn't have yet, oldest first.
+// Off until the key is set, and a short key counts as none.
+
+const SHEET_KEY_MIN = 32;
+const SHEET_ROWS = 500;
+
+export async function handleReportsSheet(req: Request, deps: Deps): Promise<Response> {
+  if (req.method !== 'GET') return json(405, { error: 'method_not_allowed' }, { Allow: 'GET, POST' });
+  const { config, store } = deps;
+  if (!config.reportsSheetKey || config.reportsSheetKey.length < SHEET_KEY_MIN) return json(404, { error: 'not_set_up' });
+  if (!sameSecret(req.headers.get('authorization') ?? '', `Bearer ${config.reportsSheetKey}`)) return json(401, { error: 'unauthorized' });
+  const after = Number(new URL(req.url).searchParams.get('after') ?? 0);
+  if (!Number.isSafeInteger(after) || after < 0) return json(400, { error: 'invalid_after' });
+  const bySlug = new Map(deps.words.map((w) => [w.slug, w]));
+  const reports = (await store.reportsAfter(after, SHEET_ROWS)).map((r) => ({
+    id: r.id,
+    createdAt: r.createdAt,
+    word: bySlug.get(r.slug)?.ar ?? r.slug,
+    url: `${config.siteUrl}/word/${r.slug}`,
+    kind: KIND[r.kind] ?? r.kind,
+    note: r.note,
+    lang: r.lang,
+    source: r.source,
+  }));
+  return json(200, { reports, more: reports.length === SHEET_ROWS });
 }
 
 /**

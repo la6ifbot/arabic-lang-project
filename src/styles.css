@@ -2998,6 +2998,22 @@ a.acct-item {
 .prose li {
   margin: 0.4rem 0;
 }
+/* The Privacy page's closed "More detail". */
+.prose-more {
+  margin: 36px 0 24px;
+  padding: 14px 18px;
+  border: 1px solid var(--glass-edge);
+  border-radius: 14px;
+}
+.prose-more summary {
+  color: var(--ink);
+  cursor: pointer;
+}
+.prose-more summary:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid rgba(127, 214, 214, 0.6);
+  outline-offset: 4px;
+}
 .prose strong {
   color: var(--ink);
   font-weight: 500;

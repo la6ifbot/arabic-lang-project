@@ -38,6 +38,7 @@ variable can't be turned into a Secret: delete it and add it again.
 | `CRON_SECRET` | The password pg_cron sends to `/api/cron/daily`, `/api/cron/health` and `/api/cron/weekly`. Must match the Supabase vault secret `durar_cron_secret`. | Secret |
 | `SES_ACCESS_KEY_ID` | IAM user `durar-email-sender`, send-only policy `DurarSendEmailOnly`. | Secret |
 | `SES_SECRET_ACCESS_KEY` | Same IAM user. | Secret |
+| `REPORTS_SHEET_KEY` | The key of the owner's Google Sheet of reports, made by the sheet itself (§9, The Google Sheet of reports). Unset or shorter than 32 characters: the sheet gets nothing. | Secret |
 | `EMAIL_FROM` | The sender: `Durar <pearl@durar.space>`. Must be on an identity verified in SES. | Config |
 | `EMAIL_REPLY_TO` | Where replies go: `hello@durar.space`. Unset: replies go to the sender. | Config |
 | `EMAIL_MODE` | `sandbox` (default when unset), `live` or `dry-run`. See §5. | Config |
@@ -470,6 +471,27 @@ new reports, no email. A run with `?test=1` or `?dry=1`, or `EMAIL_MODE=dry-run`
 - All of them: `select created_at, word_slug, kind, note, ui_lang from public.card_reports order by id desc;`
 - Not emailed yet: `… where emailed_at is null`.
 - After fixing a card, nothing needs doing here: the report just ages out after a year.
+
+### The Google Sheet of reports
+
+A sheet the owner keeps open: every report on a row, with a **Fixed** box to tick. Its script
+(`docs/reports-sheet.gs`) asks `GET /api/report` for the reports it doesn't have yet, with a key only
+the sheet and Vercel know. Set it up once:
+
+1. Open [sheets.new](https://sheets.new) and name the sheet *Durar reports*.
+2. **Extensions → Apps Script**. Delete what's there, paste all of `docs/reports-sheet.gs`, press the
+   save icon, and close that tab.
+3. Reload the sheet. A **Durar** menu appears after a few seconds: choose **1. Show my key**. Google asks
+   for permission the first time: choose your account. It says it hasn't verified the app, because you
+   just made it yourself: **Advanced → Go to … (unsafe) → Allow**. Then choose **1. Show my key** again.
+4. Copy the key. In Vercel → the project → **Settings → Environment Variables**, add
+   `REPORTS_SHEET_KEY` with that value, for **Production**, as *Sensitive*. Save, then
+   **Deployments → … → Redeploy** the newest production one.
+5. Back in the sheet: **Durar → 3. Do it every hour**.
+
+- Keep the sheet private: whoever can edit it can read the key.
+- A row you delete doesn't come back. Rows older than a year are removed, as the Privacy page says.
+- New key: in Apps Script, **Project Settings → Script properties**, delete `KEY`; then steps 3 and 4 again.
 
 ### Download my data
 

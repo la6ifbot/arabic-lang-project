@@ -27,5 +27,8 @@ export function verifyUnsubscribeToken(token: string, secret: string): string | 
   return expected.length === given.length && timingSafeEqual(expected, given) ? id : null;
 }
 
+/** Compares two secrets without telling how much of them matched (their hashes are always the same length). */
+export const sameSecret = (a: string, b: string) => timingSafeEqual(createHash('sha256').update(a).digest(), createHash('sha256').update(b).digest());
+
 /** IP addresses are only ever stored as a keyed hash, for rate limiting. */
 export const ipHash = (ip: string, secret: string) => mac(secret, `ip:${ip}`).slice(0, 32);

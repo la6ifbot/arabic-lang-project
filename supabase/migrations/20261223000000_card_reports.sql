@@ -6,6 +6,7 @@
 --   * card_report:           POST /api/report (service role): records one, or says 'rate_limited'.
 --   * card_reports_unsent,
 --     card_reports_mark_sent: the owner's daily email of new reports (the 07:00 daily job).
+--   * card_reports_after:    the owner's Google Sheet of reports (GET /api/report, docs/reports-sheet.gs).
 --   * Retention: reports are kept a year. card_reports_unsent, called every morning, also lets go of the
 --     address hashes older than an hour and of the reports older than a year.
 
@@ -94,14 +95,30 @@ begin
 end;
 $$;
 
+-- The reports after a given one, oldest first: the sheet asks for what it doesn't have yet.
+create function public.card_reports_after(p_after bigint, p_limit integer)
+returns table (id bigint, created_at timestamptz, word_slug text, kind text, note text, ui_lang text, source text)
+language sql
+stable
+set search_path = ''
+as $$
+  select r.id, r.created_at, r.word_slug, r.kind, r.note, r.ui_lang, r.source
+    from public.card_reports r
+   where r.id > coalesce(p_after, 0)
+   order by r.id
+   limit greatest(1, least(coalesce(p_limit, 500), 500));
+$$;
+
 revoke all on function
   public.card_report(text, text, text, text, text, text),
   public.card_reports_unsent(integer),
-  public.card_reports_mark_sent(bigint[])
+  public.card_reports_mark_sent(bigint[]),
+  public.card_reports_after(bigint, integer)
 from public, anon, authenticated;
 
 grant execute on function
   public.card_report(text, text, text, text, text, text),
   public.card_reports_unsent(integer),
-  public.card_reports_mark_sent(bigint[])
+  public.card_reports_mark_sent(bigint[]),
+  public.card_reports_after(bigint, integer)
 to service_role;

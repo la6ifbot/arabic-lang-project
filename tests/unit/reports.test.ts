@@ -8,7 +8,7 @@ import { loadConfig } from '../../server/config';
 import { memorySender } from '../../server/email/memory';
 import { renderReports } from '../../server/email/reports';
 import type { EmailWord } from '../../server/email/templates';
-import { handleReport, sendReports, type Deps } from '../../server/handlers';
+import { handleReport, handleReportsSheet, sendReports, type Deps } from '../../server/handlers';
 import type { CardReport, CardReportInput, OpsCheck, Store } from '../../server/store';
 
 const SITE = 'https://durar.example';
@@ -38,6 +38,12 @@ function fakeStore(limited = false) {
     async reportsUnsent(limit: number): Promise<CardReport[]> {
       return saved
         .filter((r) => !r.emailed)
+        .slice(0, limit)
+        .map((r) => ({ id: r.id, createdAt: '2026-12-23T09:00:00.000Z', slug: r.slug, kind: r.kind, note: r.note, lang: r.lang, source: r.source }));
+    },
+    async reportsAfter(id: number, limit: number): Promise<CardReport[]> {
+      return saved
+        .filter((r) => r.id > id)
         .slice(0, limit)
         .map((r) => ({ id: r.id, createdAt: '2026-12-23T09:00:00.000Z', slug: r.slug, kind: r.kind, note: r.note, lang: r.lang, source: r.source }));
     },
@@ -118,6 +124,40 @@ describe('POST /api/report', () => {
     const res = await handleReport(post({ slug: SLUG, kind: 'voice' }), deps);
     expect(res.status).toBe(429);
     expect(await res.json()).toEqual({ error: 'rate_limited' });
+  });
+});
+
+describe('GET /api/report, the owner’s Google Sheet', () => {
+  const KEY = 'k'.repeat(64);
+  const get = (auth?: string, query = '') => new Request(`${SITE}/api/report${query}`, { headers: auth ? { authorization: auth } : {} });
+
+  test('only with the key: off until it is set (a short one counts as none), and 401 for any other', async () => {
+    for (const env of [{}, { REPORTS_SHEET_KEY: '' }, { REPORTS_SHEET_KEY: 'short' }]) {
+      const { deps } = makeDeps(env as Record<string, string>);
+      expect((await handleReportsSheet(get('Bearer short'), deps)).status).toBe(404);
+      expect((await handleReportsSheet(get(), deps)).status).toBe(404);
+    }
+    const { deps } = makeDeps({ REPORTS_SHEET_KEY: KEY });
+    await handleReport(post({ slug: SLUG, kind: 'voice', note: 'secret' }), deps);
+    for (const auth of [undefined, '', 'Bearer ', KEY, `Bearer ${KEY}x`, 'Bearer cron-secret']) {
+      const res = await handleReportsSheet(get(auth), deps);
+      expect(res.status).toBe(401);
+      expect(await res.text()).not.toContain('secret');
+    }
+  });
+
+  test('the reports after a given one, ready to read, without the address hash', async () => {
+    const { deps } = makeDeps({ REPORTS_SHEET_KEY: KEY });
+    await handleReport(post({ slug: SLUG, kind: 'voice' }), deps);
+    await handleReport(post({ slug: SLUG, kind: 'spelling', note: 'wrong tanween', lang: 'ar' }), deps);
+    const res = await handleReportsSheet(get(`Bearer ${KEY}`, '?after=1'), deps);
+    expect(res.status).toBe(200);
+    expect(res.headers.get('cache-control')).toBe('no-store');
+    expect(await res.json()).toEqual({
+      reports: [{ id: 2, createdAt: '2026-12-23T09:00:00.000Z', word: W[0].ar, url: `${SITE}/word/${SLUG}`, kind: 'The spelling or vowel marks', note: 'wrong tanween', lang: 'ar', source: 'app' }],
+      more: false,
+    });
+    for (const bad of ['x', '-1', '1.5']) expect((await handleReportsSheet(get(`Bearer ${KEY}`, `?after=${bad}`), deps)).status).toBe(400);
   });
 });
 
