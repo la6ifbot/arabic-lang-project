@@ -382,6 +382,42 @@ test.describe('word links in the iPhone app', () => {
     await expect.poll(() => crisp.getAttribute('data-lit'), { timeout: 15000 }).toBe('');
   });
 
+  test('a tap on a sentence word, even with a wobbly finger, leaves the card where it is', async ({ page }) => {
+    // The owner, 24 Dec 2026: the card moved on a tap, as if pulled toward the next card.
+    test.slow();
+    await page.addInitScript(() => Object.assign(window, { Capacitor: { isNativePlatform: () => true } }));
+    await page.route('https://img.durar.space/audio/**', (route) => route.abort());
+    await page.goto('/word/durrah');
+    await sceneSettled(page);
+    const crisp = page.locator('.save-anchor');
+    await expect(crisp).toHaveAttribute('data-words', /0\./, { timeout: 15000 });
+    const cdp = await page.context().newCDPSession(page);
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', at?: { x: number; y: number }) =>
+      cdp.send('Input.dispatchTouchEvent', { type, touchPoints: at ? [at] : [] });
+    /** The furthest any side of the card's box gets from where it was, over 2.5 s from now. */
+    const furthest = () =>
+      page.evaluate(async () => {
+        const box = () => document.querySelector<HTMLElement>('.save-anchor')!.dataset.card!.split(',').map(Number);
+        const from = box();
+        let most = 0;
+        for (const end = performance.now() + 2500; performance.now() < end; await new Promise(requestAnimationFrame))
+          most = Math.max(most, ...box().map((v, i) => Math.abs(v - from[i])));
+        return most;
+      });
+    const calm = await furthest();
+    for (const word of ['ar0.0', 'ar0.3']) {
+      const at = await sentenceWordAt(page, word);
+      const moved = furthest();
+      await touch('touchStart', at);
+      await touch('touchMove', { x: at.x + 6, y: at.y + 2 });
+      await touch('touchMove', { x: at.x + 12, y: at.y + 3 });
+      await page.waitForTimeout(80);
+      await touch('touchEnd');
+      expect(await moved, `${word} (untouched: ${calm})`).toBeLessThan(calm + 3);
+      await expect(crisp).toHaveAttribute('data-lit', new RegExp(`^0\\|${word.slice(-1)}\\|`));
+    }
+  });
+
   test('while the sentence is read aloud, each word lights in turn with its counterpart, then the light goes out', async ({ page }) => {
     test.slow();
     // The audio host, faked: a minute of silence, and word timings for the 4 Arabic words, القصيدة without

@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import {
+  APP_AXIS_LOCK_PX,
   classifyDrag,
   keyAction,
   releaseAction,
@@ -60,6 +61,8 @@ export function useSwipeInput(target: React.RefObject<HTMLElement | null>, onFir
     let samples: { x: number; y: number; t: number }[] = [];
     let mode: DragMode = 'undecided';
     let panStart = 0;
+    // The app: where the finger was when the drag was decided. The card sets off from there, without a jump.
+    let from = { x: 0, y: 0 };
     // Every finger currently down on the scene, for the pinch.
     const fingers = new Map<number, { x: number; y: number }>();
     let pinch: { dist: number; zoom: number } | null = null;
@@ -110,6 +113,7 @@ export function useSwipeInput(target: React.RefObject<HTMLElement | null>, onFir
       startY = e.clientY;
       samples = [{ x: e.clientX, y: e.clientY, t: e.timeStamp }];
       mode = 'undecided';
+      from = { x: 0, y: 0 };
       panStart = gesture.panPx;
       gesture.dragging = true;
       gesture.dragPx = 0;
@@ -117,8 +121,11 @@ export function useSwipeInput(target: React.RefObject<HTMLElement | null>, onFir
       gesture.mode = 'undecided';
     };
     const move = (e: PointerEvent) => {
-      gesture.px = (e.clientX / window.innerWidth) * 2 - 1;
-      gesture.py = -((e.clientY / window.innerHeight) * 2 - 1);
+      // In the app the view doesn't lean toward the finger: a tap on a word moved the whole card.
+      if (!app) {
+        gesture.px = (e.clientX / window.innerWidth) * 2 - 1;
+        gesture.py = -((e.clientY / window.innerHeight) * 2 - 1);
+      }
       if (fingers.has(e.pointerId)) {
         fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
         if (pinch && fingers.size === 2) {
@@ -133,19 +140,20 @@ export function useSwipeInput(target: React.RefObject<HTMLElement | null>, onFir
       const dx = e.clientX - startX;
       const dy = e.clientY - startY;
       if (mode === 'undecided') {
-        mode = classifyDrag(dx, dy, gesture.zoom > MIN_ZOOM);
+        mode = classifyDrag(dx, dy, gesture.zoom > MIN_ZOOM, app ? APP_AXIS_LOCK_PX : undefined);
         gesture.mode = mode;
+        if (app && mode !== 'undecided') from = { x: dx, y: dy };
       }
       samples.push({ x: e.clientX, y: e.clientY, t: e.timeStamp });
       if (samples.length > 6) samples.shift();
       if (mode === 'pan') {
-        gesture.panPx = panStart + dy;
+        gesture.panPx = panStart + dy - from.y;
         el.dataset.dragging = 'true';
       } else if (mode === 'horizontal') {
-        gesture.dragPx = band(dx, turnThreshold(el.clientWidth) * 1.6);
+        gesture.dragPx = band(dx - from.x, turnThreshold(el.clientWidth) * 1.6);
         el.dataset.dragging = 'true';
       } else if (mode === 'up') {
-        gesture.dragPy = band(Math.min(0, dy), upThreshold(window.innerHeight) * 1.6);
+        gesture.dragPy = band(Math.min(0, dy - from.y), upThreshold(window.innerHeight) * 1.6);
         el.dataset.dragging = 'true';
       }
     };

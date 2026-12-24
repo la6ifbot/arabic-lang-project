@@ -10,6 +10,7 @@ import { isNativeApp } from '../lib/nativeApp';
 import { cardLinks, litKey, tapCard } from '../lib/sentenceLinks';
 import { drawCard } from '../lib/cardTexture';
 import { cancelIdle, whenIdle } from '../lib/idle';
+import { APP_AXIS_LOCK_PX } from '../lib/swipeGesture';
 import { withVoice } from '../lib/voiceLoader';
 import { saveAnchor } from '../state/anchors';
 import { depthOf } from '../progress/queue';
@@ -195,7 +196,8 @@ export function PearlCard({ slug, index, departAt, drift, leaving, layout, reduc
         smooth = surf < SURFACE_HOLD ? 40 : 1.15;
         focusTarget = surf < SURFACE_HOLD + 900 ? 0 : 1;
       }
-      if (gesture.dragging || gesture.dragPx !== 0 || gesture.dragPy !== 0) {
+      // In the app a finger resting on the card (a tap on a word) doesn't move it; only a drag does.
+      if ((gesture.dragging && !APP) || gesture.dragPx !== 0 || gesture.dragPy !== 0) {
         const worldPerPx = (layout.halfW(0) * 2) / state.size.width;
         const dx = gesture.dragPx * worldPerPx;
         const n = gesture.dragPx / state.size.width;
@@ -323,7 +325,7 @@ export function PearlCard({ slug, index, departAt, drift, leaving, layout, reduc
 
   const onClick = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation();
-    if (e.delta > 8 || indexRef.current === -1) return;
+    if (e.delta > (APP ? APP_AXIS_LOCK_PX : 8) || indexRef.current === -1) return;
     // The focused card: a tap on its headword unthreads it into its letters. In the iPhone app a tap
     // on a word of its sentences lights that word and its counterpart in the other language.
     if (indexRef.current === 0) {
