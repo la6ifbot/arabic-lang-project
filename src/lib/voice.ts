@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { IMAGE_ORIGIN } from '../../shared/site';
+import { sentenceWordKey } from '../../shared/wordKey';
 import { audioOf } from './audioKeys';
 import { isNativeApp } from './nativeApp';
 import { spreadTimes } from './readingTimes';
@@ -195,7 +196,13 @@ function readAlong(a: HTMLAudioElement, key: string, sentence: Sentence) {
   });
 }
 
+/** The lit words still to be said (`sayWords`), and whether one of them is playing. */
+let queue: string[] = [];
+let saying = false;
+
 export function stop() {
+  queue = [];
+  saying = false;
   const a = current;
   if (!a) return;
   const { key } = useVoice.getState();
@@ -243,6 +250,7 @@ export function play(key: string, what: string, sentence?: Sentence, slowly = fa
     duck(false);
     useVoice.setState({ key: null, phase: 'idle' });
     if (app) renew(key, a);
+    if (saying) sayNext();
   };
   a.onerror = failed;
   a.preservesPitch = true;
@@ -254,6 +262,35 @@ export function play(key: string, what: string, sentence?: Sentence, slowly = fa
   say(`Playing ${what}${slow ? ', slowly' : ''}`);
   a.play().catch(failed);
   if (app && sentence) readAlong(a, key, sentence);
+}
+
+function sayNext() {
+  const [key, ...rest] = queue;
+  if (!key) {
+    saying = false;
+    return;
+  }
+  play(key, 'the word');
+  // play() stops what came before, and with it the queue.
+  queue = rest;
+  saying = true;
+}
+
+/**
+ * The iPhone app: says the sentence words just lit by a tap, one after another when several are lit together.
+ * Null (the light went out) stops a word still being said, but not a sentence or headword that is playing.
+ * Each has its own recording (shared/audio.ts `sentenceWords`), made for the card's sentence, example 0.
+ */
+export function sayWords(slug: string, lit: { ex: number; ar: readonly number[] } | null) {
+  if (!lit) {
+    if (saying) stop();
+    return;
+  }
+  const sentence = audioOf(slug)?.examples[0];
+  if (!sentence || lit.ex !== 0) return;
+  stop();
+  queue = lit.ar.map((i) => sentenceWordKey(sentence, i));
+  sayNext();
 }
 
 /** Loads the focused card's audio (headword and first sentence), so the first press plays at once. */

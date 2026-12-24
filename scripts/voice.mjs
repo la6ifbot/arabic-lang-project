@@ -9,11 +9,12 @@
 // To remake one word's audio (a bad take), give it "say": { "take": 2 } in words.json; see docs/CONTENT.md.
 // Each sentence also gets its word timings beside its audio (<hash>.words.json, shared/audio.ts
 // `wordTimes`): the iPhone app lights the word being read. Polly bills them like audio, per character.
+// Each word of a card's sentence also gets its own audio (`sentenceWordJobs`): the iPhone app says a tapped word.
 // The iPhone app's words to learn (src/data/learn.json) get audio too, read like a headword (`learnJobs`).
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { AUDIO_REGION, VOICE, VOICE_PICKED, speech, timesKey, wordSpeech, wordTimes } from '../shared/audio.ts';
+import { AUDIO_REGION, VOICE, VOICE_PICKED, sentenceWords, speech, timesKey, wordSpeech, wordTimes } from '../shared/audio.ts';
 import { IMAGE_ORIGIN } from '../shared/site.ts';
 import { checkOnHost, headOnHost, pool, putOnce, s3 } from './lib/image-host.mjs';
 
@@ -57,6 +58,11 @@ export function timesJobs(words) {
   return speechJobs(words)
     .filter((j) => j.what.startsWith('example'))
     .map((j) => ({ ...j, key: timesKey(j.key) }));
+}
+
+/** Every word of every card's sentence (its first example: the one on the card), said by itself for the iPhone app. */
+export function sentenceWordJobs(words) {
+  return words.flatMap((w) => sentenceWords(w.examples[0]).map((sp, i) => ({ ...sp, slug: w.slug, what: `sentence word ${i + 1}` })));
 }
 
 /** What a voice tends to misread in a headword (decision 3), tested on the vowelled spelling. */
@@ -123,7 +129,7 @@ async function main() {
   const headwordsAndSentences = speechJobs(chosen);
   const made = new Set(headwordsAndSentences.map((j) => j.key));
   const learnt = learnJobs(only ? Object.fromEntries(only.map((s) => [s, learn[s] ?? []])) : learn).filter((j) => !made.has(j.key));
-  const jobs = [...headwordsAndSentences, ...learnt];
+  const jobs = [...headwordsAndSentences, ...learnt, ...sentenceWordJobs(chosen)];
   const timed = timesJobs(chosen);
   const total = jobs.reduce((n, j) => n + j.chars, 0);
   console.log(`voice: ${VOICE.name} (${VOICE.engine}), ${jobs.length} files, ${total} characters (about $${cost(total).toFixed(2)} to make them all).`);
@@ -163,7 +169,7 @@ async function main() {
       console.error('CI makes them with `npm run voice -- --upload` once the POLLY_AWS_* secrets are set.');
       process.exit(1);
     }
-    console.log('voice: every word and sentence has audio, and every sentence its word timings.');
+    console.log('voice: every word and sentence has audio, and every sentence its word timings and its words one by one.');
     return;
   }
 
@@ -197,7 +203,7 @@ async function main() {
   }
 
   mkdirSync(OUT, { recursive: true });
-  const name = (j) => `${j.slug}-${j.what.replace(' ', '')}`;
+  const name = (j) => `${j.slug}-${j.what.replaceAll(' ', '')}`;
   for (const j of jobs) writeFileSync(join(OUT, `${name(j)}.mp3`), await p.synth(j.ssml));
   for (const j of timed) writeFileSync(join(OUT, `${name(j)}.words.json`), await times(j));
   console.log(`voice: saved ${jobs.length} audio and ${timed.length} word-timing file(s) to .voice/`);

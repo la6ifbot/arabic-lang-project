@@ -24,6 +24,9 @@ export default function HelpListAr() {
         <span className="help-key">كلمات لتتعلّمها</span>: يعرض الكتاب تحت البطاقة كلمةً لتتعلّمها من كل جملة، مع معناها.
       </li>
       <li>
+        <span className="help-key">اضغط على أي كلمة في الجملة</span> لتسمعها وترى معناها.
+      </li>
+      <li>
         <span className="help-key">اضغط مطوّلًا على مكبّر الصوت</span> لتسمع الكلمة أو الجملة ببطء.
       </li>
       <li>

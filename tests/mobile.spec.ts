@@ -324,7 +324,30 @@ test.describe('word links in the iPhone app', () => {
 
   test('a tapped sentence word lights with its counterpart, and goes out on a second tap or a new card', async ({ page }) => {
     test.slow();
-    await page.addInitScript(() => Object.assign(window, { Capacitor: { isNativePlatform: () => true } }));
+    // The voice says each lit word, from its own recording (the owner, 23 Dec 2026): silent stand-ins, 0.1 s long.
+    const said: string[] = [];
+    await page.route('https://img.durar.space/audio/**', (route) => {
+      const url = route.request().url();
+      if (url.endsWith('.words.json')) return route.fulfill({ json: { n: 4, t: null }, headers: { 'access-control-allow-origin': '*' } });
+      const b = Buffer.alloc(844);
+      b.write('RIFF', 0);
+      b.writeUInt32LE(836, 4);
+      b.write('WAVEfmt ', 8);
+      for (const [v, at] of [[16, 16], [8000, 24], [8000, 28], [800, 40]]) b.writeUInt32LE(v, at);
+      for (const [v, at] of [[1, 20], [1, 22], [1, 32], [8, 34]]) b.writeUInt16LE(v, at);
+      b.write('data', 36);
+      b.fill(128, 44);
+      return route.fulfill({ body: b, headers: { 'content-type': 'audio/wav' } });
+    });
+    await page.exposeFunction('__said', (src: string) => said.push(src));
+    await page.addInitScript(() => {
+      Object.assign(window, { Capacitor: { isNativePlatform: () => true } });
+      const real = HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play = function (this: HTMLMediaElement) {
+        void (window as unknown as { __said(src: string): void }).__said(this.src.match(/\.w1-\d+\.mp3$/)?.[0] ?? 'other');
+        return real.call(this);
+      };
+    });
     await page.goto('/word/durrah');
     await sceneSettled(page);
     // The card's own text is the only one in the app; its sentence words are ready once mirrored.
@@ -336,16 +359,20 @@ test.describe('word links in the iPhone app', () => {
     let at = await sentenceWordAt(page, 'ar0.2');
     await page.mouse.click(at.x, at.y);
     await expect(crisp).toHaveAttribute('data-lit', '0|2|2,3,4');
+    await expect.poll(() => said).toEqual(['.w1-2.mp3']);
     // “collection.” is الديوان, with “of the whole”.
     at = await sentenceWordAt(page, 'en0.8');
     await page.mouse.click(at.x, at.y);
     await expect(crisp).toHaveAttribute('data-lit', '0|3|5,6,7,8');
+    // A tap on the English says the Arabic.
+    await expect.poll(() => said).toEqual(['.w1-2.mp3', '.w1-3.mp3']);
     // A second tap on a lit word puts the light out; the card stays put.
     at = await sentenceWordAt(page, 'en0.6');
     await page.mouse.click(at.x, at.y);
     await expect(crisp).toHaveAttribute('data-lit', '');
     await expect(page.getByTestId('focused-word')).toHaveAttribute('data-slug', 'durrah');
     await expect(page.getByRole('dialog')).toHaveCount(0);
+    expect(said).toHaveLength(2);
     // Lit, then the next card: the light doesn't follow.
     at = await sentenceWordAt(page, 'ar0.1');
     await page.mouse.click(at.x, at.y);

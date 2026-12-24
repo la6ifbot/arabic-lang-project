@@ -94,18 +94,19 @@ export const litKey = (lit: LitWords | null) => (lit ? `${lit.ex}|${lit.ar.join(
 /**
  * A tap on the focused card away from its headword, at `x`, `y` (fractions of the card from the top
  * left): lights the tapped sentence word and its counterpart, or puts the light out (a tap on a lit
- * word, or anywhere else on the card).
+ * word, or anywhere else on the card). Returns what's lit now, for the voice to say.
  */
-export function tapCard(slug: string, examples: readonly { ar: string; en: string }[], x: number, y: number) {
+export function tapCard(slug: string, examples: readonly { ar: string; en: string }[], x: number, y: number): LitWords | null {
   const hit = cardLinks.drawn === slug ? wordAt(cardLinks.words, x, y) : undefined;
   const lit = cardLinks.slug === slug ? cardLinks.lit : null;
   reading = false;
   cardLinks.slug = slug;
   if (!hit || !examples[hit.ex] || (lit && lit.ex === hit.ex && lit[hit.side].includes(hit.i))) {
     cardLinks.lit = null;
-    return;
+    return null;
   }
   cardLinks.lit = linkedWords(links?.[slug]?.[hit.ex], examples[hit.ex], hit.ex, hit.side, hit.i);
+  return cardLinks.lit;
 }
 
 /** True while the light shows the word being read (not a tapped one). */

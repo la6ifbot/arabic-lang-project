@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import words from '../../src/data/words.json';
 import { fullWord } from '../../src/lib/wordDetails';
-import { SENTENCE_RATE, VOICE, speech, speechSsml, timesKey, wordAudio, wordSpeech, wordTimes, type SpeechMark } from '../../shared/audio';
-import { cost, speechJobs, spotCheck, timesJobs } from '../../scripts/voice.mjs';
+import { SENTENCE_RATE, VOICE, aloneText, sentenceWords, speech, speechSsml, timesKey, wordAudio, wordSpeech, wordTimes, type SpeechMark } from '../../shared/audio';
+import { cost, sentenceWordJobs, speechJobs, spotCheck, timesJobs } from '../../scripts/voice.mjs';
 import { spreadTimes } from '../../src/lib/readingTimes';
 import { sayError, validateWords } from '../../scripts/lib/word-schema.mjs';
 import { rowsToWords, wordsToRows } from '../../scripts/lib/sheet.mjs';
@@ -149,6 +149,30 @@ describe('one word of a sentence with its exact sounds (say.ipaWords; the owner,
     expect(sayError({ ...say, ipaWords: { 'الْقَلَمُ': '<x>' } }, 'القلم أمضى')).toMatch(/IPA text/);
     expect(sayError({ ...say, ipaWords: {} }, 'القلم أمضى')).toMatch(/ipaWords must be/);
     expect(sayError({ ipa: 'x', ipaWords: { 'ب': 'b' } }, 'ب')).toMatch(/not both/);
+  });
+});
+
+describe('each word of a card’s sentence by itself (the app says a tapped word; the owner, 23 Dec 2026)', () => {
+  test('a noun loses its case ending and punctuation; verbs and small words keep their vowels', () => {
+    const cases = {
+      'الْبِذْرَةَ': 'الْبِذْرَة', 'سَفِينَةٍ': 'سَفِينَة', 'صَبَاحٍ': 'صَبَاح', 'الْبَحْرُ': 'الْبَحْر', 'وَالْبَحْرِ': 'وَالْبَحْر', 'لِلْبَحْرِ': 'لِلْبَحْر', 'بِالْحُبِّ': 'بِالْحُبّ',
+      'الدِّيوَانْ.': 'الدِّيوَانْ', 'الْتَقَطَ': 'الْتَقَطَ', 'كَانَ': 'كَانَ', 'هُوَ': 'هُوَ', 'فِي': 'فِي', 'مَرْسًى': 'مَرْسًى', 'لِكُلِّ': 'لِكُلّ', 'بَيْتِ': 'بَيْت', 'اسْتَيْقَظَتِ': 'اسْتَيْقَظَت', 'أَنْتِ': 'أَنْتِ', 'نَحْمِلُهُ': 'نَحْمِلُهُ', 'بَلَدِي،': 'بَلَدِي',
+    };
+    for (const [word, alone] of Object.entries(cases)) expect(aloneText(word)).toBe(alone);
+  });
+
+  test('sits beside the sentence’s audio, one for each word on the card, with its exact sounds', () => {
+    const jobs = sentenceWordJobs(WORDS);
+    expect(new Set(jobs.map((j) => j.key)).size).toBe(jobs.length);
+    for (const w of WORDS) {
+      const said = sentenceWords(w.examples[0]);
+      expect(said, w.slug).toHaveLength(w.examples[0].ar.trim().split(/\s+/).length);
+      for (const s of said) expect(s.text, w.slug).toMatch(/[ء-ي]/);
+    }
+    const sentence = wordAudio(durrah).examples[0];
+    expect(sentenceWords(durrah.examples[0])[3].key).toBe(sentence.replace('.mp3', '.w1-3.mp3'));
+    const rayhan = sentenceWords(WORDS.find((w) => w.slug === 'rayhan')!.examples[0]);
+    expect(rayhan[1].ssml).toContain('ph="ˈd͡ʒaddiː"');
   });
 });
 

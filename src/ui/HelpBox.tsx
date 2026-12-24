@@ -153,9 +153,14 @@ export function HelpBox({ ready = false, textToggle = false }: { ready?: boolean
               </li>
             )}
             {isNativeApp() && (
-              <li>
-                <span className="help-key">Hold a speaker</span> to hear the word or the sentence slowly.
-              </li>
+              <>
+                <li>
+                  <span className="help-key">Tap a word in the sentence</span> to hear it and see its meaning.
+                </li>
+                <li>
+                  <span className="help-key">Hold a speaker</span> to hear the word or the sentence slowly.
+                </li>
+              </>
             )}
             <li>
               <span className="help-key">Tap a pearl</span> in the background to bring it forward.
