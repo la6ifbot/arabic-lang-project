@@ -38,6 +38,18 @@ describe('word links (src/data/sentence-links.json, the iPhone app)', () => {
     }
   });
 
+  it('every Arabic word of a card’s sentence lights some English (the owner, 24 Dec 2026)', () => {
+    // A small word without English of its own (على in تصطف على, “line”) goes with the word it belongs to.
+    const alone = words.flatMap((w) =>
+      w.examples[0].ar
+        .trim()
+        .split(/\s+/)
+        .filter((_, i) => !linkedWords(LINKS[w.slug][0], w.examples[0], 0, 'ar', i).en.length)
+        .map((ar) => `${w.slug}: ${ar}`),
+    );
+    expect(alone).toEqual([]);
+  });
+
   it('a tapped word lights its counterpart, from either side', () => {
     const ex = { ar: 'هذه القصيدة درة الديوان.', en: 'This poem is the pearl of the whole collection.' };
     const entry = '4/9 0:0 1:1 2:2,3,4 3:5,6,7,8';
