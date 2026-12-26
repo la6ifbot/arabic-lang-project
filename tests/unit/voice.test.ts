@@ -181,12 +181,18 @@ describe('the spot-check list (decision 3)', () => {
     const list = spotCheck(WORDS);
     const why = (slug: string) => list.find((r) => r.slug === slug)?.why;
     expect(why('luulu')).toEqual(['hamza after the first letter']);
-    expect(why('nada')).toEqual(['tanwīn', 'alif maqṣūra']);
+    expect(spotCheck([{ slug: 'x', ar: 'نَدًى', translit: 'nadā' }])[0].why).toEqual(['tanwīn', 'alif maqṣūra']);
     expect(why('dabaran')).toEqual(['shadda', 'al- (sun or moon letter)']);
     expect(why('mirah')).toContain('madda');
     expect(why('bahr')).toBeUndefined();
     expect(list.length).toBeGreaterThan(30);
     expect(list.length).toBeLessThan(120);
+  });
+});
+
+describe('how a headword is written', () => {
+  test('without its tanwīn, as it is said alone: غَضَى, not غَضًى (the owner, 26 Dec 2026)', () => {
+    expect(WORDS.filter((w) => /[\u064B-\u064D]/.test(w.ar)).map((w) => w.ar)).toEqual([]);
   });
 });
 

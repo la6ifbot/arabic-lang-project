@@ -15,6 +15,11 @@ export type DragMode = 'undecided' | 'horizontal' | 'up' | 'pan' | 'none';
 
 /** How far a pointer moves before the drag's direction is decided. */
 export const AXIS_LOCK_PX = 10;
+/**
+ * The same in the iPhone app, where the card's sentence words are tapped too (the owner, 24 Dec 2026: a tap pulled
+ * the card toward the next one): a finger wobbles this much in a tap, which still counts as one.
+ */
+export const APP_AXIS_LOCK_PX = 16;
 /** Touches starting this close to the bottom edge belong to the phone (the iPhone home bar). */
 export const BOTTOM_EDGE_PX = 28;
 /** A quick flick commits a shorter drag: speed in px/ms, and the least distance it needs. */
@@ -32,8 +37,8 @@ export function startsAtBottomEdge(y: number, viewportHeight: number, pointerTyp
 }
 
 /** Decides what a drag is once it has moved far enough; `undecided` until then. */
-export function classifyDrag(dx: number, dy: number, zoomed: boolean): DragMode {
-  if (Math.hypot(dx, dy) <= AXIS_LOCK_PX) return 'undecided';
+export function classifyDrag(dx: number, dy: number, zoomed: boolean, lock = AXIS_LOCK_PX): DragMode {
+  if (Math.hypot(dx, dy) <= lock) return 'undecided';
   if (Math.abs(dy) > Math.abs(dx)) {
     if (zoomed) return 'pan';
     return dy < 0 ? 'up' : 'none';
