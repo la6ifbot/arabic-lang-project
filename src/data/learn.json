@@ -348,7 +348,7 @@
   "mawwal": [{"ex": 0, "w": "النهر", "ar": "نَهْر", "en": "river", "src": "Hans Wehr"}],
   "zabarjad": [{"ex": 0, "w": "جزيرة", "ar": "جَزِيرَة", "en": "island", "src": "Hans Wehr"}],
   "kahraman": [{"ex": 0, "w": "نملة", "ar": "نَمْلَة", "en": "ant", "src": "Hans Wehr"}],
-  "almas": [{"ex": 0, "w": "الندى", "ar": "نَدًى", "en": "dew", "src": "Hans Wehr"}],
+  "almas": [{"ex": 0, "w": "الندى", "ar": "نَدَى", "en": "dew", "src": "Hans Wehr"}],
   "sabil": [{"ex": 0, "w": "الحي", "ar": "حَيّ", "en": "neighbourhood, quarter", "src": "Hans Wehr"}, {"ex": 1, "w": "النهر", "ar": "نَهْر", "en": "river", "src": "Hans Wehr"}],
   "qanah": [{"ex": 0, "w": "ضيقة", "ar": "ضَيِّق", "en": "narrow", "src": "Hans Wehr"}, {"ex": 1, "w": "ساعة", "ar": "سَاعَة", "en": "hour; clock", "src": "Hans Wehr"}],
   "ma": [{"ex": 0, "w": "صوت", "ar": "صَوْت", "en": "sound, voice", "src": "Hans Wehr"}, {"ex": 1, "w": "بهدوء", "ar": "هُدُوء", "en": "calm, quiet (بهدوء: calmly)", "src": "Hans Wehr"}],
