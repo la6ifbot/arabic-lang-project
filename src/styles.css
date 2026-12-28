@@ -1214,20 +1214,10 @@ body[data-cursor='pointer'] .scene {
   right: 0;
 }
 /* The app's row under the card (the owner, 10 Dec 2026: "Optimize this bar"): the save pearl has gone to the
-   card's corner, so the rest sit closer, evenly, with no divider, and the sentence's speaker (it lights each
-   word as it is read) is always there. */
+   card's corner, and the speakers beside the word and its sentence (28 Dec), so the rest sit closer, evenly. */
 :root[data-app] .save-anchor .card-actions {
   gap: 2px;
   padding: 0 6px;
-}
-:root[data-app] .save-anchor .listen {
-  gap: 2px;
-  margin-right: 0;
-  padding-right: 0;
-  border-right: 0;
-}
-:root[data-app] .listen:not([data-played]) .listen-sentence {
-  display: inline-flex;
 }
 /* The app's line under the row: a hold plays it slowly (src/ui/CardActions.tsx). It hangs below the row's
    pill, centred, so it moves and fades with it; src/ui/useCardZone.ts leaves room for it above the controls. */
@@ -1242,6 +1232,35 @@ body[data-cursor='pointer'] .scene {
   font: 500 0.78rem/1.25 var(--font-ui);
   opacity: 0.85;
   pointer-events: none;
+}
+/* The app's speakers on the 3D card, beside the word and its sentence (src/scene/SaveAnchor.tsx pins them). */
+.speak-anchor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  z-index: 4;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.7s var(--ease-water);
+}
+.speak-anchor[data-visible='true'] {
+  opacity: 1;
+}
+.speak-anchor .speak-btn {
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: -50% -50%;
+}
+.speak-anchor[data-visible='true'] .speak-btn {
+  pointer-events: auto;
+}
+.speak-anchor .speak-error {
+  position: absolute;
+  top: 20px;
+  right: -22px;
 }
 /* Listen: the word, and its sentence (on phones once something has played). */
 .listen {

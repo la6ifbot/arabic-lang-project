@@ -111,13 +111,13 @@ const STEPS: Step[] = [
     title: 'Under the card',
     text: () =>
       APP
-        ? `Listen to the word or to its sentence, which lights word by word as it is read; see its letters; learn a word from it with “Words to learn”; share the card or save it as an image${accountsMode !== 'off' ? ', or keep it with the small pearl' : ''}.`
+        ? `The speakers on the card read the word and its sentence, lighting each word as it is read. Down here, see its letters; learn a word from it with “Words to learn”; share the card or save it as an image${accountsMode !== 'off' ? ', or keep it with the small pearl' : ''}.`
         : `Listen to the word, see its letters, look up the harder words in its sentence with “Hard words”, share it${accountsMode !== 'off' ? ', or keep it with the small pearl' : ''}.`,
     target: () => box('.save-anchor .card-actions') ?? box('.card-actions-in-card'),
     // Arabic is the app's only (Words to learn); the small pearl comes with accounts.
     ar: {
       title: 'تحت البطاقة',
-      text: `استمع إلى الكلمة أو إلى جملتها، فتضيء كلماتها واحدةً تلو الأخرى وهي تُقرأ؛ وانظر إلى حروفها؛ وتعلّم كلمةً منها مع «كلمات لتتعلّمها»؛ وشارك البطاقة أو احفظها صورةً${accountsMode !== 'off' ? '، أو احتفظ بها باللؤلؤة الصغيرة' : ''}.`,
+      text: `مكبّرا الصوت على البطاقة يقرآن الكلمة وجملتها، فتضيء كلماتها واحدةً تلو الأخرى. وهنا، انظر إلى حروفها؛ وتعلّم كلمةً منها مع «كلمات لتتعلّمها»؛ وشارك البطاقة أو احفظها صورةً${accountsMode !== 'off' ? '، أو احتفظ بها باللؤلؤة الصغيرة' : ''}.`,
     },
   },
   {

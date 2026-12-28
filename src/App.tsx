@@ -331,6 +331,7 @@ function Sea() {
             </Suspense>
           </div>
         )}
+        {use3D && APP && voice && <voice.CardSpeakers slug={focused} />}
         {use3D && <WordTapHint />}
         <Announcer />
         {ready && (
