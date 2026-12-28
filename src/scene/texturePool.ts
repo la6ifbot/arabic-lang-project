@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { CARD_ASPECT, cardTextureHeight, drawCard } from '../lib/cardTexture';
+import { CARD_ASPECT, cardTextureHeight, drawCard, type CardHead } from '../lib/cardTexture';
 import type { Word } from '../types';
 
 // ---------------------------------------------------------------------------------------------
@@ -20,7 +20,7 @@ export function acquireCardTexture(word: Word, anisotropy: number): THREE.Canvas
     const canvas = document.createElement('canvas');
     canvas.height = cardTextureHeight();
     canvas.width = Math.round(canvas.height * CARD_ASPECT);
-    const head = { top: 0, bottom: 0 };
+    const head: CardHead = { top: 0, bottom: 0 };
     const textWidth = drawCard(canvas, word, head);
     const texture = new THREE.CanvasTexture(canvas);
     texture.userData.textWidth = textWidth;

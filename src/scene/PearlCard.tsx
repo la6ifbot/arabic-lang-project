@@ -8,7 +8,7 @@ import { acquireCardTexture, releaseCardTexture } from './texturePool';
 import { fullWord } from '../lib/wordDetails';
 import { isNativeApp } from '../lib/nativeApp';
 import { cardLinks, litKey, tapCard } from '../lib/sentenceLinks';
-import { drawCard } from '../lib/cardTexture';
+import { drawCard, type CardHead } from '../lib/cardTexture';
 import { cancelIdle, whenIdle } from '../lib/idle';
 import { APP_AXIS_LOCK_PX } from '../lib/swipeGesture';
 import { withVoice } from '../lib/voiceLoader';
@@ -49,7 +49,7 @@ function mirrorLinks(lit: string) {
 const GLINT_MS = 1150;
 
 /** Live pose of the focused card, read by the scene to pin HTML controls (e.g. Save) to it. */
-export const focusedCard = { slug: '', matrix: new THREE.Matrix4(), focus: 0, opacity: 0, head: { top: 0.08, bottom: 0.4 }, ink: 1 };
+export const focusedCard = { slug: '', matrix: new THREE.Matrix4(), focus: 0, opacity: 0, head: { top: 0.08, bottom: 0.4 } as CardHead, ink: 1 };
 
 /** True when a point on the card (uv) is on its headword or transliteration. */
 const onHeadword = (uv: THREE.Vector2 | undefined, head: { top: number; bottom: number } | undefined) =>

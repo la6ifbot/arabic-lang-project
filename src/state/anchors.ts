@@ -10,6 +10,9 @@ export const cornerAnchor: { el: HTMLElement | null } = { el: null };
 /** The iPhone app's report flag, in the focused card's top-left corner (src/scene/SaveAnchor.tsx). */
 export const reportAnchor: { el: HTMLElement | null } = { el: null };
 
+/** The iPhone app's speakers, beside the focused card's word and its sentence (src/scene/SaveAnchor.tsx). */
+export const speakAnchors: { word: HTMLElement | null; sentence: HTMLElement | null } = { word: null, sentence: null };
+
 /** The sharp 2D copy of the focused card's text, laid over the 3D card (src/scene/CrispText.tsx). */
 export const crispText: { el: HTMLCanvasElement | null } = { el: null };
 

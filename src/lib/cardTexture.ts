@@ -14,6 +14,24 @@ const INK_TRANSLIT_APP = 'rgba(226, 240, 242, 0.92)';
 const INK_LIT = '#ffe2a3';
 const LIT_BAND = 'rgba(236, 196, 120, 0.26)';
 
+/** Where the card's word is, as fractions of the card from its top left (filled in by drawCard). */
+export interface CardHead {
+  /** The band the transliteration and headword cover (a tap there unthreads the word). */
+  top: number;
+  bottom: number;
+  /** The iPhone app: the middle of the speaker beside the word, and of the one beside its sentence's first line. */
+  word?: { x: number; y: number };
+  sentence?: { x: number; y: number };
+}
+
+/**
+ * The iPhone app's speakers sit on the card, right of the word and of its sentence (the owner, 28 Dec 2026): how far a
+ * speaker's middle is from the text, and the widest a word and a sentence line get to leave it room (card widths).
+ */
+const SPEAKER_GAP = 0.066;
+const APP_WORD_W = 0.66;
+const APP_SENTENCE_W = 0.68;
+
 interface Line {
   text: string;
   font: string;
@@ -49,6 +67,7 @@ function layoutBody(
   exScale = 1,
 ): Line[] {
   const maxW = W * 0.8;
+  const arabicW = isNativeApp() ? W * APP_SENTENCE_W : maxW;
   const out: Line[] = [];
   const push = (
     text: string,
@@ -62,7 +81,7 @@ function layoutBody(
     ctx.font = font.replace('{s}', `${size}px`);
     ctx.direction = rtl ? 'rtl' : 'ltr';
     let first = 0;
-    wrap(ctx, text, maxW).forEach((t, i) => {
+    wrap(ctx, text, sentence?.side === 'ar' ? arabicW : maxW).forEach((t, i) => {
       out.push({ text: t, font: ctx.font, color, size, rtl, gapBefore: i === 0 ? gapBefore : 0, sentence: sentence && { ...sentence, first } });
       first += t.split(' ').length;
     });
@@ -132,10 +151,9 @@ export interface CardLinks {
  * Arabic is shaped by the browser's text engine (connected letterforms, diacritics) with
  * `direction = 'rtl'`, then uploaded as a texture so it takes part in the scene's lighting.
  * Returns the widest line's width as a fraction of the card width (how far a pinch can zoom).
- * `head`, when given, receives the band the transliteration and headword cover, as fractions of the
- * card's height from the top (a tap there unthreads the word). `links`: see CardLinks.
+ * `head`, when given, receives where the word is on the card. `links`: see CardLinks.
  */
-export function drawCard(canvas: HTMLCanvasElement, word: Word, head?: { top: number; bottom: number }, links?: CardLinks): number {
+export function drawCard(canvas: HTMLCanvasElement, word: Word, head?: CardHead, links?: CardLinks): number {
   const W = canvas.width;
   const H = canvas.height;
   const ctx = canvas.getContext('2d')!;
@@ -166,7 +184,7 @@ export function drawCard(canvas: HTMLCanvasElement, word: Word, head?: { top: nu
   ctx.direction = 'rtl';
   let size = 250 * u;
   ctx.font = `600 ${size}px ${FONT_AR}`;
-  while (ctx.measureText(word.ar).width > W * 0.76 && size > 90 * u) {
+  while (ctx.measureText(word.ar).width > W * (app ? APP_WORD_W : 0.76) && size > 90 * u) {
     size -= 6 * u;
     ctx.font = `600 ${size}px ${FONT_AR}`;
   }
@@ -181,6 +199,7 @@ export function drawCard(canvas: HTMLCanvasElement, word: Word, head?: { top: nu
   if (head) {
     head.top = (100 * u) / H;
     head.bottom = Math.min(1, (headBase + size * 0.45) / H);
+    if (app) head.word = { x: 0.5 + inkWidth(ctx, word.ar) / W / 2 + SPEAKER_GAP, y: (headBase - size * 0.2) / H };
   }
 
   // Ornament: a hairline with a small pearl. In the iPhone app (the owner, 9 Dec 2026) the line sat right
@@ -230,6 +249,9 @@ export function drawCard(canvas: HTMLCanvasElement, word: Word, head?: { top: nu
     ctx.font = l.font;
     ctx.direction = l.rtl ? 'rtl' : 'ltr';
     const base = y - l.size * 0.4;
+    if (app && head && l.sentence?.side === 'ar' && !l.sentence.first) {
+      head.sentence = { x: 0.5 + inkWidth(ctx, l.text) / W / 2 + SPEAKER_GAP, y: (base - l.size * 0.2) / H };
+    }
     const sentence = links && l.sentence;
     const spans = sentence ? wordSpans(ctx, l, W / 2) : [];
     const litOnes = sentence && links.lit?.ex === sentence.ex ? links.lit[sentence.side] : [];

@@ -1,6 +1,6 @@
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { cardZone, cornerAnchor, headAnchor, reportAnchor, saveAnchor, wordTap } from '../state/anchors';
+import { cardZone, cornerAnchor, headAnchor, reportAnchor, saveAnchor, speakAnchors, wordTap } from '../state/anchors';
 import { gesture } from '../state/store';
 import { CARD_H, CARD_W } from './layout';
 import { focusedCard } from './PearlCard';
@@ -10,7 +10,7 @@ const head = new THREE.Vector3();
 const headTop = new THREE.Vector3();
 const headBottom = new THREE.Vector3();
 const corner = new THREE.Vector3();
-const inCorner = new THREE.Vector3();
+const onCard = new THREE.Vector3();
 /** How far in from the card's top and right edges the app's save pearl sits (world units: about 26 points on a phone). */
 const CORNER_INSET = 0.17;
 let lastRowBottom = '';
@@ -77,22 +77,21 @@ export function SaveAnchor() {
     const bandEdges = `${Math.round(((1 - headTop.y) / 2) * size.height)},${Math.round(((1 - headBottom.y) / 2) * size.height)}`;
     if (el.dataset.headBand !== bandEdges) el.dataset.headBand = bandEdges;
 
-    // The iPhone app's save pearl, inside the card's top-right corner (the owner, 10 Dec 2026).
-    const pin = cornerAnchor.el;
-    if (pin) {
-      inCorner.set(CARD_W / 2 - CORNER_INSET, CARD_H / 2 - CORNER_INSET, 0).applyMatrix4(focusedCard.matrix).project(camera);
-      const at = `translate3d(${Math.round(((inCorner.x + 1) / 2) * size.width)}px, ${Math.round(((1 - inCorner.y) / 2) * size.height)}px, 0)`;
+    /** Keeps an element at a point of the card (world units from its middle), faded like the row. */
+    const pinAt = (pin: HTMLElement | null, px: number, py: number) => {
+      if (!pin) return;
+      onCard.set(px, py, 0).applyMatrix4(focusedCard.matrix).project(camera);
+      const at = `translate3d(${Math.round(((onCard.x + 1) / 2) * size.width)}px, ${Math.round(((1 - onCard.y) / 2) * size.height)}px, 0)`;
       if (pin.style.transform !== at) pin.style.transform = at;
       if ((pin.dataset.visible === 'true') !== settled) pin.dataset.visible = String(settled);
-    }
-    // Its report flag, in the top-left corner (the owner, 23 Dec 2026).
-    const flag = reportAnchor.el;
-    if (flag) {
-      inCorner.set(-CARD_W / 2 + CORNER_INSET, CARD_H / 2 - CORNER_INSET, 0).applyMatrix4(focusedCard.matrix).project(camera);
-      const at = `translate3d(${Math.round(((inCorner.x + 1) / 2) * size.width)}px, ${Math.round(((1 - inCorner.y) / 2) * size.height)}px, 0)`;
-      if (flag.style.transform !== at) flag.style.transform = at;
-      if ((flag.dataset.visible === 'true') !== settled) flag.dataset.visible = String(settled);
-    }
+    };
+    // The iPhone app's save pearl, inside the card's top-right corner (the owner, 10 Dec 2026), and its report
+    // flag, in the top-left one (the owner, 23 Dec 2026).
+    pinAt(cornerAnchor.el, CARD_W / 2 - CORNER_INSET, CARD_H / 2 - CORNER_INSET);
+    pinAt(reportAnchor.el, -CARD_W / 2 + CORNER_INSET, CARD_H / 2 - CORNER_INSET);
+    // Its speakers, beside the word and its sentence (the owner, 28 Dec 2026).
+    if (band.word) pinAt(speakAnchors.word, (band.word.x - 0.5) * CARD_W, (0.5 - band.word.y) * CARD_H);
+    if (band.sentence) pinAt(speakAnchors.sentence, (band.sentence.x - 0.5) * CARD_W, (0.5 - band.sentence.y) * CARD_H);
     // The headword's glow and hint (src/ui/WordTapHint.tsx): over the word, as wide as its text.
     const tap = wordTap.el;
     if (tap) {

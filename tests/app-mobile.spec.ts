@@ -157,7 +157,7 @@ test.describe('a held speaker plays slowly in the app', () => {
     });
     await page.goto('/word/durrah');
     await waitForScene(page);
-    const speaker = page.locator('.save-anchor').getByTestId('speak-word');
+    const speaker = page.locator('.speak-anchor').getByTestId('speak-word');
     await speaker.tap();
     await expect.poll(() => page.evaluate(() => (window as unknown as { __rates: number[] }).__rates)).toEqual([1]);
     await speaker.dispatchEvent('pointerdown', { pointerType: 'touch', isPrimary: true, button: 0 });

@@ -4,6 +4,7 @@ import { isNativeApp } from '../lib/nativeApp';
 import { audioOf } from '../lib/audioKeys';
 import { play, setSlow, useVoice, type Sentence } from '../lib/voice';
 import { WORD_BY_SLUG } from '../lib/words';
+import { speakAnchors } from '../state/anchors';
 
 /** The iPhone app (read once at start, like src/scene/Runtime.tsx). */
 const APP = isNativeApp();
@@ -145,12 +146,31 @@ export function SlowToggle({
  */
 export function Listen({ slug }: { slug: string }) {
   const played = useVoice((s) => s.played);
-  if (!audioOf(slug)) return null;
+  // In the app the speakers are on the card, beside the text (CardSpeakers).
+  if (APP || !audioOf(slug)) return null;
   return (
     <span className="listen" data-played={played || undefined}>
       <Speaker slug={slug} />
       <Speaker slug={slug} example={0} what="the example sentence" className="listen-sentence" />
     </span>
+  );
+}
+
+/**
+ * The iPhone app's speakers on the 3D card, beside the word and beside its sentence (the owner, 28 Dec 2026: "the
+ * button to hear the word and the sentence to be placed next to each one of them"); src/scene/SaveAnchor.tsx
+ * keeps them there.
+ */
+export function CardSpeakers({ slug }: { slug: string }) {
+  return (
+    <>
+      <div className="speak-anchor" data-visible="false" ref={(el) => void (speakAnchors.word = el)}>
+        <Speaker slug={slug} />
+      </div>
+      <div className="speak-anchor" data-visible="false" ref={(el) => void (speakAnchors.sentence = el)}>
+        <Speaker slug={slug} example={0} what="the example sentence" />
+      </div>
+    </>
   );
 }
 
