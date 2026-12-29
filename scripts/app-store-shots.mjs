@@ -3,12 +3,13 @@
 // as the app (the same stand-in as the tests). A status bar and home indicator are drawn over the page
 // and the app's top bar and buttons sit where an iPhone's safe areas put them.
 //   npm run build && npm run preview   (in another terminal)
-//   node scripts/app-store-shots.mjs [http://localhost:4173]
+//   node scripts/app-store-shots.mjs [http://localhost:4173] [letters,calligraphy]   (only these screens)
 // Writes app-store-shots/<en|ar>/<n>-<name>.png (git-ignored).
 import { mkdirSync, readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 
 const BASE = process.argv[2] ?? 'http://localhost:4173';
+const ONLY = process.argv[3]?.split(',');
 const W = 430;
 const H = 932;
 
@@ -161,21 +162,21 @@ const SCREENS = [
   ['letters', async (page) => {
     await page.goto(`${BASE}/word/hikmah`);
     await settled(page);
-    await page.locator('.save-anchor').getByTestId('anatomy-button').click();
+    await page.locator('.save-anchor').getByTestId('anatomy-button').tap();
     await page.locator('.anat-panel').waitFor();
     await page.waitForTimeout(3500);
     // One letter chosen, so its four shapes show.
-    await page.locator('.anat-row button').nth(1).click();
+    await page.locator('.anat-row button').nth(1).tap();
     await page.waitForTimeout(800);
   }],
   ['calligraphy', async (page) => {
     await page.goto(`${BASE}/word/hikmah`);
     await settled(page);
-    await page.locator('.save-anchor').getByTestId('anatomy-button').click();
+    await page.locator('.save-anchor').getByTestId('anatomy-button').tap();
     await page.getByTestId('word-extras').waitFor();
     await page.waitForTimeout(3000);
     // Ruqʿa, the style of the دُرَر logo.
-    await page.locator('.wx-dots button').nth(2).click();
+    await page.locator('.wx-dots button').nth(2).tap();
     await page.waitForTimeout(1200);
   }],
   ['words-to-learn', async (page) => {
@@ -205,6 +206,7 @@ for (const lang of ['en', 'ar']) {
   const dir = `app-store-shots/${lang}`;
   mkdirSync(dir, { recursive: true });
   for (const [i, [name, show]] of SCREENS.entries()) {
+    if (ONLY && !ONLY.includes(name)) continue;
     const context = await browser.newContext({
       viewport: { width: W, height: H },
       deviceScaleFactor: 3,
@@ -218,6 +220,7 @@ for (const lang of ['en', 'ar']) {
         'durar-help-seen': '1',
         'durar-word-tap': '{"tapped":true,"hinted":true}',
         'durar.nudge.v1': '1',
+        'durar-anatomy-teach': '{"shown":3,"tapped":true}',
         'durar-ui-lang': lang,
         'durar-reminder': '{"on":true,"time":"08:00"}',
       }))
