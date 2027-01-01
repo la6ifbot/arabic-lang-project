@@ -110,7 +110,11 @@ export async function copyLink(word: WordCore): Promise<boolean> {
  * load only here. Resolves `false` when the sheet is closed without a choice.
  */
 export async function saveImageInApp(word: WordCore): Promise<boolean> {
-  const file = ready.get(word.slug) ?? (await prepare(word));
+  return shareImageInApp(ready.get(word.slug) ?? (await prepare(word)));
+}
+
+/** Any signed picture through iOS's share sheet (the card's, above; a milestone's, src/journey/). */
+export async function shareImageInApp(file: File): Promise<boolean> {
   const data = await new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result).replace(/^data:[^,]*,/, ''));

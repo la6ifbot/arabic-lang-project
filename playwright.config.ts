@@ -44,6 +44,8 @@ export default defineConfig({
             { name: 'durar-help-seen', value: '1' },
             { name: 'durar-word-tap', value: '{"tapped":true,"hinted":true}' },
             { name: 'durar.nudge.v1', value: '1' },
+            // The app's daily goal is chosen, so its start screen stays away (tests/app-journey-mobile.spec.ts opens it).
+            { name: 'durar-journey', value: '{"goal":5,"days":[],"seen":[]}' },
             { name: 'durar-topic-intros-seen', value: JSON.stringify(topicIds) },
           ],
         },

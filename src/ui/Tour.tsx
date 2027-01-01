@@ -3,6 +3,8 @@ import { accountsMode } from '../account/backend';
 import { hasCoarsePointer } from '../lib/anatomyTeach';
 import { isNativeApp } from '../lib/nativeApp';
 import { useT, useUiDir, useUiLang } from '../lib/uiLang';
+import { useJourney } from '../journey/state';
+import { Welcome } from '../journey/Welcome';
 import { noteWordHinted } from '../lib/wordTap';
 import { endTour } from '../state/tour';
 import { focusables } from './Modal';
@@ -106,6 +108,17 @@ const STEPS: Step[] = [
       text: `اسحب يمينًا للكلمة التالية ويسارًا للعودة، كصفحات كتاب عربي. تعرف الكلمة؟ اسحبها للأعلى فتغوص في الأعماق، ثم تعود إليك لاحقًا. وأزرار «السابق» و«أعرفها» و«التالي» في الأسفل تفعل الشيء نفسه.`,
     },
   },
+  ...(APP
+    ? [
+        {
+          id: 'today',
+          title: 'Today’s pearls',
+          text: (tap: string) => `Each word you learn fills one. ${tap} them to see your whole journey.`,
+          target: () => box('.today-pearls'),
+          ar: { title: 'لآلئ اليوم', text: 'كل كلمة تتعلّمها تملأ لؤلؤة. اضغط عليها لترى رحلتك كلها.' },
+        },
+      ]
+    : []),
   {
     id: 'buttons',
     title: 'Under the card',
@@ -155,10 +168,16 @@ const same = (a: Box | null, b: Box | null) =>
  * A short first-time walk-through: a soft light on one part of the screen at a time (the card, the
  * word, the swipe, the buttons, the topics) with a line or two on what it does. Skip, Back and Next;
  * arrow keys and Escape work too. It holds the screen while it runs, so a stray tap never swipes.
+ * In the app, someone without a daily goal yet meets the start screen first (src/journey/Welcome.tsx).
  * The step on the word counts as the “tap the word” hint (src/ui/WordTapHint.tsx), so that one-time
  * pill doesn't repeat it; the word's glow carries on until the first tap.
  */
 export default function Tour() {
+  const [aim, setAim] = useState(() => APP && useJourney.getState().goal === null);
+  return aim ? <Welcome onDone={() => setAim(false)} /> : <Steps />;
+}
+
+function Steps() {
   const [step, setStep] = useState(0);
   const [target, setTarget] = useState<Box | null>(null);
   const [bubbleH, setBubbleH] = useState(180);

@@ -1,34 +1,13 @@
 import { useEffect } from 'react';
 import { prefersReducedMotion } from '../lib/device';
 import { gesture } from '../state/store';
+import { markNudged, nudgePending } from '../lib/swipeNudge';
 import { nudge } from './DragLabel';
 
-export const NUDGE_KEY = 'durar.nudge.v1';
 /** How long the nudge takes, there and back (ms). */
 export const NUDGE_MS = 1600;
 /** How far the card leans to the right (CSS px). */
 const NUDGE_PX = 44;
-
-function seen(): boolean {
-  try {
-    return localStorage.getItem(NUDGE_KEY) === '1';
-  } catch {
-    return false;
-  }
-}
-
-function markSeen() {
-  try {
-    localStorage.setItem(NUDGE_KEY, '1');
-  } catch {
-    /* private mode: it may show once more next visit */
-  }
-}
-
-/** Still to come on this device: the word-tap hint waits for it (one hint at a time, decision 23). */
-export function nudgePending(): boolean {
-  return !seen();
-}
 
 /** Free to show: nothing over the sea (the walk-through, a dialog, the help box) and no hand on the card. */
 const clear = () => !document.body.dataset.modal && !document.querySelector('.help-box:not([hidden])') && !gesture.dragging;
@@ -39,13 +18,13 @@ const clear = () => !document.body.dataset.modal && !document.querySelector('.he
  * finish, and never comes again once it has shown or the person has already swiped. Reduced motion:
  * the card stays still and only the label fades in and out.
  */
-export function SwipeNudge({ used }: { used: boolean }) {
+export default function SwipeNudge({ used }: { used: boolean }) {
   useEffect(() => {
     if (used) {
-      if (!seen()) markSeen();
+      if (nudgePending()) markNudged();
       return;
     }
-    if (seen()) return;
+    if (!nudgePending()) return;
     let raf = 0;
     let wait = 0;
     let start = 0;
@@ -69,7 +48,7 @@ export function SwipeNudge({ used }: { used: boolean }) {
       calm = clear() ? calm + 1 : 0;
       if (calm < 3) return;
       window.clearInterval(wait);
-      markSeen();
+      markNudged();
       raf = requestAnimationFrame(frame);
     }, 400);
     return () => {

@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { friendlyMessage } from '../account/errors';
 import { deleteAccount, useAccount } from '../account/store';
+import { isNativeApp } from '../lib/nativeApp';
 import { emailSignupEnabled } from '../lib/flags';
 import { navigate, useRoute } from '../lib/router';
 import { WORD_BY_SLUG } from '../lib/words';
@@ -20,6 +21,7 @@ export default function DeleteAccountDialog() {
     setError(null);
     try {
       await deleteAccount();
+      if (isNativeApp()) (await import('../journey/state')).clearJourney();
       if (useRoute.getState().route.name === 'library') navigate('/');
     } catch (e) {
       setError(friendlyMessage(e));

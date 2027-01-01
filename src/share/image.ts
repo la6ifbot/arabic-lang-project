@@ -1,7 +1,7 @@
-import { FONT_EN, loadCardFonts } from '../lib/fonts';
+import { FONT_AR, FONT_EN, loadCardFonts } from '../lib/fonts';
 import type { Word } from '../types';
 import { CARD, SIGNATURE_BOX, STORY } from './geometry';
-import { layoutStory, type Measure, type StoryLayout } from './layout';
+import { INK, INK_SOFT, layoutStory, type Measure, type StoryLayout } from './layout';
 import { imageDescription, imageFileName } from './text';
 
 /**
@@ -215,6 +215,60 @@ function drawSignature(ctx: Ctx) {
   ctx.restore();
 }
 
+/**
+ * The picture of a milestone in the iPhone app's journey (src/journey/MilestoneWindow.tsx): the same water, card
+ * and signature, with a large pearl carrying the number. Always signed.
+ */
+export async function milestoneFile(m: { big: string; title: string; text: string; ar: boolean; name: string }): Promise<File> {
+  await loadShareFonts();
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Canvas unavailable');
+  drawWater(ctx);
+  drawCardBody(ctx);
+
+  const cy = CARD.y + CARD.h * 0.34;
+  const r = 190;
+  ctx.save();
+  ctx.shadowColor = 'rgba(160,230,230,0.6)';
+  ctx.shadowBlur = 120;
+  ctx.beginPath();
+  ctx.arc(W / 2, cy, r, 0, Math.PI * 2);
+  ctx.fillStyle = addStops(ctx.createRadialGradient(W / 2 - r * 0.3, cy - r * 0.4, 0, W / 2 - r * 0.15, cy - r * 0.2, r * 1.25), [
+    [0, '#ffffff'],
+    [0.4, '#e6f3f2'],
+    [0.78, '#a9ced3'],
+    [1, '#6b9ba5'],
+  ]);
+  ctx.fill();
+  ctx.restore();
+
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.direction = 'ltr';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#0c3440';
+  ctx.font = `600 170px ${FONT_EN}`;
+  ctx.fillText(m.big, W / 2, cy + 8);
+  ctx.direction = m.ar ? 'rtl' : 'ltr';
+  ctx.textBaseline = 'alphabetic';
+  // One line each, smaller if a long name needs it.
+  const line = (text: string, y: number, size: number, color: string, font: (px: number) => string) => {
+    let px = size;
+    ctx.font = font(px);
+    while (ctx.measureText(text).width > CARD.w * 0.84 && px > 24) ctx.font = font(--px);
+    ctx.fillStyle = color;
+    ctx.fillText(text, W / 2, y);
+  };
+  line(m.title, CARD.y + CARD.h * 0.64, 88, INK, (px) => (m.ar ? `600 ${px}px ${FONT_AR}` : `500 ${px}px ${FONT_EN}`));
+  line(m.text, CARD.y + CARD.h * 0.725, 46, INK_SOFT, (px) => (m.ar ? `400 ${px}px ${FONT_AR}` : `italic 500 ${px}px ${FONT_EN}`));
+  ctx.restore();
+  drawSignature(ctx);
+  return pngFile(canvas, `${m.title}. ${m.text}`, `durar-${m.name}.png`);
+}
+
 /** Draws the story image for a word. Always signed. */
 export async function renderStory(word: Word): Promise<HTMLCanvasElement> {
   await loadShareFonts();
@@ -262,9 +316,12 @@ function withDescription(png: Uint8Array, text: string): Uint8Array {
 
 /** The signed story image as a PNG file named durar-<slug>.png, described for assistive tech. */
 export async function storyFile(word: Word): Promise<File> {
-  const canvas = await renderStory(word);
+  return pngFile(await renderStory(word), imageDescription(word), imageFileName(word.slug));
+}
+
+async function pngFile(canvas: HTMLCanvasElement, description: string, name: string): Promise<File> {
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
   if (!blob) throw new Error('Could not encode the image');
-  const png = withDescription(new Uint8Array(await blob.arrayBuffer()), imageDescription(word));
-  return new File([png as BlobPart], imageFileName(word.slug), { type: 'image/png' });
+  const png = withDescription(new Uint8Array(await blob.arrayBuffer()), description);
+  return new File([png as BlobPart], name, { type: 'image/png' });
 }

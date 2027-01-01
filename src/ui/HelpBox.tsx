@@ -199,7 +199,7 @@ export function HelpBox({ ready = false, textToggle = false }: { ready?: boolean
               <voice.SlowToggle className="help-setting" testId="menu-slow-voice" label={t('Slow voice', 'صوت أبطأ')} />
             )}
             {/* The app's daily notification with the Pearl of the Day (the owner, 11 Dec 2026). */}
-            {isNativeApp() && <ReminderToggle />}
+            {isNativeApp() && <ReminderToggle key={`${open}`} />}
             {emailSignupEnabled && (
               <button
                 type="button"

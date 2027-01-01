@@ -2,31 +2,27 @@
 // (the owner, 11 Dec 2026: "send a notification daily from the time that user choose ... about the word of
 // the day"). Off until turned on in the "?" menu (src/ui/HelpBox.tsx). Nothing leaves the phone: the
 // app knows the coming days' words (shared/pearlOfTheDay.ts), so it schedules the next DAYS reminders on
-// the phone itself, each with its day's word, and again at every start and every change of setting.
+// the phone itself, each with its day's word and what waits in the journey (src/journey/), and again at every start and every change of setting.
 // A tap opens that word. Capacitor's notification plugin loads only inside the real app.
-import { pearlOfTheDay } from '../../shared/pearlOfTheDay';
+import { waiting } from '../journey/logic';
+import { ALL, useJourney } from '../journey/state';
+import { useProgress } from '../state/progress';
 import { tNow, useUiLang } from './uiLang';
 import { readReminder, REMINDER_KEY, type ReminderSetting } from './reminderSetting';
-import { WORD_BY_SLUG, WORDS } from './words';
+import { DAYS, reminderTimes } from './reminderTimes';
+import { WORD_BY_SLUG } from './words';
 
-/** How many days ahead are scheduled (iOS keeps at most 64 waiting); renewed at every start. */
-const DAYS = 30;
 /** The reminders' ids, so only these are ever cancelled. */
 const FIRST_ID = 7000;
 
-/** The next `days` reminders from `now`, at `time` each day, with the word of that moment. */
-export function reminderTimes(now: Date, time: string, days = DAYS): { at: Date; slug: string }[] {
-  const [h, m] = time.split(':').map(Number);
-  const out: { at: Date; slug: string }[] = [];
-  const first = new Date(now);
-  first.setHours(h, m, 0, 0);
-  if (first <= now) first.setDate(first.getDate() + 1);
-  for (let i = 0; i < days; i++) {
-    const at = new Date(first);
-    at.setDate(first.getDate() + i);
-    out.push({ at, slug: pearlOfTheDay(WORDS, at).slug });
-  }
-  return out;
+/** What is waiting in the journey (src/journey/) at that reminder; nothing before a goal is chosen. */
+function waitingLine(at: Date, now: Date): string {
+  const { goal } = useJourney.getState();
+  const w = goal && waiting(useProgress.getState().map, ALL, goal, at, now);
+  if (!w) return '';
+  return w.kind === 'back'
+    ? tNow(`${w.n === 1 ? '1 word you learned is' : `${w.n} words you learned are`} back today.`, `كلمات تعلّمتها تعود إليك اليوم: ${w.n}`)
+    : tNow(`${w.n === 1 ? '1 pearl is' : `${w.n} pearls are`} waiting for you today.`, `لآلئ جديدة بانتظارك اليوم: ${w.n}`);
 }
 
 const inRealApp = () => typeof window !== 'undefined' && window.location.protocol === 'capacitor:';
@@ -41,14 +37,15 @@ async function reschedule(setting: ReminderSetting) {
   }));
   await LN.cancel({ notifications: ids }).catch(() => {});
   if (!setting.on || (await LN.checkPermissions()).display !== 'granted') return;
+  const now = new Date();
   const title = tNow('Pearl of the Day', 'دُرَّةُ اليَوْم');
   await LN.schedule({
-    notifications: reminderTimes(new Date(), setting.time).map(({ at, slug }, i) => {
+    notifications: reminderTimes(now, setting.time).map(({ at, slug }, i) => {
       const w = WORD_BY_SLUG.get(slug)!;
       return {
         id: FIRST_ID + i,
         title,
-        body: `${w.ar} · ${w.translit} · ${w.meanings[0]}`,
+        body: [`${w.ar} · ${w.translit} · ${w.meanings[0]}`, waitingLine(at, now)].filter(Boolean).join('\n'),
         schedule: { at, allowWhileIdle: true },
         extra: { slug },
       };
@@ -94,6 +91,14 @@ export function startReminders(open: (path: string) => void) {
   useUiLang.subscribe((s, prev) => {
     if (s.lang !== prev.lang) void reschedule(readReminder()).catch(() => {});
   });
+  // The words and pearls waiting change with every swipe: renewed a moment after the last one.
+  let timer = 0;
+  const renew = () => {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => void reschedule(readReminder()).catch(() => {}), 1500);
+  };
+  useProgress.subscribe((s, prev) => s.map !== prev.map && renew());
+  useJourney.subscribe((s, prev) => s.goal !== prev.goal && renew());
   void plugin()
     .then((LN) =>
       LN.addListener('localNotificationActionPerformed', (a) => {
