@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { pearlOfTheDay } from '../../shared/pearlOfTheDay';
-import { reminderTimes } from '../../src/lib/dailyReminder';
+import { reminderTimes } from '../../src/lib/reminderTimes';
 import { WORDS } from '../../src/lib/words';
 
-describe('the app’s daily reminder (src/lib/dailyReminder.ts)', () => {
+describe('the app’s daily reminder (src/lib/reminderTimes.ts)', () => {
   it('one a day at the chosen time, from the next one, each with that moment’s Pearl of the Day', () => {
     const now = new Date(2026, 11, 11, 9, 30); // 11 Dec 2026, 09:30 on the phone
     const times = reminderTimes(now, '08:00', 5);

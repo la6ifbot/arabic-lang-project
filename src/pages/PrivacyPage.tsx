@@ -56,7 +56,7 @@ export default function PrivacyPage() {
 
         <h2 id="iphone-app">In the iPhone app</h2>
         <p data-testid="privacy-app">
-          The daily reminder and the widget work on your phone alone and send nothing. The app saves a picture to your Photos
+          The daily reminder, the widget and your daily goal work on your phone alone and send nothing. The app saves a picture to your Photos
           only when you ask, and can’t see your other photos. It has no ads, no analytics and no tracking, and it doesn’t use
           your location, contacts or camera.
         </p>

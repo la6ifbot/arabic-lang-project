@@ -10,6 +10,7 @@ const asApp = (page: Page, ar = false) =>
   page.addInitScript((ar) => {
     Object.assign(window, { Capacitor: { isNativePlatform: () => true } });
     if (ar) localStorage.setItem('durar-ui-lang', 'ar');
+    if (location.pathname !== '/') localStorage.setItem('durar-journey', '{"goal":5}');
   }, ar);
 
 /**
@@ -43,6 +44,8 @@ function moves(page: Page, ms: number) {
 test('the walk-through holds still while the card bobs on the water', async ({ page }) => {
   await asApp(page);
   await page.goto('/');
+  // The aim comes first (tests/app-journey-mobile.spec.ts).
+  await page.getByTestId('welcome-begin').click({ timeout: 20000 });
   await expect(page.getByTestId('tour')).toBeVisible({ timeout: 20000 });
   await waitForScene(page);
   // The card's step, then the word's: past the bubble's rise, it holds still.

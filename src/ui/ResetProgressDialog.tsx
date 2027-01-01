@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import { friendlyMessage } from '../account/errors';
 import { announce, useAccount } from '../account/store';
 import { closeResetProgress } from '../state/dialogs';
+import { isNativeApp } from '../lib/nativeApp';
 import { resetProgress } from '../state/progress';
 import { Modal } from './Modal';
 
@@ -18,6 +19,7 @@ export default function ResetProgressDialog() {
     setError(null);
     try {
       await resetProgress();
+      if (isNativeApp()) (await import('../journey/state')).clearJourney();
       closeResetProgress();
       announce('Your progress has been reset. Your saved pearls are still here.');
     } catch (e) {

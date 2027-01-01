@@ -4,7 +4,7 @@ import { noteWordHinted, onWordTap, readWordTap, wordHint } from '../lib/wordTap
 import { wordTap } from '../state/anchors';
 import { useDialogs } from '../state/dialogs';
 import { nudge } from './DragLabel';
-import { nudgePending } from './SwipeNudge';
+import { nudgePending } from '../lib/swipeNudge';
 
 /** How long the first-time hint stays (ms), unless the word is tapped sooner. */
 export const HINT_MS = 6000;

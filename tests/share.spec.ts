@@ -32,8 +32,14 @@ test('Share sits on the focused card only, and needs no account', async ({ page 
 test('Share and the save pearl sit side by side without crowding', async ({ page }) => {
   await page.addInitScript(() => ((window as unknown as { __DURAR_MOCK__: boolean }).__DURAR_MOCK__ = true));
   await openWord(page, 'nur');
-  const share = (await shareButton(page).boundingBox())!;
-  const save = (await page.getByTestId('save-button').boundingBox())!;
+  await expect(page.getByTestId('save-button')).toBeVisible();
+  // Both at one moment: the card they follow bobs on the water.
+  const [share, save] = await shareButton(page).evaluate((el) =>
+    [el, document.querySelector('[data-testid=save-button]')!].map((e) => {
+      const { x, y, width, height } = e.getBoundingClientRect();
+      return { x, y, width, height };
+    }),
+  );
   expect(Math.abs(share.y - save.y)).toBeLessThan(1);
   expect(share.x + share.width).toBeLessThanOrEqual(save.x);
   expect(Math.min(share.width, share.height, save.width, save.height)).toBeGreaterThanOrEqual(44);

@@ -1,0 +1,301 @@
+/* The iPhone app's journey (src/journey/): today's pearls in the top bar, the start screen, the journey page
+   and the milestones. Loaded with them, in the app only. */
+
+/* Today's pearls: the left of the topic picker's row, ten in two rows of five. */
+.today {
+  position: relative;
+  flex: none;
+}
+.today-pearls {
+  display: grid;
+  grid-template-columns: repeat(5, auto);
+  align-content: center;
+  gap: 5px 6px;
+  min-height: 44px;
+  margin: -6px 0 -6px -8px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  cursor: pointer;
+}
+.today-pearls:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(127, 214, 214, 0.35);
+}
+.today-pearls i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1px solid rgba(214, 240, 240, 0.55);
+  background: rgba(4, 24, 34, 0.35);
+}
+.today-pearls i[data-on] {
+  border-color: transparent;
+  background: radial-gradient(circle at 36% 30%, #fff, #e2f0f1 38%, #9fc6cc 78%);
+  box-shadow: 0 0 9px rgba(170, 236, 236, 0.65);
+  animation: pearl-fill 0.9s var(--ease-water);
+}
+.today[data-done] .today-pearls i {
+  box-shadow: 0 0 12px rgba(190, 246, 240, 0.95);
+}
+@keyframes pearl-fill {
+  from {
+    scale: 0.2;
+    opacity: 0;
+  }
+  60% {
+    scale: 1.35;
+  }
+}
+.today-done {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  width: max-content;
+  max-width: min(300px, calc(100vw - 40px));
+  margin: 0;
+  padding: 9px 15px;
+  border: 1px solid var(--glass-edge);
+  border-radius: 16px;
+  background: rgba(4, 24, 34, 0.94);
+  color: var(--ink);
+  font: 400 0.9rem/1.4 var(--font-ui);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s var(--ease-water);
+}
+.today-done[data-shown] {
+  opacity: 1;
+}
+.today-done:empty {
+  display: none;
+}
+
+/* “Pearl of the Day” takes two lines beside them, so the topic picker keeps its place in the row. */
+:root[data-app] .topbar .potd:not(.potd-inline) {
+  flex: 1 1 0;
+}
+
+/* The windows */
+.journey-modal .modal-title {
+  font-variant-numeric: lining-nums;
+}
+.journey-aim {
+  margin: 10px 0 0;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.journey-how {
+  display: grid;
+  gap: 8px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: how;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+.journey-how li {
+  counter-increment: how;
+  display: block;
+  position: relative;
+  padding-inline-start: 32px;
+}
+.journey-how li::before {
+  content: counter(how);
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  border: 1px solid rgba(127, 214, 214, 0.5);
+  color: var(--glow);
+  font-size: 0.75rem;
+  line-height: 20px;
+  text-align: center;
+}
+.journey-how strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.journey-label {
+  margin: 20px 0 9px;
+  color: var(--ink);
+  font: 500 0.92rem/1.3 var(--font-ui);
+}
+.journey-goals {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.journey-goal {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 9px 4px 10px;
+  border: 1px solid var(--glass-edge);
+  border-radius: 16px;
+  background: rgba(8, 34, 46, 0.4);
+  color: var(--ink-soft);
+  font: 400 0.8rem/1.3 var(--font-ui);
+  cursor: pointer;
+}
+.journey-goal strong {
+  color: var(--ink);
+  font-size: 1.35rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+.journey-goal small {
+  font-size: 0.72rem;
+  opacity: 0.85;
+}
+.journey-goal[aria-pressed='true'] {
+  border-color: rgba(127, 214, 214, 0.75);
+  background: rgba(20, 74, 84, 0.62);
+  color: var(--ink);
+}
+.journey-goal:focus-visible,
+.journey-seas button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(127, 214, 214, 0.35);
+}
+.journey-actions {
+  justify-content: center;
+  margin-top: 20px;
+}
+.journey-total {
+  margin: 12px 0 10px;
+  text-align: center;
+  color: var(--ink-soft);
+  font-size: 1rem;
+}
+.journey-total strong {
+  color: var(--ink);
+  font-size: 2.1rem;
+  font-weight: 500;
+  line-height: 1;
+}
+.journey-bar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(190, 236, 240, 0.14);
+}
+.journey-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #7fd6d6, #e9f7f2);
+}
+.journey-left {
+  margin: 9px 0 0;
+  text-align: center;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+.journey-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 18px 0 0;
+}
+.journey-stats div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 4px;
+  border-radius: 16px;
+  background: rgba(127, 214, 214, 0.08);
+}
+.journey-stats dd {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1.3rem;
+  line-height: 1.25;
+}
+.journey-stats dt {
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+  text-align: center;
+}
+.journey-seas {
+  display: grid;
+  margin: 0 -8px;
+  padding: 0;
+  list-style: none;
+}
+.journey-seas button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 7px 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--ink);
+  font: 400 0.9rem/1.25 var(--font-ui);
+  text-align: start;
+  cursor: pointer;
+}
+.journey-of {
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+}
+.journey-seas .journey-bar {
+  grid-column: 1 / -1;
+  height: 4px;
+}
+.journey-reminder {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 18px;
+}
+.milestone-pearl {
+  display: grid;
+  place-items: center;
+  width: 124px;
+  height: 124px;
+  margin: 8px auto 20px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 30%, #fff, #e6f3f2 40%, #a9ced3 76%, #6b9ba5);
+  box-shadow:
+    0 0 60px rgba(160, 230, 230, 0.55),
+    0 0 130px rgba(160, 230, 230, 0.25);
+  color: #0c3440;
+  font: 600 2.7rem/1 var(--font-en);
+  font-variant-numeric: lining-nums;
+  animation: pearl-fill 1.4s var(--ease-water);
+}
+[dir='rtl'] .journey-bar span {
+  background: linear-gradient(270deg, #7fd6d6, #e9f7f2);
+}
+@media (prefers-reduced-motion: reduce) {
+  .today-pearls i[data-on],
+  .milestone-pearl {
+    animation: none;
+  }
+}
+
+/* A finished sea's “Nothing new or due” fits between the row and the round buttons (it covered them), and waits
+   for “Marked known · …” to go. */
+:root[data-app] .met-all {
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  font-size: 0.86rem;
+  line-height: 1.25;
+}
+:root[data-app] .progress-note:has([data-shown]) .met-all {
+  display: none;
+}

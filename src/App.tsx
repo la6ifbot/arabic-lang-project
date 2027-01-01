@@ -32,7 +32,6 @@ import { SearchBar } from './ui/SearchBar';
 import { StatusAnnouncer } from './ui/StatusAnnouncer';
 import { SwipeControls } from './ui/SwipeControls';
 import { DragLabel } from './ui/DragLabel';
-import { SwipeNudge } from './ui/SwipeNudge';
 import { TextView } from './ui/TextView';
 import { TopicPicker } from './ui/TopicPicker';
 import { useCardZone } from './ui/useCardZone';
@@ -50,6 +49,9 @@ const SupportPage = lazy(() => import('./pages/SupportPage'));
 const EmailLinkPage = lazy(() => import('./pages/EmailLinkPage'));
 // The app's report flag (and its window) loads after the first paint.
 const ReportButton = lazy(() => import('./ui/ReportButton'));
+// The app's daily pearls, journey and milestones (src/journey/).
+const Journey = lazy(() => import('./journey/Journey'));
+const SwipeNudge = lazy(() => import('./ui/SwipeNudge'));
 const SubscribeModal = lazy(() => import('./ui/SubscribeModal'));
 const AuthModal = lazy(() => import('./ui/AuthModal'));
 const DeleteAccountDialog = lazy(() => import('./ui/DeleteAccountDialog'));
@@ -356,13 +358,18 @@ function Sea() {
         </header>
         <SearchBar />
         <div className="topbar-break" />
+        {APP && ready && (
+          <Suspense fallback={null}>
+            <Journey />
+          </Suspense>
+        )}
         {use3D && <PearlLabel />}
         <TopicPicker />
       </div>
       <ProgressNote />
       <SwipeControls onUse={firstUse} />
       <DragLabel />
-      {ready && <SwipeNudge used={touched} />}
+      <Suspense fallback={null}>{ready && <SwipeNudge used={touched} />}</Suspense>
       {installHint && (
         <Suspense fallback={null}>
           <InstallHint />
