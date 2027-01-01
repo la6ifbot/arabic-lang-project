@@ -159,6 +159,8 @@ test.describe('the walk-through’s box on the word', () => {
       const page = await context.newPage();
       await page.goto('/');
       await waitForSea(page);
+      // The app starts with the aim (src/journey/Welcome.tsx), then the walk-through.
+      if (app) await page.getByTestId('welcome-begin').click({ timeout: 20000 });
       await page.getByTestId('tour-next').click();
       await expect(page.getByTestId('tour')).toHaveAttribute('data-step', 'word');
       const measure = async (): Promise<OnTheWord> => {
